@@ -1,7 +1,7 @@
 // El laboratorio de una misión: junta el modelo del equipo, las etapas y lo que se ha hecho. Sin dibujo.
 // La vista 3D, los paneles, las pistas y el jugador automático usan exactamente las mismas acciones: lab.act(['pon', 'r1', 'placa.A2']).
 //   lab.eq: el equipo de la mesa · lab.ne: el de Nerea, si lo hay · lab.d: datos sueltos de la misión · lab.linea: lo que se ha escrito en el informe
-import { FONDO } from './equipo.js';
+import { FONDO, Equipo } from './equipo.js';
 import { CATALOGO, AGUJEROS } from './catalogo.js';
 import { PLANO } from './planos.js';
 import { readNum } from './util.js';
@@ -139,7 +139,7 @@ export const ACC = {
       (l.d.marcadas ||= []).push(k);
       return { ok: true, dice: b.si };
     },
-    h: () => false,
+    h: (l, k) => (l.cur?.busca || []).findIndex(b => b.k === k) < (l.d.marcadas?.length || 0),
     t: (l, k) => `Es ${PLANO[k].en} en el plano del manual: ${PLANO[k].es.toLowerCase()}.`,
   },
   linea: {
@@ -197,6 +197,45 @@ export class Lab {
     this.eq = null;
     this.ne = null;
     level.monta(this);
+    this.perdidas = 0;
+    this.guarda();
+  }
+  /** Apunta cómo está todo al empezar la etapa, por si se pierde y hay que volver aquí. */
+  guarda() {
+    const { eq, ne, d, linea, answers, rosca, stage, hist } = this;
+    this.punto = structuredClone({
+      eq: eq && { ...eq },
+      ne: ne && { ...ne },
+      d,
+      linea,
+      answers,
+      rosca,
+      stage,
+      vistas: this.vistas,
+    });
+    this.punto.hist = hist.length;
+  }
+  /** Vuelve al principio de la etapa donde se perdió. Se conserva lo hecho antes y quedan dos fallos de margen. */
+  retoma() {
+    const p = structuredClone({ ...this.punto, hist: 0 }),
+      viva = e => e && Object.assign(Object.create(Equipo.prototype), e),
+      apuesta = this.answers['p' + p.stage];
+    Object.assign(this, {
+      eq: viva(p.eq),
+      ne: viva(p.ne),
+      d: p.d,
+      linea: p.linea,
+      answers: p.answers,
+      rosca: p.rosca,
+      vistas: p.vistas,
+    });
+    if (apuesta !== undefined) this.answers['p' + p.stage] = apuesta;
+    this.perdida = null;
+    this.mal = undefined;
+    this.hold = 0;
+    this.fails = 1;
+    this.perdidas++;
+    this.ready = false;
   }
   on(f) {
     this.listeners.push(f);
@@ -281,6 +320,53 @@ export class Lab {
     return !!this.accion(k)?.h?.(this, ...x);
   }
 
+  /** Una copia de la misión tal y como está, para probar cosas sin tocar la de verdad. */
+  copia() {
+    const viva = e => e && Object.assign(Object.create(Equipo.prototype), e),
+      { eq, ne, d, linea, answers, rosca, vistas } = this,
+      p = structuredClone({ eq: eq && { ...eq }, ne: ne && { ...ne }, d, linea, answers, rosca, vistas });
+    return Object.assign(Object.create(Lab.prototype), this, p, {
+      eq: viva(p.eq),
+      ne: viva(p.ne),
+      listeners: [],
+      hist: [],
+      fails: -99,
+      perdida: null,
+    });
+  }
+  /** Lo siguiente que hay que hacer desde donde se está: el tramo final más corto de la solución que supera la etapa y la deja como debe quedar.
+   *  Si ninguno llega, se prueba con «repara», para lo que se arregla deshaciendo. null: no hay forma sin empezar la etapa otra vez. */
+  siguiente() {
+    const s = this.cur,
+      prueba = (c, sol) => {
+        let primera = null;
+        for (const a of sol)
+          if (!c.hecha(a)) {
+            primera ||= a;
+            c.act(a);
+          }
+        return { va: s.ask ? c.answers['a' + c.stage] === true : !!s.test(c), primera, queda: c.eq?.foto() };
+      },
+      ideal = this.copia(),
+      p = structuredClone({ ...this.punto, hist: 0 });
+    Object.assign(ideal, {
+      eq: p.eq && Object.assign(Object.create(Equipo.prototype), p.eq),
+      ne: p.ne && Object.assign(Object.create(Equipo.prototype), p.ne),
+      d: p.d,
+      linea: p.linea,
+    });
+    const meta = prueba(ideal, s.sol).queda;
+    let vale = null;
+    for (const sol of [s.sol, s.repara || []])
+      for (let k = sol.length; k >= 0; k--) {
+        const r = prueba(this.copia(), sol.slice(k));
+        if (!r.va) continue;
+        if (r.queda === meta) return r.primera;
+        vale ||= r;
+      }
+    return vale?.primera || null;
+  }
+
   // ───── progreso ─────
   get cur() {
     return this.level.stages?.[this.stage];
@@ -300,7 +386,10 @@ export class Lab {
     this.stage++;
     const last = this.stage >= this.level.stages.length;
     if (last) this.done = true;
-    else this.level.stages[this.stage].setup?.(this);
+    else {
+      this.level.stages[this.stage].setup?.(this);
+      this.guarda();
+    }
     this.emit('stage', { done: s, last });
   }
   predict(i) {
@@ -334,7 +423,7 @@ export class Lab {
     return ok;
   }
   stars() {
-    return 1 + (this.fails ? 0 : 1) + (this.hints ? 0 : 1);
+    return 1 + (this.fails || this.perdidas ? 0 : 1) + (this.hints ? 0 : 1);
   }
 }
 export { CATALOGO, AGUJEROS };

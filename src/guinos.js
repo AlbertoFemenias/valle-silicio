@@ -356,13 +356,17 @@ export class Guinos {
     fuse(g);
     this.at(g, x, z, 0);
     this.W.cir(x, z, 0.6);
-    const d = new THREE.Mesh(new THREE.CircleGeometry(2.4, 40), sn),
+    // la mancha de nieve, por anillos para que se amolde a la cuesta y muera en la hierba
+    const d = new THREE.Mesh(new THREE.RingGeometry(0.01, 2.4, 40, 9), sn),
       P = d.geometry.attributes.position;
     for (let i = 0; i < P.count; i++) {
-      const k = 0.85 + Math.sin(i * 0.72) * 0.07,
-        a = P.getX(i) * k,
-        b = P.getY(i) * k;
-      P.setXYZ(i, x + a, ground(x + a, z - b) + 0.06, z - b);
+      const u = P.getX(i),
+        w = P.getY(i),
+        r = Math.hypot(u, w) / 2.4,
+        k = 0.85 + Math.sin(Math.atan2(w, u) * 5 + 1) * 0.07 * r,
+        a = u * k,
+        b = w * k;
+      P.setXYZ(i, x + a, ground(x + a, z - b) + 0.13 * Math.sqrt(Math.max(0, 1 - r * r)) + 0.03 - (r > 0.98 ? 0.08 : 0), z - b);
     }
     d.geometry.computeVertexNormals();
     d.receiveShadow = true;
@@ -493,8 +497,8 @@ export class Guinos {
     const b = BUILDINGS.find(q => q.id === 'taller'),
       r = b.yaw,
       f = {
-        x: b.x + Math.cos(r) * -3 + Math.sin(r) * (b.d / 2 + 2.6),
-        z: b.z - Math.sin(r) * -3 + Math.cos(r) * (b.d / 2 + 2.6),
+        x: b.x + Math.cos(r) * -3.6 + Math.sin(r) * 1.95,
+        z: b.z - Math.sin(r) * -3.6 + Math.cos(r) * 1.95,
       },
       x = f.x - Math.sin(r) * 1.35,
       z = f.z - Math.cos(r) * 1.35,

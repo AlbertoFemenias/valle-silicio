@@ -369,6 +369,45 @@ function clearUi() {
   world.walk = false;
   world.target = null;
 }
+/** Qué es el juego y qué se aprende. La lista sale de las propias fichas de teoría: si crece el juego, crece sola. */
+function queEs() {
+  snd.play.page();
+  const m = el(
+    `<div class="modal"><div class="sheet paper que"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Qué es este juego</span><h2>Montar ordenadores sin miedo a romper uno</h2><p class="ent">Llegas a un pueblo donde todo el mundo tiene un proyecto y un ordenador que no termina de ir. Reme se jubila y busca a quien se quede con su tienda. Tienes un mes para que se fíe de ti, y una vecina incomunicada en la montaña que solo puede montar lo que tú le expliques.</p><div class="tres">${[
+      [
+        'Tocas',
+        'Memorias, tornillos, pasta térmica, procesadores. Las piezas se comportan como las de verdad: si algo está mal puesto, se nota en lo que mide.',
+      ],
+      [
+        'Puedes perder',
+        'Medir y experimentar es gratis. Probar al tuntún, no: tres fallos y se pierde. Se vuelve al mismo paso cuando sabes por qué.',
+      ],
+      [
+        'Compruebas',
+        'Las piezas existen, con sus datos reales. A veces toca buscarlos en la web del fabricante, como en un taller.',
+      ],
+    ]
+      .map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`)
+      .join('')}</div><h3 class="h3">Lo que se aprende</h3><div class="apr">${CAPS.map(
+      c =>
+        `<div><h4><i>${c.id}</i>${esc(c.title)}</h4><ul>${Object.values(IDEAS)
+          .filter(i => i.ch === c.id)
+          .map(i => `<li>${esc(i.t)}</li>`)
+          .join('')}</ul></div>`,
+    ).join(
+      '',
+    )}</div><h3 class="h3">Lo que está en camino</h3><div class="cam">${PRONTO.map(([n, a, b]) => `<p><i>${n}</i><span><b>${esc(a)}.</b> ${esc(b)}</span></p>`).join('')}</div><h3 class="h3">Además</h3><p class="ent">Examen al acabar cada capítulo, y un <b>modo estudio</b> con teoría, preguntas que cambian siempre, tarjetas de inglés técnico y averías al azar. La partida se guarda sola, y te la puedes llevar en un fichero.</p><p class="nota">Lo que un juego no enseña: la fuerza justa en las manos. Eso, en el taller. Las marcas son de sus dueños y no tienen relación con este juego. Los precios son de ejemplo.</p><div class="pie"><button class="btn ju">${Object.keys(save.done).length ? 'Seguir jugando' : 'Empezar'}</button><button class="btn pap es">Ver el modo estudio</button></div></div></div>`,
+  );
+  close(m);
+  on(m, '.ju', () => {
+    m.close();
+    $('#title .go')?.click();
+  });
+  on(m, '.es', () => {
+    m.close();
+    ES.abre();
+  });
+}
 function title() {
   world.cine = null;
   world.endMode();
@@ -381,7 +420,7 @@ function title() {
   street();
   const has = Object.keys(save.done).length > 0;
   const t = el(
-    `<div id="title"><div class="top"><h1>${esc(JUEGO)}</h1><p>${esc(PORTADA)}</p></div><div class="row">${has ? `<button class="btn go">Seguir${save.name ? ', ' + esc(save.name) : ''}</button><button class="btn sec new">Empezar de cero</button>` : `<input id="name" maxlength="24" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="btn go">Empezar</button>`}<button class="btn sec est0">Estudiar</button><button class="btn sec abre">Abrir partida</button><button class="btn sec set">Ajustes</button></div></div>`,
+    `<div id="title"><div class="top"><h1>${esc(JUEGO)}</h1><p>${esc(PORTADA)}</p></div><div class="row">${has ? `<button class="btn go">Seguir${save.name ? ', ' + esc(save.name) : ''}</button><button class="btn sec new">Empezar de cero</button>` : `<input id="name" maxlength="24" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="btn go">Empezar</button>`}<button class="btn sec quees">Qué es</button><button class="btn sec est0">Estudiar</button><button class="btn sec abre">Abrir partida</button><button class="btn sec set">Ajustes</button></div></div>`,
   );
   on(t, '.go', () => {
     const n = t.querySelector('#name');
@@ -406,6 +445,7 @@ function title() {
   );
   on(t, '.abre', abrePartida);
   on(t, '.est0', () => ES.abre());
+  on(t, '.quees', queEs);
   on(t, '.set', settings);
 }
 /** Cierre de lo construido: la montaña de noche, con su luz. */
@@ -1277,6 +1317,7 @@ function startBench(l) {
   hintN = 0;
   tipLast = '';
   l.stages?.[0]?.setup?.(B);
+  B.guarda();
   B.on(event);
   view.load(B);
   show('bench');
@@ -1293,16 +1334,22 @@ function benchUi(vis) {
   const l = B.level;
   el('<div id="work" class="paper"></div>');
   const t = el(
-    `<div id="tools">${l.practica ? '' : '<button class="btn hi">Pista</button>'}${l.manual ? '<button class="btn sec ma">Manual</button>' : ''}<button class="btn sec re" title="Empezar de nuevo">Reiniciar</button><button class="btn sec out">Salir</button></div>`,
+    `<div id="tools">${l.practica ? '' : '<button class="btn hi">Pista</button>'}${l.manual ? '<button class="btn sec ma">Manual</button>' : ''}<button class="btn sec re" title="Volver al principio de este paso">Reiniciar</button><button class="btn sec out">Salir</button></div>`,
   );
   on(t, '.hi', hint);
   on(t, '.ma', () => manual(l.manual));
   on(t, '.re', () =>
-    ask2('¿Empezar esta misión de nuevo?', 'Reiniciar', () => {
-      const me = ++run;
+    ask2('¿Volver al principio de este paso? Lo anterior se queda hecho.', 'Volver', () => {
+      if (!B.ready) return;
+      const me = ++run,
+        { fails, perdidas } = B;
       clearUi();
       fade(() => {
-        startBench(l);
+        B.retoma();
+        Object.assign(B, { fails, perdidas });
+        view.load(B);
+        benchUi(true);
+        safe();
         stage(me);
       });
     }),
@@ -1625,9 +1672,9 @@ function hint() {
     toast(s.hints[hintN++], GUIA, false, 14000);
     return;
   }
-  const a = s.sol.find(a => !B.hecha(a));
+  const a = B.siguiente();
   if (!a) {
-    toast('Lo tienes casi. Si te has liado, reinicia la misión.', GUIA);
+    toast('Desde aquí se complica. Pulsa «Reiniciar» y vuelves al principio de este paso.', GUIA);
     return;
   }
   if (a[0] === 'a') {
@@ -1679,7 +1726,7 @@ async function perdida({ titulo, texto, idea }) {
   if (me !== run) return document.body.classList.remove('perdida');
   const I = IDEAS[idea],
     m = el(
-      `<div class="modal"><div class="sheet paper perd"><span class="dymo">Misión perdida</span><h2>${esc(texto)}</h2><div class="two"><div class="apuntes"><h3 class="h3">Lo que hay que saber</h3><b>${esc(I.t)}</b><div>${I.html}</div><div class="ojo"><b>OJO</b> ${esc(I.ojo)}</div></div><div><h3 class="h3">Para volver a la mesa</h3><div class="hueco"></div><div class="pie"></div>${multa ? `<p class="nota">Reme te descuenta ${bytes(multa)} por el susto.</p>` : ''}<button class="lk sal">Dejarlo por ahora</button></div></div></div></div>`,
+      `<div class="modal"><div class="sheet paper perd"><span class="dymo">Misión perdida</span><h2>${esc(texto)}</h2><div class="two"><div class="apuntes"><h3 class="h3">Lo que hay que saber</h3><b>${esc(I.t)}</b><div>${I.html}</div><div class="ojo"><b>OJO</b> ${esc(I.ojo)}</div></div><div><h3 class="h3">Para volver a la mesa</h3>${l.taller ? '' : '<p class="nota">Contesta bien y sigues desde el paso en el que has fallado, con dos fallos de margen.</p>'}<div class="hueco"></div><div class="pie"></div>${multa ? `<p class="nota">Reme te descuenta ${bytes(multa)} por el susto.</p>` : ''}<button class="lk sal">Dejarlo por ahora</button></div></div></div></div>`,
     ),
     fuera = () => {
       m.remove();
@@ -1695,7 +1742,7 @@ async function perdida({ titulo, texto, idea }) {
         store();
         on(
           el(
-            `<button class="btn ${r.ok ? 'rein' : 'pap otra'}">${r.ok ? 'Empezar la misión de nuevo' : 'Otra pregunta'}</button>`,
+            `<button class="btn ${r.ok ? 'rein' : 'pap otra'}">${r.ok ? (l.taller ? 'Probar con otra avería' : 'Volver a la mesa') : 'Otra pregunta'}</button>`,
             pie,
           ),
           null,
@@ -1710,7 +1757,10 @@ async function perdida({ titulo, texto, idea }) {
               fuera();
               clearUi();
               paused = false;
-              startBench(l);
+              B.retoma();
+              view.load(B);
+              benchUi(true);
+              safe();
               stage(yo);
             });
           },

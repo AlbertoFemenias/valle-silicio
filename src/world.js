@@ -3,6 +3,7 @@ import { ROTULO } from './config.js';
 import * as hueco from './hueco.js';
 import * as THREE from 'three';
 import { bake } from './kit3d.js';
+import { inclina, cimiento } from './posar.js';
 import { smokeFx } from './kit3d.js';
 import {
   rbox,
@@ -40,6 +41,37 @@ export const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const loc = (b, lx, lz) => [b.x + lx * Math.cos(b.yaw) + lz * Math.sin(b.yaw), b.z - lx * Math.sin(b.yaw) + lz * Math.cos(b.yaw)];
 const M4 = new THREE.Matrix4();
 
+/** Solo en las pruebas: cuánto se despega del suelo cada cosa que se coloca (test/posado.py). Por cada pieza que llega abajo, sus cuatro esquinas. */
+const audita = (o, pila) => {
+  o.updateMatrixWorld(true);
+  const T = new THREE.Box3().setFromObject(o),
+    r = [];
+  o.traverse(m => {
+    if (!m.isMesh || !m.geometry.attributes.position) return;
+    m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox,
+      E = [];
+    for (const x of [b.min.x, b.max.x])
+      for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) E.push(new V3(x, y, z).applyMatrix4(m.matrixWorld));
+    E.sort((p, q) => p.y - q.y);
+    // solo lo que está cerca del suelo del conjunto: lo demás se apoya en otra pieza
+    if (E[0].y > T.min.y + 0.35) return;
+    r.push([
+      Math.max(...E.slice(0, 4).map(p => p.y - ground(p.x, p.z))),
+      E[0].x,
+      E[0].z,
+      Math.max(b.max.x - b.min.x, b.max.z - b.min.z),
+    ]);
+  });
+  // el conjunto está posado si alguna pieza toca suelo; lo que importa es la que más se despega de las que deberían tocar
+  r.sort((p, q) => q[0] - p[0]);
+  return {
+    peor: r[0] || [0, 0, 0, 0],
+    menos: r.at(-1)?.[0] ?? 0,
+    de: (pila.match(/at \w[^\n]*/g) || []).slice(1, 5).join(' < ').slice(0, 160),
+  };
+};
+
 export class World {
   constructor(env, dom) {
     this.dom = dom;
@@ -76,8 +108,8 @@ export class World {
     s.castShadow = true;
     s.shadow.mapSize.set(2048, 2048);
     Object.assign(s.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 5, far: 150 });
-    s.shadow.bias = -0.0006;
-    s.shadow.normalBias = 0.07;
+    s.shadow.bias = -0.00015;
+    s.shadow.normalBias = 0.025;
     S.add(this.hemi, s, s.target);
     this.pool = Array.from({ length: 8 }, () => {
       const l = new THREE.PointLight('#ffb66b', 0, 14, 1.5);
@@ -131,6 +163,7 @@ export class World {
       const k = Math.floor((x + 200) / 54) + ',' + Math.floor((z + 200) / 54);
       if (!ch.has(k)) ch.set(k, new THREE.Group());
       ch.get(k).add(o);
+      if (window.__cdwtest) (this.puestos ||= []).push(audita(o, new Error().stack));
       return o;
     };
     const put = this.put,
@@ -355,6 +388,13 @@ export class World {
         };
         if (b.kind === 'gas') {
           flat(new THREE.PlaneGeometry(15, 10.5), 0, 5.2, C.road);
+          {
+            const [x, z] = loc(b, 0, 5.2),
+              q = group(cimiento(15, 10.5, x, z, b.yaw, b.y - 0.045, 0, 0, C.curb));
+            q.position.set(x, b.y - 0.045, z);
+            q.rotation.y = b.yaw;
+            put(q);
+          }
           for (const k of [-1, 1]) flat(new THREE.PlaneGeometry(0.12, 4.4), k * 3.4, 4.6, C.line, 0.045);
         }
         if (b.kind === 'radio') {
@@ -653,12 +693,13 @@ export class World {
     ]) {
       const [x, z] = loc(b, lx, lz);
       if (nearestRoad(x, z).d < nearestRoad(x, z).r.w + 1) continue;
-      at(
+      const coche = at(
         car(c, 0, 0, 0, { kind: ['turismo', 'redondo', 'camioneta', 'familiar'][Math.floor(Math.abs(lx * 7)) % 4] }),
         x,
         z,
         b.yaw + r,
       );
+      inclina(coche, 1.5, 0.8);
       for (const s of [-1.1, 0, 1.1]) this.cir(x + Math.sin(b.yaw + r) * s, z + Math.cos(b.yaw + r) * s, 0.95);
     }
     const S0 = ROADS[0].S;
@@ -1094,8 +1135,19 @@ export class World {
           ? 9
           : 0.9)
       ) {
-        m.to = null;
-        m.way = null;
+        // antes de rendirse, prueba a rodear por un lado
+        m.re = (m.re || 0) + 1;
+        const l = m.re % 2 ? 1.1 : -1.1,
+          rx = m.x + Math.cos(m.yaw) * l,
+          rz = m.z - Math.sin(m.yaw) * l;
+        if (m.re < 7 && this.can(rx, rz, m.y)) {
+          m.x = rx;
+          m.z = rz;
+        } else {
+          m.to = null;
+          m.way = null;
+          m.re = 0;
+        }
         m.stuck = 0;
       }
     } else m.stuck = 0;
@@ -1372,6 +1424,7 @@ export class World {
       e = { x: p.pos.x + o.x * f, z: p.pos.z + o.z * f };
     m.way = [...(way || []).map(([x, z]) => ({ x, z })), e];
     m.to = m.way.shift();
+    m.re = 0;
     m.use = id;
   }
   bind() {

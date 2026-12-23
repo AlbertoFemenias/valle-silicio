@@ -384,7 +384,7 @@ export const FUN = {
   caja: { name: 'Una caja', short: 'Caja', icon: '📦', x: 29.6, z: -6.6, hide: true },
   muneco: { name: 'Un muñeco de nieve', short: 'Muñeco', icon: '⛄', x: -106, z: -32.5, hide: true },
   gnomo: { name: 'Un enanito', short: 'Enanito', icon: '❔', x: 0, z: 60, hide: true },
-  manzano: { name: 'Un manzano', short: 'Manzano', icon: '🍎', x: -38.5, z: -44.5, hide: true },
+  manzano: { name: 'Un manzano', short: 'Manzano', icon: '🍎', x: -41, z: -51, hide: true },
 };
 let done = false;
 /** Coloca los edificios en sus calles y allana sus solares. */

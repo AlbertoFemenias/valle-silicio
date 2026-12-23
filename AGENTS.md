@@ -23,6 +23,8 @@ Pruebas de navegador (`pip install playwright && playwright install chromium`), 
 python3 test/partida.py --fotos      # la partida entera con ratón y teclado; deja fotos en fotos/
 python3 test/partida.py 2.2          # solo esa misión
 python3 test/perder.py               # juega mal a propósito: se pierde y se vuelve
+python3 test/posado.py               # nada flota ni estorba en la calzada (si se toca el pueblo)
+python3 test/trasto.py 6 220         # pulsa al azar y busca errores y pantallas sin salida
 python3 test/fichero.py              # la partida pasa de un navegador a otro en un fichero
 python3 test/pueblo.py               # se llega andando a todos los sitios
 python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, para mirarlas
@@ -46,6 +48,7 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/main.js` | Estados, diálogos, interfaz, guardado y bucle |
 | `src/terrain.js` · `src/town.js` · `src/map.js` | Relieve, edificios y sitios, mapa (es una foto del propio valle) |
 | `src/world.js` · `src/scenery.js` · `src/life.js` · `src/water.js` | Quien juega, cámara, paisaje, lo que se mueve y el agua |
+| `src/posar.js` | Apoyar cosas en la cuesta (`inclina`, `cimiento`), formas de los árboles y sombra de contacto |
 | `src/build3d.js` · `src/models.js` · `src/bust.js` · `src/drawn.js` · `src/kit3d.js` | Casas, personas y vehículos, retratos, dibujos y piezas de modelado |
 | `src/fun.js` · `src/finds.js` · `src/guinos.js` | Carreras, pesca, logros, cosas escondidas y rincones |
 | `src/hueco.js` | Abre un hueco en lo que tapa a quien juega |
@@ -81,7 +84,7 @@ Salen de muchas rondas de pruebas con Wattville. Saltárselas es la forma más r
 **Que no se pase sin aprender** (pedido por Alberto tras conocer a su alumnado)
 - Las opciones de una pregunta miden parecido y todas son creíbles: cada falsa sale de un error que alguien comete de verdad. Ni la más larga ni la más corta suelen ser la buena, y nunca hay solo dos. Lo vigila `test/estudio.mjs`.
 - No se pide redactar: el informe se compone eligiendo.
-- Una misión **se puede perder**. Tres fallos, dos veces mal la misma pregunta o tocar con corriente (menos en la 1.1, que avisa). Se vuelve contestando bien algo sobre ese fallo, y desde el principio. Medir y experimentar no cuenta como fallo: probar suerte, sí. Las causas están en `CAUSA`, en `lab.js`; `test/perder.py` juega mal a propósito.
+- Una misión **se puede perder**. Tres fallos, dos veces mal la misma pregunta o tocar con corriente (menos en la 1.1, que avisa). Se vuelve contestando bien algo sobre ese fallo, y desde el paso donde se falló, con dos fallos de margen. Medir y experimentar no cuenta como fallo: probar suerte, sí. Las causas están en `CAUSA`, en `lab.js`; `test/perder.py` juega mal a propósito.
 - Nada se da por bueno solo: lo que se elige (un pedido) se presenta cuando se cree que está bien, y el juego no avisa antes.
 - Una página de la libreta se sella con dos respuestas buenas seguidas y los apuntes tapados. Nunca se enseña una pregunta al lado de su respuesta.
 

@@ -113,6 +113,56 @@ for (let i = 0; i < 150; i++) for (const c of [[1], [2], [1, 2]]) resuelve(averi
       n++;
     }
 }
+// perder en cualquier etapa y volver a ella: se conserva lo anterior y se puede terminar
+for (const l of LEVELS) {
+  const L = new Lab(l, inf);
+  l.stages[0].setup?.(L);
+  L.guarda();
+  while (!L.done) {
+    const s = L.cur,
+      e = L.stage;
+    if (s.predict) L.predict(0);
+    // a medias, y además haciendo destrozos
+    for (const a of s.sol.slice(0, Math.floor(s.sol.length / 2))) if (!L.hecha(a)) L.act(a);
+    if (L.stage === e && !L.perdida) L.fallo('tuntun', 'prueba', true);
+    ok(L.perdida && !L.act(['pulsera', true]), `${l.id}: con la misión perdida se puede seguir tocando`);
+    L.retoma();
+    ok(L.stage === e && L.fails === 1 && !L.perdida, `${l.id}: no se vuelve a la etapa ${e}`);
+    L.ready = true;
+    for (const a of s.sol) if (!L.hecha(a)) ok(L.act(a) || L.d.intento, `${l.id}, etapa ${e}, tras perder: ${JSON.stringify(a)}`);
+    for (let i = 0; i < 90 && L.stage === e; i++) L.step(1 / 30);
+    ok(L.stage > e, `${l.id}: tras perder, la etapa ${e} no se supera`);
+  }
+  ok(L.stars() < 3, `${l.id}: perder no quita estrella`);
+}
+// quien solo sigue las pistas llega al final, aunque antes haya enredado
+{
+  const r = rng(21);
+  for (const l of LEVELS)
+    for (let v = 0; v < 6; v++) {
+      const L = new Lab(l, inf);
+      l.stages[0].setup?.(L);
+      while (!L.done) {
+        const s = L.cur,
+          e = L.stage;
+        if (s.predict) L.predict(0);
+        // enreda: hace pasos sueltos de la solución en cualquier orden
+        if (v) for (let i = 0; i < 4 && !s.ask; i++) L.act(s.sol[Math.floor(r() * s.sol.length)]);
+        if (L.perdida) {
+          L.retoma();
+          L.ready = true;
+        }
+        let g = 0;
+        while (L.stage === e && g++ < 60) {
+          const a = L.siguiente();
+          if (a) ok(L.act(a) || L.hecha(a) || L.d.intento, `${l.id}.${e}: la pista ${JSON.stringify(a)} no se puede hacer`);
+          for (let i = 0; i < 60 && L.stage === e; i++) L.step(1 / 30);
+        }
+        ok(L.stage > e && !L.perdida, `${l.id}, etapa ${e}: siguiendo las pistas no se sale (intento ${v})`);
+        if (L.stage === e) break;
+      }
+    }
+}
 // quien prueba suerte no pasa: contestar por descarte hace perder la misión antes de dar con la buena más de una vez de cada tantas
 {
   const r = rng(3);

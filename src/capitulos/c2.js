@@ -140,7 +140,7 @@ export const NIVELES2 = [
           'Tiene un triángulo dorado en una esquina. El zócalo tiene otro.',
           'Pulsa el procesador para girarlo. Cuando coincidan, arrástralo.',
         ],
-        sol: [['gira'], ['gira'], ['pon', 'cpu', 'placa.CPU']],
+        sol: [['gira'], ['gira'], ['gira'], ['pon', 'cpu', 'placa.CPU']],
       },
       {
         goal: 'Cierra el zócalo.',
@@ -274,6 +274,23 @@ export const NIVELES2 = [
           l.lecturas.estado === 'arranca' && l.eq.plastico
             ? '¡95 grados! ¿No te habrás dejado el plástico de la base? Apaga, quita el disipador y mira.'
             : '',
+        repara: [
+          ['off'],
+          ['enchufa', false],
+          ['pulsera', true],
+          ['disipador', false],
+          ['limpia'],
+          ['plastico'],
+          ['pasta', 'justa'],
+          ['disipador', true],
+          ['aprieta', 0],
+          ['aprieta', 2],
+          ['aprieta', 1],
+          ['aprieta', 3],
+          ['ventilador', 'CPU_FAN'],
+          ['enchufa', true],
+          ['on'],
+        ],
         hints: ['Cable de la corriente y botón.', 'Si pasa de 90 grados, algo separa el disipador del procesador.'],
         sol: [['enchufa', true], ['on']],
         setup: l => (l.d.pasta = l.eq.pasta),

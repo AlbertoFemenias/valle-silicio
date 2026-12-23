@@ -119,12 +119,12 @@ export const CHAPTERS = [
 export const CAPS = CHAPTERS.filter(Boolean);
 /** Lo que viene, para que se vea hacia dónde va la historia. */
 export const PRONTO = [
-  [3, 'Lo que se guarda'],
-  [4, 'Todo dentro'],
-  [5, 'Antes del sistema'],
-  [6, 'Mide antes de opinar'],
-  [7, 'Se corre la voz'],
-  [8, 'Se arregla'],
+  [3, 'Lo que se guarda', 'Discos M.2, SATA y de 3,5". Leer si un disco se muere y copiar a tiempo. Portátil y mini PC.'],
+  [4, 'Todo dentro', 'El montaje completo y su orden. Fuente, gráfica, panel frontal, refrigeración líquida, aire y cables.'],
+  [5, 'Antes del sistema', 'La UEFI: perfiles de memoria, arranque, ventiladores, borrado de CMOS y actualizar la BIOS.'],
+  [6, 'Mide antes de opinar', 'Pruebas de rendimiento y diagnóstico. Qué número dice que algo está mal montado.'],
+  [7, 'Se corre la voz', 'Todo mezclado, con varias averías a la vez.'],
+  [8, 'Se arregla', 'Elegir con presupuesto, montar, comprobar y defender un equipo entero.'],
 ];
 export const LEVELS = [...NIVELES1, ...NIVELES2];
 

@@ -211,7 +211,7 @@ Cinco parten de lo que ya hay en la base: recreativa, reparto y carrera del vall
 ### Equivocarse, y perder
 Medir y experimentar es gratis: montar mal a propósito para ver qué pasa es media asignatura. Lo que cuesta es **probar suerte**. Cada misión perdona tres fallos (se ven arriba, junto al título); al tercero se pierde. También se pierde en el acto por fallar dos veces la misma pregunta o por tocar una pieza con corriente, salvo en la primera misión, que avisa.
 
-Al perder, la mesa se queda en gris y sale un rótulo según la causa («CHISPAZO», «A LA FUERZA, NO», «AL TUNTÚN, NO»). Después: qué ha pasado, la teoría de ese fallo y una pregunta. Hasta contestarla bien no se vuelve, y se empieza desde el principio, sin repetir los diálogos ya oídos. Reme descuenta 64 B.
+Al perder, la mesa se queda en gris y sale un rótulo según la causa («CHISPAZO», «A LA FUERZA, NO», «AL TUNTÚN, NO»). Después: qué ha pasado, la teoría de ese fallo y una pregunta. Hasta contestarla bien no se vuelve, y se sigue desde el paso donde se falló, con lo anterior hecho y dos fallos de margen. Reme descuenta 64 B.
 
 Siempre hay pista. Si la última da la respuesta de una pregunta, cuesta un fallo. La estática, que en la realidad es un riesgo y no una certeza, se cuenta así: el juego no finge que siempre rompe algo.
 
@@ -908,7 +908,7 @@ Para que decidas. No he tocado `contenidos.md`.
 
 | Qué dice | Qué he encontrado | Qué haría |
 | --- | --- | --- |
-| La placa se fija con M3 (CA2.3) | Lo más habitual es rosca 6-32. Hay chasis con M3 | «Lo dice el manual del chasis» |
+| La placa se fija con M3 (CA2.3) | Lo más habitual es rosca 6-32: Corsair lo pone así en su lista de accesorios («Motherboard/HDD Screws, 6-32 UNC»). Hay chasis con M3. Alberto lo da por bueno | «Normalmente 6-32; lo dice el manual del chasis» |
 | CPU-Z marca «Channel: Single» (pregunta 3) | Vale para DDR4. Con DDR5, dos módulos salen como «4 x 32-bit» | Aclararlo en «En la vida real» |
 | Qué pasa si se pone pasta de más (CA2.4) | La temperatura casi no cambia; el problema es la suciedad | Contarlo así |
 | El 12V-2x6 puede derretirse si no está a fondo (CA2.5) | Los casos conocidos son sobre todo del anterior, 12VHPWR. El 12V-2x6 acorta los pines de control para no dar corriente a medias | Meterlo a fondo igual. En el juego, a medias, la gráfica no arranca |

@@ -28,6 +28,7 @@ import { waters as W0, fall } from './water.js';
 import { roadSign, arrows, paper, showcase } from './drawn.js';
 import { SPOTS, FUN, BUILDINGS } from './town.js';
 import { clamp, lerp } from './util.js';
+import { inclina, cimiento, tronco, falda, copa, contacto, hojas } from './posar.js';
 const V3 = THREE.Vector3,
   tau = Math.PI * 2;
 const K = {
@@ -125,6 +126,7 @@ export function terrainMesh(W) {
       const o = new THREE.Mesh(g, mt);
       o.receiveShadow = true;
       W.scene.add(o);
+      (W.suelos ||= []).push(o);
     }
 }
 /** Cinta a lo largo de una curva, entre dos distancias al eje. skip(i) deja huecos. */
@@ -276,9 +278,9 @@ export function roads(W) {
           )
             cap(W, S[i], k, r.w, 0.06, K.dirt);
       for (const k of [-1, 1])
-        strip(W, S, k * r.w, k * (r.w + 0.9), 0.06, K.dirt, {
+        strip(W, S, k * r.w, k * (r.w + 0.3), 0.06, K.dirt, {
           ...o,
-          db: -0.5,
+          db: -0.7,
           skip: i => br[i] || br[i - 1] || br[i + 1] || br[i + 2] || br[i - 2],
         });
       const hu = { ...D, skip: (i, p) => br[i] || (!r.closed && (i < 2 || i > S.length - 4)) };
@@ -301,10 +303,15 @@ export function roads(W) {
         F = fino(S, side);
       strip(W, F, k * r.w, k * (r.w + 0.18), 0.13, C.curb, { ...o, skip: side, da: -0.09 });
       strip(W, F, k * (r.w + 0.18), k * e, 0.13, C.side, { ...o, skip: side });
-      strip(W, F, k * e, k * (e + 0.6), 0.13, C.side, { ...o, db: -0.6, skip: side });
-      strip(W, S, k * r.w, k * (r.w + 1.3), dy, K.grav, {
+      strip(W, F, k * e, k * (e + 0.12), 0.13, C.side, { ...o, db: -0.9, skip: side });
+      strip(W, S, k * r.w, k * (r.w + 0.55), dy, K.grav, {
         ...o,
-        db: -0.5,
+        db: -0.03,
+        skip: (i, p) => !side(i, p) || roadD(p.x + p.tz * k * (r.w + 1), p.z - p.tx * k * (r.w + 1), r) < 0.3 || p.br,
+      });
+      strip(W, S, k * (r.w + 0.55), k * (r.w + 0.8), dy - 0.03, K.grav, {
+        ...o,
+        db: -0.7,
         skip: (i, p) => !side(i, p) || roadD(p.x + p.tz * k * (r.w + 1), p.z - p.tx * k * (r.w + 1), r) < 0.3 || p.br,
       });
     }
@@ -1030,6 +1037,7 @@ export function landmarks(W) {
     const y = ground(ISLE.x, ISLE.z),
       g = group(
         cyl(2.4, 2.8, 0.7, C.stone, 0, -0.3, 0, 18),
+        cyl(2.8, 3.4, 2.4, C.stone, 0, -2.6, 0, 18),
         [0, 1, 2, 3, 4].map(i =>
           cyl(1.75 - (i + 1) * 0.14, 1.75 - i * 0.14, 1.9, i % 2 ? K.red : C.white, 0, 0.4 + i * 1.9, 0, 20),
         ),
@@ -1140,6 +1148,7 @@ export function landmarks(W) {
     at(
       group(
         box(7, 4.2, 5.4, tmat('brick', '#b9a58a'), 0, -1, 0, 0.4),
+        cimiento(7.3, 5.7, hx, hz, 0, hy),
         box(7.4, 0.3, 5.8, C.trim, 0, 3.2, 0),
         [-2.2, 0, 2.2].map(q =>
           group(
@@ -1243,7 +1252,7 @@ export function landmarks(W) {
           ].map(([a, b]) =>
             tube(
               [
-                [a, 0, b],
+                [a * 1.19, -2, b * 1.19],
                 [a * 0.18, h, b * 0.18],
               ],
               0.06,
@@ -1309,13 +1318,14 @@ export function landmarks(W) {
     );
     const rf = gable(11, 9, 3.4, tmat('shingle', '#5a5f68'), 5, red);
     rf.rotation.y = Math.PI / 2;
+    g.add(cimiento(9.3, 11.3, x, z, r, y), cyl(1.85, 1.95, 3, C.stone, 7.4, -2.85, -2, 20));
     g.add(rf, cyl(1.7, 1.7, 8.4, tmat('metal', '#c9ced4'), 7.4, 0, -2, 20), sphere(1.7, C.metal, 7.4, 8.4, -2, 18));
     at(g, x, z, r, y);
     W.box(x, z, r, 4.6, 5.6, y + 8);
     cir(x + 2, z + 7.4, 1.9);
     W.box(x + 2, z + 7.4, 0, 1.3, 1.3, y + 9);
     for (let i = 0; i < 4; i++)
-      (at(cyl(0.6, 0.6, 1.1, K.hay, 0, 0.6, 0, 14, 'x'), 96.8 + i * 1.4, 33.4 + (i % 2) * 1.1, i),
+      (inclina(at(cyl(0.6, 0.6, 1.1, K.hay, 0, 0.52, 0, 14, 'x'), 96.8 + i * 1.4, 33.4 + (i % 2) * 1.1, i), 0.6, 0.55),
         cir(96.8 + i * 1.4, 33.4 + (i % 2) * 1.1, 0.7));
     const F = [
       [84, 24],
@@ -1335,7 +1345,7 @@ export function landmarks(W) {
           az = lerp(a[1], b[1], u),
           bx = lerp(a[0], b[0], v),
           bz = lerp(a[1], b[1], v);
-        at(box(0.13, 1.1, 0.13, C.white), ax, az);
+        at(box(0.13, 1.6, 0.13, C.white, 0, -0.5, 0), ax, az);
         for (const h of [0.45, 0.9])
           put(
             tube(
@@ -1366,7 +1376,7 @@ export function landmarks(W) {
       ),
       cyl(0.06, 0.06, 0.8, C.dark, 0.25, 1.5, 0.9, 8),
     );
-    at(tr, 95.4, 14.6, 2.6);
+    inclina(at(tr, 95.4, 14.6, 2.6), 1.1, 0.8);
     cir(95.4, 14.6, 1.3);
   }
   // letras de la colina y dibujo en el trigo
@@ -1575,7 +1585,7 @@ export function landmarks(W) {
       box(1.6, 0.05, 1.2, K.teal, 1.9, 2.1, -0.4),
       [-0.9, 0.1].map(q => cyl(0.025, 0.025, 2.1, C.metal, 2.6, 0, q, 6)),
     );
-    at(cv, -95, -47.5, 0.7);
+    inclina(at(cv, -95, -47.5, 0.7), 1.8, 1);
     W.box(-95, -47.5, 0.7, 1.2, 2.2, ground(-95, -47.5) + 2.5);
   }
   // El Barrizal
@@ -1605,7 +1615,7 @@ export function landmarks(W) {
         const x = p.x + p.tz * 3.9 * k,
           z = p.z - p.tx * 3.9 * k;
         if (nearestRoad(x, z).d < 3.6 || RAMPS.some(m => Math.hypot(m[0] - x, m[1] - z) < 4)) continue;
-        at(group([0, 1].map(j => torus(0.36, 0.15, j ? C.white : K.red, 0, 0.16 + j * 0.3, 0))), x, z);
+        inclina(at(group([0, 1].map(j => torus(0.36, 0.15, j ? C.white : K.red, 0, 0.13 + j * 0.28, 0))), x, z), 0.4, 0.4);
         cir(x, z, 0.5);
       }
     }
@@ -1703,8 +1713,10 @@ export function landmarks(W) {
           [1.3, 3.9, -0.4],
           [-0.6, 2.9, 1.3],
         ].map(([p, q, r]) => sphere(0.13, a, p, q, r, 8)),
-        sphere(0.13, a, 1.2, 0.12, 0.9, 8),
-        sphere(0.13, a, 0.9, 0.12, 1.5, 8),
+        [
+          [1.2, 0.9],
+          [0.9, 1.5],
+        ].map(([p, q]) => sphere(0.13, a, p, ground(f.x + p, f.z + q) - y + 0.11, q, 8)),
       ),
       f.x,
       f.z,
@@ -1713,7 +1725,7 @@ export function landmarks(W) {
     );
     W.apple = sphere(0.13, a, f.x - 0.3, y + 2.9, f.z + 1.1, 8);
     S.add(W.apple);
-    W.appleY = [y + 2.9, y + 0.13];
+    W.appleY = [y + 2.9, ground(f.x - 0.3, f.z + 1.1) + 0.12];
     const kx = -30,
       kz = -52,
       ky = ground(kx, kz);
@@ -1761,7 +1773,7 @@ export function landmarks(W) {
         ].map(([x, z]) =>
           tube(
             [
-              [x * 1.25, -0.5, z * 1.25],
+              [x * 1.42, -4.6, z * 1.42],
               [x, 9, z],
             ],
             0.16,
@@ -1782,7 +1794,7 @@ export function landmarks(W) {
         cyl(3.1, 3.1, 3.6, tmat('metal', '#9fc0cc'), 0, 9, 0, 28),
         cyl(0, 3.5, 1.7, K.red, 0, 12.6, 0, 28),
         cyl(3.6, 3.6, 0.14, C.wood, 0, 8.95, 0, 28),
-        cyl(0.3, 0.3, 9, C.metal, 0, 0, 0, 10),
+        cyl(0.3, 0.3, 12, C.metal, 0, -3, 0, 10),
       ),
       D.x,
       D.z,
@@ -2035,7 +2047,7 @@ export function forest(W) {
       [84, -60, 15],
       [18, -66, 24, 9],
       [-47, -41, 7],
-      [-38.5, -44.5, 5],
+      [6.6, 35.5, 4.6], // gallinero
       [-90, 24, 15],
       [-8, 54, 14],
       ...Object.values(FUN)
@@ -2146,52 +2158,97 @@ export function forest(W) {
   const T = W.TREES,
     P = T.filter(t => t[3] === 0),
     Rn = T.filter(t => t[3] !== 0);
-  q.identity();
+  // giro, inclinación y tono propios de cada árbol, siempre los mismos
+  const azar = (x, z, n = 0) => {
+      const v = Math.sin(x * 12.9898 + z * 78.233 + n * 37.7) * 43758.5453;
+      return v - Math.floor(v);
+    },
+    copas = (W.copas = []),
+    hoja = () => {
+      const m = new THREE.MeshStandardMaterial({ roughness: 0.92, vertexColors: true });
+      copas.push(m);
+      return m;
+    };
   inst(
-    new THREE.CylinderGeometry(0.13, 0.2, 1.4, 6),
-    C.trunk,
+    tronco(),
+    new THREE.MeshStandardMaterial({ color: '#7a5539', roughness: 0.95, vertexColors: true }),
     T,
-    (o, j, [x, z, s]) => o.setMatrixAt(j, m4.compose(new V3(x, Y(x, z) + 0.6 * s, z), q.identity(), new V3(s, s * 1.15, s))),
-    1,
-  );
-  inst(
-    new THREE.ConeGeometry(1, 1.5, 7),
-    new THREE.MeshStandardMaterial({ roughness: 0.9 }),
-    P.flatMap(t => [0, 1, 2].map(k => [...t, k])),
-    (o, j, [x, z, s, , k]) => {
+    (o, j, [x, z, s, k]) =>
       o.setMatrixAt(
         j,
         m4.compose(
-          new V3(x, Y(x, z) + (1.7 + k * 0.95) * s, z),
-          q.identity(),
-          new V3(1.25 - k * 0.3, 1.1, 1.25 - k * 0.3).multiplyScalar(s),
+          new V3(x, Y(x, z), z),
+          q.setFromEuler(e.set((azar(x, z, 1) - 0.5) * 0.09, azar(x, z) * 6.28, (azar(x, z, 2) - 0.5) * 0.09)),
+          new V3(s * 1.12, s * (k ? 1.12 : 1), s * 1.12),
+        ),
+      ),
+    1,
+  );
+  // pinos: cuatro faldas en picos, cada una girada, más anchas abajo
+  inst(
+    falda(),
+    Object.assign(hoja(), { side: THREE.DoubleSide }),
+    P.flatMap(t => [0, 1, 2, 3].map(k => [...t, k])),
+    (o, j, [x, z, s, , k]) => {
+      const fino = 0.88 + azar(x, z, 3) * 0.24,
+        alto = 0.95 + azar(x, z, 4) * 0.25,
+        r = [1.42, 1.16, 0.88, 0.56][k] * fino;
+      o.setMatrixAt(
+        j,
+        m4.compose(
+          new V3(x, Y(x, z) + [0.86, 1.62, 2.36, 3.02][k] * s * alto, z),
+          q.setFromEuler(e.set((azar(x, z, 5 + k) - 0.5) * 0.08, azar(x, z, 9 + k) * 6.28, (azar(x, z, 13 + k) - 0.5) * 0.08)),
+          new V3(r * s, [1.32, 1.24, 1.16, 1.1][k] * s * alto, r * s),
         ),
       );
-      const h = land(x, z);
-      cl.set('#34614a').lerp(new THREE.Color('#dfe8ee'), clamp((h - 17) / 12) * (0.35 + k * 0.3));
+      const h = land(x, z),
+        v = azar(x, z, 6);
+      cl.setHSL(0.385 - v * 0.05, 0.4 + v * 0.08, 0.2 + v * 0.05 + k * 0.01).lerp(
+        new THREE.Color('#dfe8ee'),
+        clamp((h - 17) / 12) * (0.35 + k * 0.22),
+      );
       o.setColorAt(j, cl);
     },
     1,
   );
-  const c0 = ['#4f7f43', '#6a9449', '#c9803a', '#d79a3c'].map(c => new THREE.Color(c));
-  inst(
-    new THREE.IcosahedronGeometry(1, 1),
-    new THREE.MeshStandardMaterial({ roughness: 0.9 }),
-    Rn.flatMap(t =>
-      [
-        [0, 2.1, 0, 1],
-        [0.6, 1.75, 0.3, 0.66],
-        [-0.6, 1.8, -0.2, 0.7],
-        [0.1, 2.9, -0.1, 0.62],
-      ].map((b, k) => [...t, b, k]),
+  // árboles de hoja: una masa grande y varias más pequeñas alrededor
+  const c0 = ['#5b8f45', '#76a24c', '#d0853a', '#dfa443', '#c96a3a'].map(c => new THREE.Color(c)),
+    MASAS = [
+      [0, 2.25, 0, 1.06],
+      [0.66, 1.86, 0.24, 0.7],
+      [-0.6, 1.95, 0.34, 0.68],
+      [-0.12, 1.84, -0.66, 0.72],
+      [0.16, 3.02, -0.08, 0.68],
+      [0.42, 2.6, -0.42, 0.56],
+    ];
+  [0, 1].forEach(grande =>
+    inst(
+      copa(grande ? 2 : 1, grande ? 0.4 : 2.1),
+      Object.assign(hoja(), { map: hojas() }),
+      Rn.flatMap(t => MASAS.map((b, i) => [...t, b, i])).filter(a => (a[5] === 0) === !!grande),
+      (o, j, [x, z, s, k, [a, b, c, r], i]) => {
+        const g = azar(x, z) * 6.28,
+          A = a * Math.cos(g) + c * Math.sin(g),
+          B = c * Math.cos(g) - a * Math.sin(g),
+          v = r * (0.92 + azar(x, z, 20 + i) * 0.2);
+        o.setMatrixAt(
+          j,
+          m4.compose(
+            new V3(x + A * s, Y(x, z) + b * s, z + B * s),
+            q.setFromEuler(e.set(0, g + i * 1.9, 0)),
+            new V3(v, v * 0.94, v).multiplyScalar(s),
+          ),
+        );
+        const t = azar(x, z, 7);
+        cl.copy(k === 2 ? c0[2 + Math.floor(t * 3)] : c0[t < 0.55 ? 0 : 1]).offsetHSL(
+          (azar(x, z, 8) - 0.5) * 0.03,
+          0,
+          (azar(x, z, 30 + i) - 0.5) * 0.045,
+        );
+        o.setColorAt(j, cl);
+      },
+      1,
     ),
-    (o, j, [x, z, s, k, [a, b, c, r], i]) => {
-      o.setMatrixAt(
-        j,
-        m4.compose(new V3(x + a * s, Y(x, z) + b * s, z + c * s), q.identity(), new V3(r, r * 0.92, r).multiplyScalar(s)),
-      );
-      o.setColorAt(j, k === 2 ? c0[2 + (i % 2)] : c0[i % 2]);
-    },
-    1,
   );
+  contacto(W, W.suelos);
 }

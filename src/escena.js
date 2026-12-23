@@ -112,7 +112,7 @@ export function escena(W) {
     pino = new Set([C.pine, C.trim, C.grass2, C.leaf, C.leaf2, C.autumn]);
   S.traverse(o => {
     for (const m of [o.material].flat())
-      if (m && (m.userData.suelo || tejado.has(m) || pino.has(m))) nevar(m, !!m.userData.suelo);
+      if (m && (m.userData.suelo || tejado.has(m) || pino.has(m) || W.copas.includes(m))) nevar(m, !!m.userData.suelo);
   });
   const N = 700,
     pos = new Float32Array(N * 3);
@@ -187,7 +187,7 @@ export function escena(W) {
   // gallinero junto al taller
   const T = ed('taller'),
     G = { x: 0, z: 0, r: 2.3 };
-  [G.x, G.z] = loc(T, -15.8, -2.7);
+  [G.x, G.z] = loc(T, -16, -5.2);
   const gy = ground(G.x, G.z),
     pal = mat('#c9a06a', 0.9),
     gal = group(

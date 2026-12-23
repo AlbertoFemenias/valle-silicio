@@ -1,6 +1,7 @@
 // Piezas del pueblo: texturas dibujadas, casas, tiendas, coches, personajes y vehículos.
 import * as THREE from 'three';
 import { poster, clockFace } from './drawn.js';
+import { ground } from './terrain.js';
 import { mat, lbox as rbox, cyl, sphere, ltorus as torus, tube, group, canvasTex, glow, M } from './kit3d.js';
 export { rbox, cyl, sphere, torus, tube, group, canvasTex, glow, M };
 const V3 = THREE.Vector3,
@@ -382,15 +383,54 @@ export function building(b, W, W2 = W) {
         box(1.2, 0.7, 0.8, C.wood, w / 2 + 1.2, 0, 1),
       );
     }
+    // la valla, el buzón y la entrada siguen la cuesta
+    const gy = (lx, lz) =>
+      ground(b.x + lx * Math.cos(b.yaw) + lz * Math.sin(b.yaw), b.z - lx * Math.sin(b.yaw) + lz * Math.cos(b.yaw)) - b.y;
     for (let x = -w / 2 - 1.2; x <= w / 2 + 1.2; x += 0.42)
-      if (Math.abs(x) > 0.9) add(box(0.12, 0.75, 0.05, C.white, x, 0.05, 4.2));
-    add(
-      box(w / 2 + 0.2, 0.06, 0.04, C.white, -w / 4 - 0.95, 0.5, 4.17),
-      box(w / 2 + 0.2, 0.06, 0.04, C.white, w / 4 + 0.95, 0.5, 4.17),
-      cyl(0.05, 0.05, 1, C.wood, 1.2, 0, 4.5, 6),
-      rbox(0.24, 0.24, 0.44, col('#3b5f8f'), 1.2, 1, 4.5, 0.06),
-      box(1.3, 0.05, 3.4, C.side, 0, 0, 3.4),
-    );
+      if (Math.abs(x) > 0.9) add(box(0.12, 1.05, 0.05, C.white, x, gy(x, 4.2) - 0.28, 4.2));
+    for (const s of [-1, 1])
+      for (const h of [0.2, 0.52])
+        add(
+          tube(
+            [0, 0.25, 0.5, 0.75, 1].map(t => {
+              const x = s * (0.86 + t * (w / 2 + 0.36));
+              return [x, gy(x, 4.2) + h, 4.16];
+            }),
+            0.028,
+            C.white,
+            8,
+          ),
+        );
+    {
+      const P = [],
+        n = 9,
+        q = (s, i) => {
+          const z = 2.3 + (i / n) * 2.9;
+          return [s * 0.62, Math.max(gy(s * 0.62, z), gy(0, z)) + 0.045, z];
+        };
+      for (let i = 0; i < n; i++) {
+        const [a, c, d, e] = [q(-1, i), q(1, i), q(-1, i + 1), q(1, i + 1)],
+          baja = v => [v[0], v[1] - 0.4, v[2]];
+        P.push(a, d, c, c, d, e, a, baja(a), d, d, baja(a), baja(d), c, e, baja(c), e, baja(e), baja(c));
+      }
+      P.push(
+        q(-1, n),
+        [-0.62, q(-1, n)[1] - 0.4, 5.2],
+        q(1, n),
+        q(1, n),
+        [-0.62, q(-1, n)[1] - 0.4, 5.2],
+        [0.62, q(1, n)[1] - 0.4, 5.2],
+      );
+      const G = new THREE.BufferGeometry();
+      G.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3));
+      G.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length * 2), 2));
+      G.computeVertexNormals();
+      const o = new THREE.Mesh(G, C.side);
+      o.receiveShadow = true;
+      add(o);
+    }
+    const by = gy(1.2, 4.5);
+    add(cyl(0.05, 0.05, 1.4, C.wood, 1.2, by - 0.4, 4.5, 6), rbox(0.24, 0.24, 0.44, col('#3b5f8f'), 1.2, by + 1, 4.5, 0.06));
     return g;
   }
   // locales: escaparates, puerta, cornisa y rótulo

@@ -1,4 +1,4 @@
-"""Juega mal a propósito: se pierde la misión probando al tuntún o tocando con corriente, no se vuelve sin contestar bien, y al volver se empieza de cero."""
+"""Juega mal a propósito: se pierde la misión probando al tuntún o tocando con corriente, no se vuelve sin contestar bien, y al volver se sigue en el mismo paso."""
 import asyncio, sys
 from nav import abre, async_playwright, fin, RAIZ
 errores = []
@@ -15,7 +15,8 @@ async def main():
         async def abre_mision(i): await E("id => { const G = __cdw; G.clearUi(); G.startBench(G.level(id)); G.stage(0); H.T(1); }", i); await pg.wait_for_timeout(100)
         async def espera(s):
             for _ in range(80):
-                if await hay(s): return True
+                if await hay(s) and not await hay('#dlg'): return True
+                if await hay('#dlg'): await pg.keyboard.press('Enter')
                 await pg.wait_for_timeout(100); await T(0.05)
             errores.append('no aparece ' + s); return False
         async def contesta(bien):
@@ -26,14 +27,15 @@ async def main():
             await pg.wait_for_timeout(60)
         # 1 · contestar por descarte: con cuatro opciones no se llega a la buena
         await E('__cdw.setSave({ sp: 1000 })'); await abre_mision('1.3')
-        for i in (0, 2): await pg.locator(f'#work .opt[data-i="{i}"]').click(); await foto(f'fallo-{i}')
+        await pg.locator('#work .opt[data-i="1"]').click(); await espera('#work input')
+        for i in (150, 160, 170): await pg.fill('#work input', str(i)); await pg.keyboard.press('Enter'); await foto(f'fallo-{i}')
         mira(await E('!!__cdw.B.perdida'), 'por descarte no se pierde'); await pg.wait_for_timeout(500); await foto('perdida')
         await espera('.perd .sinm'); await foto('perdida-repaso'); await pg.click('.perd .sinm')
         mira(await E('__cdw.save.sp') == 936, 'no se descuenta')
         mira(not await hay('.perd .rein'), 'se puede volver sin contestar')
         await contesta(False); mira(not await hay('.perd .rein'), 'se vuelve con una respuesta mala'); await pg.click('.perd .otra')
         await contesta(True); await pg.click('.perd .rein'); await pg.wait_for_timeout(700)
-        mira(await E('!!document.querySelector("#work") && __cdw.B.fails === 0 && __cdw.B.stage === 0 && !document.body.classList.contains("perdida")'), 'no se empieza de cero')
+        mira(await E('!!document.querySelector("#work") && __cdw.B.fails === 1 && __cdw.B.stage === 1 && !document.body.classList.contains("perdida")'), 'no se vuelve al mismo paso')
         # 2 · tocar con corriente
         await abre_mision('1.5'); mira(await E("() => { const B = __cdw.B; B.act(['enchufa', true]); B.act(['on']); B.act(['quita', 'r1']); return !!B.perdida && B.perdida.titulo === 'CHISPAZO'; }"), 'tocar con corriente no hace perder')
         await pg.wait_for_timeout(500); await foto('chispazo'); await espera('.perd .sal'); await pg.click('.perd .sal'); await pg.wait_for_timeout(800); mira(await hay('#hub'), 'no se puede dejar')
