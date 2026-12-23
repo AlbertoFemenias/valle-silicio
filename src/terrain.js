@@ -1,0 +1,748 @@
+// El valle: relieve, lago, río, carreteras y vía. Todo son cuentas, sin dibujo, así que también corre en las pruebas.
+// x crece hacia el este y z hacia el sur. El agua del lago está a y = 0.
+import { clamp, lerp } from './util.js';
+
+export const X0 = -160,
+  X1 = 160,
+  Z0 = -130,
+  Z1 = 170,
+  NX = X1 - X0 + 1,
+  NZ = Z1 - Z0 + 1;
+const sm = (a, b, x) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+const hash = (i, j) => {
+  const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+const vn = (x, z) => {
+  const i = Math.floor(x),
+    j = Math.floor(z),
+    u = x - i,
+    v = z - j,
+    a = u * u * (3 - 2 * u),
+    b = v * v * (3 - 2 * v);
+  return lerp(lerp(hash(i, j), hash(i + 1, j), a), lerp(hash(i, j + 1), hash(i + 1, j + 1), a), b);
+};
+export const noise = (x, z) => vn(x / 34, z / 34) * 0.6 + vn(x / 15 + 7, z / 15) * 0.28 + vn(x / 7, z / 7 + 3) * 0.12;
+
+export const LAKE = { x: 35, z: 110, rx: 78, rz: 40 },
+  ISLE = { x: 82, z: 112, r: 11 };
+/** Embalse que hay detrás de la presa. y: nivel del agua. */
+export const RES = { x: -53, z: -81, rx: 18.5, rz: 17.5, y: 14.85 };
+export const resD = (x, z) => {
+  const a = Math.atan2(z - RES.z, x - RES.x);
+  return Math.hypot((x - RES.x) / RES.rx, (z - RES.z) / RES.rz) / (1 + (z < RES.z ? 0.09 * Math.sin(a * 4 + 1) : 0));
+};
+export const lakeD = (x, z) => {
+  const a = Math.atan2(z - LAKE.z, x - LAKE.x),
+    w = 1 + 0.07 * Math.sin(a * 3 + 1) + 0.05 * Math.sin(a * 5);
+  return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / w;
+};
+
+/** Relieve natural, antes de pasar por él carreteras y casas. */
+function wild(x, z) {
+  const town = 1 - sm(38, 72, Math.hypot(x * 0.8, z - 14));
+  let h = lerp(2.2, 7.5, sm(62, -34, z)) + sm(-30, -80, z) * 7;
+  h += (noise(x, z) - 0.45) * lerp(11, 1.2, town);
+  h += 13 * Math.exp(-(((x - 84) / 25) ** 2 + ((z + 50) / 22) ** 2));
+  h += 7 * Math.exp(-(((x + 44) / 17) ** 2 + ((z + 46) / 15) ** 2));
+  h += 9 * Math.exp(-(((x + 122) / 24) ** 2 + ((z + 40) / 34) ** 2));
+  const ridge = sm(-72, -112, z + 7 * Math.sin(x / 21)) * (30 + 22 * vn(x / 24, 3) + 8 * vn(x / 9, z / 9));
+  h += ridge;
+  h += sm(128, 158, Math.abs(x) + 9 * (vn(z / 17, 5) - 0.5)) * (16 + 14 * vn(z / 26, 9));
+  h += sm(157, 171, z) * 14;
+  const e = resD(x, z);
+  if (e < 1.5)
+    h =
+      e < 1
+        ? Math.max(RES.y - 6.5, RES.y + 0.35 - (1 - e) * 16)
+        : e < 1.1
+          ? Math.max(RES.y + 0.35 + (e - 1) * 6, Math.min(h, RES.y + 2))
+          : lerp(Math.max(RES.y + 0.95, Math.min(h, RES.y + 2)), h, sm(1.1, 1.5, e));
+  const d = lakeD(x, z);
+  if (d < 1.22) h = lerp(Math.max(-5.5, (d - 1) * 15), h, sm(1, 1.22, d));
+  const q = Math.hypot(x - ISLE.x, z - ISLE.z);
+  if (q < ISLE.r) h = Math.max(h, lerp(3.4, -2, sm(1.5, ISLE.r, q)) + vn(x / 3, z / 3) * 0.4);
+  return d > 1.05 ? Math.max(h, 0.9 * sm(1.05, 1.22, d)) : h;
+}
+
+/** Curva suave por una lista de puntos, muestreada a 1 m. */
+function spline(P, closed) {
+  const n = P.length,
+    g = i => (closed ? P[(i + n) % n] : P[clamp(i, 0, n - 1)]),
+    raw = [];
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)];
+    for (let k = 0; k < 40; k++) {
+      const t = k / 40,
+        f = j =>
+          0.5 *
+          (2 * b[j] +
+            (c[j] - a[j]) * t +
+            (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t +
+            (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t);
+      raw.push([f(0), f(1)]);
+    }
+  }
+  raw.push(closed ? raw[0] : P[n - 1].slice(0, 2));
+  const out = [raw[0]];
+  let acc = 0;
+  for (let i = 1; i < raw.length; i++) {
+    let [ax, az] = raw[i - 1];
+    const [bx, bz] = raw[i];
+    let L = Math.hypot(bx - ax, bz - az);
+    while (acc + L >= 1) {
+      const t = (1 - acc) / L;
+      ax += (bx - ax) * t;
+      az += (bz - az) * t;
+      out.push([ax, az]);
+      L = Math.hypot(bx - ax, bz - az);
+      acc = 0;
+    }
+    acc += L;
+  }
+  if (closed) out.pop();
+  const m = out.length;
+  return out.map(([x, z], i) => {
+    const a = out[closed ? (i - 1 + m) % m : Math.max(0, i - 1)],
+      b = out[closed ? (i + 1) % m : Math.min(m - 1, i + 1)],
+      l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return { x, z, tx: (b[0] - a[0]) / l, tz: (b[1] - a[1]) / l, y: 0 };
+  });
+}
+const smooth = (S, w, closed) => {
+  const n = S.length,
+    y = S.map(p => p.y);
+  for (let i = 0; i < n; i++) {
+    let s = 0,
+      k = 0;
+    for (let j = -w; j <= w; j++) {
+      const q = closed ? (i + j + n) % n : clamp(i + j, 0, n - 1),
+        f = 1 - Math.abs(j) / (w + 1);
+      s += y[q] * f;
+      k += f;
+    }
+    S[i].y = s / k;
+  }
+};
+
+/** w: medio ancho · side: acera · kind: town, road o dirt */
+export const ROADS = [
+  {
+    id: 'mayor',
+    name: 'Calle Mayor',
+    w: 3.3,
+    side: 2.7,
+    kind: 'town',
+    from: -47,
+    to: 52,
+    P: [
+      [-158, 26],
+      [-120, 14],
+      [-88, 6],
+      [-62, 7],
+      [-36, 0],
+      [-8, -3],
+      [20, -1.5],
+      [42, 4],
+      [66, 1],
+      [92, -9],
+      [122, -3],
+      [158, 10],
+    ],
+  },
+  {
+    id: 'ronda',
+    name: 'Paseo del Lago',
+    w: 2.7,
+    side: 1.8,
+    kind: 'town',
+    P: [
+      [-36.5, 0],
+      [-43, 17],
+      [-36, 33],
+      [-16, 42],
+      [8, 44],
+      [32, 40],
+      [46, 26],
+      [43, 4.2],
+    ],
+  },
+  {
+    id: 'roble',
+    name: 'Calle del Roble',
+    w: 2.5,
+    side: 1.5,
+    kind: 'town',
+    P: [
+      [-30, -1],
+      [-37, -15],
+      [-30, -29],
+      [-10, -34],
+      [12, -30],
+      [30, -33],
+    ],
+  },
+  {
+    id: 'radio',
+    name: 'Subida de la Radio',
+    w: 2.4,
+    side: 0,
+    kind: 'road',
+    P: [
+      [56, 2.6],
+      [63, -14],
+      [55, -28],
+      [66, -37],
+      [82, -31],
+      [93, -41],
+      [87, -52],
+    ],
+  },
+  {
+    id: 'muelle',
+    name: 'Camino del Muelle',
+    w: 2.5,
+    side: 1.4,
+    kind: 'town',
+    P: [
+      [33, 39.7],
+      [41, 48],
+      [45, 58],
+      [46, 69],
+    ],
+  },
+  {
+    id: 'estacion',
+    name: 'Paseo de la Estación',
+    w: 2.4,
+    side: 1.4,
+    kind: 'town',
+    P: [
+      [4, 43.8],
+      [3.4, 47],
+      [3, 49.6],
+    ],
+  },
+  {
+    id: 'presa',
+    name: 'Camino de la Presa',
+    w: 1.9,
+    side: 0,
+    kind: 'dirt',
+    P: [
+      [-51, 4],
+      [-55.5, -14],
+      [-57, -28],
+      [-53.5, -38],
+      [-53, -46],
+    ],
+  },
+  {
+    id: 'camping',
+    name: 'Senda del Camping',
+    w: 1.8,
+    side: 0,
+    kind: 'dirt',
+    P: [
+      [-86, 6],
+      [-92, -10],
+      [-90, -26],
+      [-97, -38],
+    ],
+  },
+  {
+    id: 'granja',
+    name: 'Camino de la Granja',
+    w: 1.9,
+    side: 0,
+    kind: 'dirt',
+    P: [
+      [86, -7],
+      [90, 8],
+      [84, 20],
+      [91, 30],
+    ],
+  },
+  {
+    id: 'barrizal',
+    name: 'El Barrizal',
+    w: 2.6,
+    side: 0,
+    kind: 'dirt',
+    closed: true,
+    P: [
+      [-83, 14],
+      [-74, 21],
+      [-78, 31],
+      [-88, 28],
+      [-96, 35],
+      [-105, 28],
+      [-101, 17],
+      [-92, 19],
+    ],
+  },
+];
+{
+  const P = [];
+  for (let k = 0; k <= 26; k++) {
+    const a = -1.52 - (k / 26) * 5.42,
+      c = Math.cos(a),
+      s = Math.sin(a);
+    let q = 1;
+    for (let i = 0; i < 6; i++) q *= 1.14 / lakeD(LAKE.x + c * LAKE.rx * q, LAKE.z + s * LAKE.rz * q);
+    P.push([LAKE.x + c * LAKE.rx * q, LAKE.z + s * LAKE.rz * q]);
+  }
+  P.unshift([41.2, 65.8]);
+  P.push([104, 62], [95, 44], [91.5, 31]);
+  ROADS.push({ id: 'lago', name: 'Senda del Lago', w: 1.7, side: 0, kind: 'dirt', P });
+}
+export const RAIL = {
+  w: 1.5,
+  P: [
+    [2, 58.5],
+    [44, 58.5],
+    [84, 50],
+    [110, 26],
+    [116, -14],
+    [102, -58],
+    [58, -90],
+    [0, -99],
+    [-54, -92],
+    [-102, -68],
+    [-128, -22],
+    [-118, 26],
+    [-84, 50],
+    [-42, 58.5],
+  ],
+};
+export const RIVER = {
+  w: 3.4,
+  P: [
+    [-61, -74],
+    [-65, -60],
+    [-60, -44],
+    [-66, -24],
+    [-61, -4],
+    [-64, 14],
+    [-59, 34],
+    [-65, 54],
+    [-50, 72],
+    [-26, 92],
+    [-6, 104],
+  ],
+};
+/** Rampas para saltar: x, z, dirección, largo, alto, ancho */
+export const RAMPS = [];
+/** Tarimas sobre el agua: rectángulos girados [x, z, medio ancho, medio largo, giro, alto] */
+export const DECKS = [
+  [46, 82, 4.2, 15, 0, 1.5],
+  [34, 90, 9, 8, 0, 1.5],
+  [4, 78, 1.5, 11, 0, 0.9],
+  [74, 104.5, 1.4, 5, 0.9, 0.8],
+];
+
+const H = new Float32Array(NX * NZ),
+  H2 = new Float32Array(NX * NZ),
+  K = new Uint8Array(NX * NZ); // altura y tipo de suelo (0 hierba, 1 asfalto, 2 acera, 3 tierra, 4 vía, 5 solar)
+const UP = [],
+  id = (i, j) => j * NX + i;
+let ready = false;
+function stamp(S, core, blend, type, lower = 0, skip) {
+  const R = core + blend,
+    best = new Map();
+  S.forEach((p, n) => {
+    if (skip?.(p, n)) return;
+    const i0 = Math.max(0, Math.floor(p.x - R - X0)),
+      i1 = Math.min(NX - 1, Math.ceil(p.x + R - X0)),
+      j0 = Math.max(0, Math.floor(p.z - R - Z0)),
+      j1 = Math.min(NZ - 1, Math.ceil(p.z + R - Z0));
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
+        const d = Math.hypot(i + X0 - p.x, j + Z0 - p.z);
+        if (d > R) continue;
+        const k = id(i, j),
+          b = best.get(k);
+        if (!b || d < b[0]) best.set(k, [d, p.y]);
+      }
+  });
+  for (const [k, [d, y]] of best) {
+    const t = sm(core, R, d);
+    H[k] = lerp(y - lower, H[k], t);
+    if (d <= core && type) K[k] = type;
+    if (lower && d <= core - 1) UP.push(k, y + 0.05);
+  }
+}
+export function pad(x, z, yaw, hw, hd, y, blend = 4) {
+  const s = Math.sin(yaw),
+    c = Math.cos(yaw),
+    R = Math.hypot(hw, hd) + blend;
+  for (let j = Math.max(0, Math.floor(z - R - Z0)); j <= Math.min(NZ - 1, z + R - Z0); j++)
+    for (let i = Math.max(0, Math.floor(x - R - X0)); i <= Math.min(NX - 1, x + R - X0); i++) {
+      const dx = i + X0 - x,
+        dz = j + Z0 - z,
+        a = Math.abs(dx * c - dz * s),
+        b = Math.abs(dx * s + dz * c),
+        d = Math.hypot(Math.max(0, a - hw), Math.max(0, b - hd));
+      if (d > blend) continue;
+      const k = id(i, j);
+      if (K[k] === 1 || K[k] === 2) continue;
+      H[k] = lerp(y, H[k], sm(0, blend, d));
+      H2[k] = H[k];
+      if (d < 0.6) K[k] = Math.max(K[k], 5);
+    }
+}
+
+export function buildTerrain() {
+  if (ready) return;
+  ready = true;
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) H[id(i, j)] = wild(i + X0, j + Z0);
+  RIVER.S = spline(RIVER.P);
+  {
+    const n = RIVER.S.length;
+    let y = 99;
+    RIVER.S.forEach((p, i) => {
+      const f = i / n;
+      y = Math.min(y, i < 9 ? 15.5 : Math.min(raw(p.x, p.z) - 0.8, lerp(8.6, 0, Math.pow(Math.min(1, f / 0.86), 0.72))));
+      p.y = Math.max(0, y);
+    });
+    const s = RIVER.S.slice(12);
+    smooth(s, 6);
+    for (let i = 1; i < n; i++) RIVER.S[i].y = Math.min(RIVER.S[i].y, RIVER.S[i - 1].y);
+  }
+  const bed = RIVER.S.map(p => ({ ...p, y: p.y - 1.7 }));
+  stamp(bed, RIVER.w * 0.75, 7.5, 0, 0, p => p.z < -65.5 || wild(p.x, p.z) < -1.2);
+  for (const r of ROADS) {
+    r.S = spline(r.P, r.closed);
+    for (const p of r.S) p.y = clamp(raw(p.x, p.z), 1.1, r.id === 'mayor' ? 9 : 99);
+    const over = p =>
+      (r.id === 'mayor' || r.id === 'lago') &&
+      RIVER.S.some(q => Math.abs(q.x - p.x) < 8.5 && Math.abs(q.z - p.z) < 8.5 && Math.hypot(q.x - p.x, q.z - p.z) < 8.5);
+    r.S.forEach(p => {
+      p.br = over(p);
+    });
+    let i = 0;
+    while (i < r.S.length) {
+      if (!r.S[i].br) {
+        i++;
+        continue;
+      }
+      let j = i;
+      while (j < r.S.length && r.S[j].br) j++;
+      const a = r.S[Math.max(0, i - 1)].y,
+        b = r.S[Math.min(r.S.length - 1, j)].y,
+        wy = Math.max(
+          ...RIVER.S.filter(q => Math.hypot(q.x - r.S[(i + j) >> 1].x, q.z - r.S[(i + j) >> 1].z) < 10).map(q => q.y),
+          0,
+        );
+      for (let k = i; k < j; k++) r.S[k].y = Math.max(lerp(a, b, (k - i) / (j - i)), wy + 1.9);
+      i = j;
+    }
+    smooth(r.S, r.kind === 'town' ? 14 : r.id === 'radio' || r.id === 'camping' ? 20 : 9, r.closed);
+  }
+  const limit = (S, g, a = 0) => {
+    for (let i = a + 1; i < S.length; i++) S[i].y = clamp(S[i].y, S[i - 1].y - g, S[i - 1].y + g);
+    for (let i = a - 1; i >= 0; i--) S[i].y = clamp(S[i].y, S[i + 1].y - g, S[i + 1].y + g);
+  };
+  {
+    const S = ROADS.find(r => r.id === 'barrizal').S;
+    for (const [i, L, t] of [
+      [13, 4.8, 1.35],
+      [40, 4.6, 1.2],
+      [68, 4.8, 1.45],
+    ])
+      RAMPS.push([S[i].x, S[i].z, Math.atan2(S[i].tx, S[i].tz), L, t, 3.4]);
+  }
+  // los ramales arrancan a la altura de la calle de la que salen
+  const main = ROADS[0].S,
+    near = (S, p) =>
+      S.reduce(
+        (b, q) => {
+          const d = Math.hypot(q.x - p.x, q.z - p.z);
+          return d < b[0] ? [d, q] : b;
+        },
+        [1e9],
+      )[1];
+  const tie = (r, end, S) => {
+    const n = r.S.length,
+      p = r.S[end ? n - 1 : 0],
+      y = near(S, p).y - p.y;
+    for (let k = 0; k < Math.min(40, n); k++) r.S[end ? n - 1 - k : k].y += y * (1 - sm(0, Math.min(40, n), k));
+  };
+  const R = k => ROADS.find(r => r.id === k);
+  tie(R('ronda'), 0, main);
+  tie(R('ronda'), 1, main);
+  for (const k of ['roble', 'radio', 'presa', 'camping', 'granja']) tie(R(k), 0, main);
+  for (const k of ['muelle', 'estacion']) tie(R(k), 0, R('ronda').S);
+  RAIL.S = spline(RAIL.P, true);
+  for (const p of RAIL.S) p.y = clamp(raw(p.x, p.z), 1.7, 9);
+  smooth(RAIL.S, 34, true);
+  smooth(RAIL.S, 20, true);
+  for (const p of RAIL.S) {
+    p.tun = wild(p.x, p.z) > p.y + 7.5 || resD(p.x, p.z) < 1.3;
+    p.br = RIVER.S.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 8) || raw(p.x, p.z) < p.y - 3;
+  }
+  {
+    const S = RAIL.S,
+      n = S.length;
+    for (let i = 0; i < n; i++)
+      if (S[i].tun !== S[(i + 1) % n].tun) {
+        let k = 1;
+        while (k < 14 && S[(i + 1 + k) % n].tun === S[(i + 1) % n].tun) k++;
+        if (k < 14) for (let q = 0; q <= k; q++) S[(i + 1 + q) % n].tun = S[i].tun;
+      }
+  }
+  for (const k of ['muelle']) {
+    const r = R(k),
+      y = near(RAIL.S, { x: 45, z: 58.5 }).y;
+    r.S.forEach(p => {
+      p.y = lerp(p.y, p.z > 59 ? lerp(y, 1.5, (p.z - 59) / 9) : y, sm(41, 57, p.z));
+    });
+    smooth(r.S, 3);
+  }
+  {
+    const r = R('estacion'),
+      y = near(RAIL.S, { x: 2, z: 58.5 }).y + 0.35;
+    r.S.forEach(p => {
+      p.y = lerp(p.y, y, sm(45, 53, p.z));
+    });
+  }
+  for (const p of [...main, ...R('lago').S])
+    for (const q of [near(RAIL.S, p)]) {
+      const d = Math.hypot(q.x - p.x, q.z - p.z);
+      if (d < 30 && !q.tun && (p.x < 20 || p.x > 60 || p.z < 45)) p.y = lerp(q.y + 0.02, p.y, sm(3, 30, d));
+    }
+  limit(main, 0.13, 158);
+  limit(R('radio').S, 0.19);
+  limit(R('presa').S, 0.2);
+  smooth(R('radio').S, 5);
+  for (const k of ['ronda', 'roble', 'radio', 'presa', 'camping', 'granja']) tie(R(k), 0, main);
+  tie(R('ronda'), 1, main);
+  stamp(RAIL.S, 3, 5, 4, 0.2, p => p.tun || p.br);
+  for (const r of [...ROADS].reverse())
+    stamp(r.S, r.w + r.side + 1.6, r.kind === 'town' ? 6 : 4.5, r.kind === 'dirt' ? 3 : 1, 0.25, p => p.br);
+  H2.set(H);
+  for (let i = 0; i < UP.length; i += 2) H2[UP[i]] = UP[i + 1];
+}
+/** Última pasada: nada de tierra por encima de calles ni vías, vengan de donde vengan las explanadas. */
+export function despeja() {
+  const cerca = (S, R, no) => {
+    const m = new Map();
+    for (const p of S) {
+      if (no(p)) continue;
+      for (let j = Math.max(0, Math.floor(p.z - R - Z0)); j <= Math.min(NZ - 1, p.z + R - Z0); j++)
+        for (let i = Math.max(0, Math.floor(p.x - R - X0)); i <= Math.min(NX - 1, p.x + R - X0); i++) {
+          const d = Math.hypot(i + X0 - p.x, j + Z0 - p.z);
+          if (d > R) continue;
+          const k = id(i, j),
+            b = m.get(k);
+          if (!b || d < b[0]) m.set(k, [d, p.y]);
+        }
+    }
+    return m;
+  };
+  const L = [
+    ...ROADS.map(r => [r.S, r.w + r.side + 0.5, p => p.br, r.w + r.side - 0.2]),
+    [RAIL.S, 2.7, p => p.tun || p.br, 0],
+  ].map(([S, core, no, up]) => [cerca(S, core + 4, no), core, up]);
+  for (const [m, core] of L)
+    for (const [k, [d, y]] of m) {
+      const t = y - 0.12 + Math.max(0, d - core) * 0.75;
+      if (H[k] > t) H[k] = t;
+      if (H2[k] > t + 0.05) H2[k] = t + 0.05;
+    }
+  const alto = new Map();
+  for (const [m, , up] of L) for (const [k, [d, y]] of m) if (d < up) alto.set(k, Math.max(alto.get(k) ?? -99, y + 0.05));
+  for (const [k, y] of alto) H2[k] = y;
+}
+const raw = (x, z, H1 = H) => {
+  const H = H1;
+  const i = clamp(x - X0, 0, NX - 1.001),
+    j = clamp(z - Z0, 0, NZ - 1.001),
+    a = Math.floor(i),
+    b = Math.floor(j),
+    u = i - a,
+    v = j - b,
+    k = id(a, b);
+  return lerp(lerp(H[k], H[k + 1], u), lerp(H[k + NX], H[k + NX + 1], u), v);
+};
+export const land = raw;
+export const kindAt = (x, z) => K[id(clamp(Math.round(x - X0), 0, NX - 1), clamp(Math.round(z - Z0), 0, NZ - 1))];
+export const setLand = (x, z, h) => {
+  H[id(Math.round(x - X0), Math.round(z - Z0))] = h;
+};
+
+/** Altura del suelo que se pisa: terreno, puentes, tarimas y rampas. */
+let BR;
+export function ground(x, z, y = 99) {
+  let h = raw(x, z, H2);
+  if (!BR) {
+    BR = [];
+    for (const r of ROADS) for (const p of r.S) if (p.br) BR.push([p.x, p.z, p.y, r.w + 0.7]);
+  }
+  if (h < 1e9) {
+    let b = null,
+      bd = 1e9;
+    for (const q of BR) {
+      const d = Math.hypot(q[0] - x, q[1] - z);
+      if (d < q[3] && d < bd) {
+        bd = d;
+        b = q;
+      }
+    }
+    if (b && b[2] > h) h = b[2];
+  }
+  for (const [dx, dz, hw, hl, a, t] of DECKS) {
+    const s = Math.sin(a),
+      c = Math.cos(a),
+      u = (x - dx) * c - (z - dz) * s,
+      v = (x - dx) * s + (z - dz) * c;
+    if (Math.abs(u) < hw && Math.abs(v) < hl && t > h && y > t - 1) h = t;
+  }
+  for (const [rx, rz, a, L, t, w] of RAMPS) {
+    const s = Math.sin(a),
+      c = Math.cos(a),
+      u = (x - rx) * c - (z - rz) * s,
+      v = (x - rx) * s + (z - rz) * c;
+    if (Math.abs(u) < w / 2 && v > -L / 2 && v < L / 2) h += t * (v / L + 0.5);
+  }
+  return h;
+}
+/** Agua en un punto: altura de la superficie o null. */
+export function water(x, z) {
+  const h = raw(x, z);
+  if (h < -0.05 && z > 60) return 0;
+  if (z < -60 && h < RES.y && resD(x, z) < 1.04) return RES.y;
+  let b = null,
+    bd = RIVER.w + 0.6;
+  for (const p of RIVER.S) {
+    const d = Math.hypot(p.x - x, p.z - z);
+    if (d < bd) {
+      bd = d;
+      b = p.y;
+    }
+  }
+  return b !== null && b > h ? b : null;
+}
+export const onDeck = (x, z) =>
+  DECKS.some(([dx, dz, hw, hl, a]) => {
+    const s = Math.sin(a),
+      c = Math.cos(a);
+    return Math.abs((x - dx) * c - (z - dz) * s) < hw && Math.abs((x - dx) * s + (z - dz) * c) < hl;
+  }) || (BR || []).some(q => Math.hypot(q[0] - x, q[1] - z) < q[3]);
+
+/** Punto de una calle más cercano a (x, z). */
+export function nearestRoad(x, z, only) {
+  let b = null,
+    bd = 1e9;
+  for (const r of ROADS)
+    if (!only || r.id === only)
+      r.S.forEach((p, i) => {
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d < bd) {
+          bd = d;
+          b = { r, i, p, d };
+        }
+      });
+  return b;
+}
+/** Grafo de calles para indicar el camino. */
+let G;
+const PATHS = [
+  [
+    [46, 66],
+    [41, 65.8],
+  ],
+  [
+    [46, 69],
+    [46, 86],
+    [47, 92],
+  ],
+  [
+    [46, 86],
+    [38, 86],
+    [34, 84],
+  ],
+  [
+    [4, 66],
+    [4, 71],
+    [4, 86],
+  ],
+  [
+    [-92, 29],
+    [-88, 38],
+    [-84.5, 45.5],
+  ],
+  [
+    [-82, 6.4],
+    [-82, 14.4],
+  ],
+  [
+    [-14, 43],
+    [-14, 52],
+  ],
+  [
+    [-49, 5],
+    [-50, -4],
+  ],
+].map(P => ({ S: spline(P) }));
+function graph() {
+  if (G) return G;
+  G = [];
+  for (const r of [...ROADS, ...PATHS]) {
+    const n = r.S.length,
+      first = G.length;
+    for (let i = 0; i < n; i += 4) G.push({ x: r.S[i].x, z: r.S[i].z, r, e: [] });
+    if ((n - 1) % 4) G.push({ x: r.S[n - 1].x, z: r.S[n - 1].z, r, e: [] });
+    for (let i = first; i < G.length - 1; i++) link(i, i + 1);
+    if (r.closed) link(first, G.length - 1);
+  }
+  for (let i = 0; i < G.length; i++)
+    for (let j = i + 1; j < G.length; j++)
+      if (G[i].r !== G[j].r && Math.hypot(G[i].x - G[j].x, G[i].z - G[j].z) < 4.6) link(i, j);
+  return G;
+}
+const link = (a, b) => {
+  const d = Math.hypot(G[a].x - G[b].x, G[a].z - G[b].z);
+  G[a].e.push([b, d]);
+  G[b].e.push([a, d]);
+};
+export function routeTo(x, z, tx, tz) {
+  if (Math.hypot(tx - x, tz - z) < 16)
+    return [
+      [x, z],
+      [tx, tz],
+    ];
+  const N = graph(),
+    pick = (a, b) =>
+      N.reduce(
+        (s, n, i) => {
+          const d = Math.hypot(n.x - a, n.z - b);
+          return d < s[0] ? [d, i] : s;
+        },
+        [1e9],
+      )[1],
+    A = pick(x, z),
+    B = pick(tx, tz),
+    D = new Float64Array(N.length).fill(1e9),
+    P = new Int32Array(N.length).fill(-1),
+    done = new Uint8Array(N.length);
+  D[A] = 0;
+  for (;;) {
+    let u = -1;
+    for (let i = 0; i < N.length; i++) if (!done[i] && D[i] < 1e9 && (u < 0 || D[i] < D[u])) u = i;
+    if (u < 0 || u === B) break;
+    done[u] = 1;
+    for (const [v, w] of N[u].e)
+      if (D[u] + w < D[v]) {
+        D[v] = D[u] + w;
+        P[v] = u;
+      }
+  }
+  const out = [[tx, tz]];
+  for (let k = B; k >= 0; k = P[k]) out.push([N[k].x, N[k].z]);
+  out.push([x, z]);
+  return out.reverse();
+}
