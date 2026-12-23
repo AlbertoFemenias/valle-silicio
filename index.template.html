@@ -95,5 +95,27 @@ h1{margin:0;font:700 clamp(58px,11vw,148px)/.84 var(--fc);letter-spacing:-.01em;
 @media(max-height:700px){#work:has(.askbox) .old li:not(:last-child),#work .old li:nth-last-child(n+3),#work:has(.askbox) .why{display:none}}@media(max-width:1180px){#title .row{gap:9px}#title #name{width:200px}#title .btn{padding-left:16px;padding-right:16px}#ui:has(#panel) #herr{left:calc(50% - 85px)}#ui:has(#tools) #toast{left:360px;transform:none;max-width:calc(100vw - 376px);top:68px}}@media(max-height:520px){#title p{margin-top:8px;font-size:16px}h1{font-size:62px}#dlg img{width:66px;height:66px}#dlg .t p{font-size:17px;min-height:0}#work{max-width:270px;font-size:14px}#work .g{font-size:15px}}
 @media(pointer:coarse){.key{display:none}}
 @media(prefers-reduced-motion:reduce){.pin.next .dymo{animation:none}#flash.go{animation:none}}
+#carga{position:fixed;inset:0;z-index:99;background:#070a11;color:#f4ead6;display:grid;place-content:center;justify-items:center;gap:10px;font:500 19px/1.45 Barlow,system-ui,sans-serif}#carga>b{font:700 54px/1 "Barlow Condensed",Barlow,sans-serif;color:#ffc06a}#carga>span{opacity:.8;animation:late 1.4s ease-in-out infinite alternate}@keyframes late{to{opacity:.35}}#carga .paper{width:min(620px,90vw);padding:26px 30px;max-height:92vh;overflow:auto}#carga h2{margin:14px 0 6px}#carga ol{padding-left:22px;margin:8px 0 18px}#carga li{margin:7px 0}
 </style></head><body><canvas id="gl"></canvas><div id="ui"></div><div id="flash"></div><div id="fade"></div>
-<script type="module">/*JS*/</script></body></html>
+<div id="carga"><b>Valle Silicio</b><span>Preparando el pueblo…</span><noscript>Este juego necesita JavaScript. Actívalo en los ajustes del navegador y recarga la página.</noscript></div>
+<script>
+// Antes que nada: si algo impide arrancar, se dice qué pasa y qué hacer. Una pantalla negra no ayuda a nadie.
+(function () {
+  var carga = document.getElementById('carga'), dicho = false;
+  function avisa(titulo, texto) {
+    if (dicho || document.body.dataset.ready) return;
+    dicho = true;
+    carga.className = 'mal';
+    carga.innerHTML = '<div class="paper"><span class="dymo">Valle Silicio</span><h2>' + titulo + '</h2>' + texto + '<button class="btn" onclick="location.reload()">Volver a probar</button></div>';
+  }
+  var g = null;
+  try { var c = document.createElement('canvas'); g = c.getContext('webgl2'); } catch (e) {}
+  if (!g) avisa('Este navegador no puede dibujar en 3D', '<p>Casi siempre es porque la aceleración gráfica está desactivada:</p><ol><li><b>Chrome o Edge:</b> Configuración → Sistema → «Usar aceleración de gráficos cuando esté disponible». Actívala y reinicia el navegador.</li><li><b>Firefox:</b> Ajustes → General → Rendimiento → «Usar aceleración de hardware».</li><li>Si ya estaba activada, prueba con otro navegador o actualiza el controlador de la tarjeta gráfica.</li></ol>');
+  else { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+  function roto() { avisa('El juego no ha podido arrancar', '<p>Recarga la página. Si sigue igual, actualiza el navegador o prueba con otro: funciona en Chrome, Edge y Firefox recientes.</p>'); }
+  addEventListener('error', roto);
+  addEventListener('unhandledrejection', roto);
+})();
+</script>
+<script type="module">await new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 400); });
+/*JS*/</script></body></html>

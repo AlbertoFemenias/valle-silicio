@@ -21,6 +21,8 @@ export function start() {
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return;
   A = new C();
+  // con la pestaña tapada o minimizada, silencio
+  document.addEventListener('visibilitychange', () => (document.hidden ? A.suspend() : A.resume()));
   master = A.createGain();
   master.gain.value = S.on ? 0.8 : 0;
   const cmp = A.createDynamicsCompressor();

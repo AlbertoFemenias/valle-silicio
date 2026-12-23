@@ -2243,6 +2243,7 @@ function tamano() {
       'Hacen falta teclado y ratón (o el panel táctil de un portátil). Abre esta misma página en un ordenador.',
     );
     document.body.dataset.ready = 'movil';
+    document.getElementById('carga')?.remove();
     return;
   }
   await Promise.all(
@@ -2400,4 +2401,5 @@ function tamano() {
     R,
   };
   document.body.dataset.ready = 1;
+  document.getElementById('carga')?.remove();
 })();
