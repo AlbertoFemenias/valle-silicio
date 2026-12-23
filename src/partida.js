@@ -19,6 +19,7 @@ export const nueva = () => ({
   mono: 0, // el monopatín
   sabe: {}, // lo que se domina de cada idea
   exa: {}, // mejor nota de cada examen
+  dice: {}, // lo que has contestado en las conversaciones
   inf: {}, // informes escritos: lo que se dijo en una misión cuenta en otras
   jg: {}, // juegos de la historia ya jugados
   sp: 0, // dinero, en bytes

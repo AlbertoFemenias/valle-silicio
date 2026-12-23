@@ -6,6 +6,7 @@ import { CATALOGO, AGUJEROS } from '../catalogo.js';
 import { lineaMemoria, sigue } from '../informe.js';
 import { fmt } from '../util.js';
 import { investiga } from '../estudio/busca.js';
+import { habla, escribe } from '../habla.js';
 
 const MANUAL_M4 = {
   t: 'ASUS TUF GAMING B550M-PLUS · Memory',
@@ -63,17 +64,6 @@ export const NIVELES1 = [
     at: 'amparo',
     title: 'Casi puesta',
     why: 'El ordenador del mostrador no da imagen, y sin él la tienda no puede cobrar.',
-    intro: [
-      ['amparo', 'Llegas con el último tren. Buena señal: has llegado.'],
-      ['amparo', 'Soy Reme. Me jubilo, y busco a quien dejarle esto. Tienes un mes para que me fíe.'],
-      ['amparo', 'Tu cuarto está arriba. Pero antes… el ordenador del mostrador no da imagen desde que le limpié el polvo.'],
-      ['amparo', 'No te voy a decir qué le pasa. Te voy a mirar. Es distinto.'],
-    ],
-    end: [
-      ['amparo', 'No has soplado, no has rezado y no lo has golpeado. Vas mejor que la mitad del valle.'],
-      ['amparo', 'Lo que no se apunta, se olvida. Toma una libreta: es tuya.'],
-      ['narr', 'Desde la puerta se ve la montaña. Hay una lucecita, muy arriba. Tiembla.'],
-    ],
     clue: { t: 'Una memoria con una pestaña abierta parece puesta, pero no lo está. Y la placa lo dice.' },
     manual: MANUAL_M4,
     herr: ['pulsera'],
@@ -92,10 +82,6 @@ export const NIVELES1 = [
         hold: 1.4,
         hints: ['El botón de encendido es el redondo de la caja, abajo a la izquierda.'],
         sol: [['on']],
-        say: [
-          ['amparo', 'Los ventiladores giran, pero no hay imagen. ¿Ves la lucecita que se ha quedado encendida en la placa?'],
-          ['amparo', 'Pone DRAM. La placa comprueba por orden, y se ha parado ahí. No sabe explicarse mejor, la pobre.'],
-        ],
       },
       {
         goal: 'Prepárate para tocar: apagado, desenchufado y con la pulsera puesta.',
@@ -106,10 +92,6 @@ export const NIVELES1 = [
           'La pulsera está abajo, con las herramientas.',
         ],
         sol: seguro,
-        say: [
-          ['amparo', 'La pulsera es por la electricidad estática. No la ves ni la notas, y a veces rompe algo. A veces.'],
-          ['amparo', 'Como no sabes cuál es la vez, te la pones siempre.'],
-        ],
       },
       {
         goal: 'Busca qué memoria no está bien puesta y asiéntala.',
@@ -120,7 +102,6 @@ export const NIVELES1 = [
           'Cada ranura tiene una pestaña en cada punta. Las cuatro tienen que estar cerradas.',
         ],
         sol: [['asienta', 'r2']],
-        say: [['amparo', 'Clic, clic. Dos pestañas, dos clics. Si oyes uno, te falta uno.']],
       },
       {
         goal: 'Enchúfalo, enciéndelo y comprueba que arranca.',
@@ -129,7 +110,6 @@ export const NIVELES1 = [
         hold: 1.2,
         hints: ['Primero el cable de la corriente. Luego, el botón.'],
         sol: [['enchufa', true], ['on']],
-        say: [['amparo', 'Ahí está. Llevaba así una semana y ha sido medio milímetro.']],
       },
     ],
     learn: {
@@ -148,22 +128,6 @@ export const NIVELES1 = [
     at: 'hertha',
     title: 'El mapa',
     why: 'Nerea llama desde el refugio. Tiene las piezas de un ordenador, y sus manuales están aquí abajo.',
-    intro: [
-      ['hertha', 'Te he oído subir la cuesta. Pisas como quien lleva prisa y no sabe adónde.'],
-      ['hertha', 'Soy Hedy, la voz de la radio. Tienes una llamada. De muy arriba.'],
-      ['nerea', '¿Hola? ¿Me oís? Soy Nerea, la del refugio. El parte del tiempo lo hago yo. Bueno, lo hacía.'],
-      ['nerea', 'Mi ordenador se muere. Reme me subió una caja con uno nuevo, en piezas, y luego la nieve cortó el camino.'],
-      ['amparo', 'Se la subí yo, sí. Y me quedé otra igual en la tienda, para enseñarte a ti.'],
-      ['nerea', 'Reme. En mi caja no hay ni un manual.'],
-      ['amparo', '…Están todos en la mía.'],
-      ['hertha', 'Silencio en antena. Qué bonito.'],
-      ['nerea', 'Yo te digo lo que veo y tú me dices qué es. Tengo un metro y mucho tiempo.'],
-    ],
-    end: [
-      ['nerea', 'He pegado un papelito en cada conector. Ahora la placa parece una nevera.'],
-      ['nerea', 'De momento aguanto con el viejo. Hablamos.'],
-      ['hertha', 'Cuando la veas encendida, está bien. La luz de arriba, digo. Yo la miro cada noche.'],
-    ],
     clue: { t: 'Las piezas están arriba y los manuales, abajo. Nerea solo sabrá lo que tú le expliques.' },
     manual: MANUAL_M5,
     vista: { tipo: 'placa' },
@@ -179,33 +143,33 @@ export const NIVELES1 = [
         busca: [
           {
             k: 'ATX24',
-            q: 'Un conector largo, casi en el borde. Tiene 24 agujeros en dos filas.',
-            si: 'Pone ATX_PWR. La corriente de la placa.',
-            no: 'Este tiene 24 agujeros en dos filas y está en el borde.',
+            q: 'Empiezo por lo grande: un conector larguísimo, casi en el borde. 24 agujeros en dos filas. Los he contado dos veces.',
+            si: 'ATX_PWR: por ahí le entra la corriente a la placa. Papelito puesto.',
+            no: 'Mmm, no. El mío tiene 24 agujeros en dos filas y está casi en el borde.',
           },
           {
             k: 'CPU',
-            q: 'Un cuadrado con una tapa negra de plástico y una palanquita de metal al lado.',
-            si: 'El zócalo. Ahí va el procesador. ¡No quites la tapa todavía!',
-            no: 'Busca un cuadrado grande con tapa.',
+            q: 'Un cuadrado con una tapa negra de plástico y una palanquita de metal al lado. Tiene pinta de trampa para ratones.',
+            si: 'El zócalo: ahí va el procesador. Vale, vale, no le quito la tapa. Ya tenía la uña puesta.',
+            no: 'No, no. Es un cuadrado grande, con tapa y con palanca.',
           },
           {
             k: 'A2',
             vale: ['A1', 'B1', 'B2'],
-            q: 'Cuatro ranuras larguísimas, iguales, con una pestaña en cada punta.',
-            si: 'Las ranuras de memoria: DIMM_A1, A2, B1 y B2.',
-            no: 'Son cuatro, iguales y con pestañas.',
+            q: 'Cuatro ranuras larguísimas, iguales, con una pestaña en cada punta. Una hace clic. Perdón, ya no la toco más.',
+            si: 'Las de memoria: DIMM_A1, A2, B1 y B2. Les iba a poner nombres de gato, pero veo que ya tienen.',
+            no: 'Son cuatro, iguales y con pestañas en las puntas.',
           },
           {
             k: 'CPU_FAN',
-            q: 'Cuatro patitas en fila, muy pequeñas, pegadas al cuadrado grande. Pero hay otras iguales más abajo…',
-            si: 'CPU_FAN, el ventilador del procesador. Las otras son CHA_FAN, para los de la caja. No es lo mismo.',
-            no: 'Las que busca están junto al zócalo.',
+            q: 'Cuatro patitas en fila, diminutas, pegadas al cuadrado grande. Y ahora lo raro: más abajo hay otras idénticas. ¿Son las mismas?',
+            si: 'CPU_FAN, el ventilador del procesador. En las otras pone CHA_FAN: son para los de la caja. Idénticas, y no es lo mismo. Qué ganas de fastidiar.',
+            no: 'Las que digo están pegadas al cuadrado grande.',
           },
           {
             k: 'M2',
-            q: 'Una ranura enana, tumbada, entre el cuadrado y otra más larga. Mide dos centímetros de ancho y ocho de largo.',
-            si: 'M.2_1. Ahí va el disco. Sí, un disco de ese tamaño.',
+            q: 'Una ranura enana, tumbada, entre el cuadrado y otra más larga. Dos centímetros de ancho y ocho de largo. Justo lo que mide mi dedo.',
+            si: 'M.2_1: ahí va el disco. ¿Un disco, de ese tamaño? El primero de mi madre pesaba como un gato.',
             no: 'Está tumbada y mide unos ocho centímetros.',
           },
         ],
@@ -221,9 +185,6 @@ export const NIVELES1 = [
           ['marca', 'CPU_FAN'],
           ['marca', 'M2'],
         ],
-        say: [
-          ['nerea', 'Vale. Ahora al revés: leo lo que pone y tú me dices dónde está y qué es. Está en inglés y muy pequeño.'],
-        ],
       },
       {
         goal: 'Nerea lee letreros. Señálalos tú en la placa.',
@@ -232,20 +193,20 @@ export const NIVELES1 = [
         busca: [
           {
             k: 'PCIE',
-            q: '«PCIEX16_1».',
+            q: '«PCIEX16_1». Parece una contraseña.',
             si: 'La ranura de la tarjeta gráfica. La más larga de las tumbadas.',
             no: 'PCIEX16_1 es la de la tarjeta gráfica.',
           },
           {
             k: 'EPS',
             q: '«ATX_12V». ¿Esto no es lo mismo que el de 24?',
-            si: 'No: este lleva corriente solo al procesador. Tiene 8 agujeros y está en la esquina.',
+            si: 'No: este tiene 8 agujeros, está en la esquina y solo da de comer al procesador. Un enchufe para él solito. Qué señorito.',
             no: 'ATX_12V tiene 8 agujeros y está en una esquina.',
           },
           {
             k: 'PANEL',
-            q: '«PANEL». Son un montón de pinchitos sin protección.',
-            si: 'El panel frontal: ahí van el botón de encendido y las luces.',
+            q: '«PANEL». Un puñado de pinchitos al aire, sin tapa ni nada. ¿A esto le falta una pieza?',
+            si: 'El panel frontal: ahí van el botón de encendido y las luces de la caja. O sea, que estaba bien así. Perdón, pinchitos.',
             no: 'PANEL está abajo del todo.',
           },
         ],
@@ -271,7 +232,6 @@ export const NIVELES1 = [
         },
         hints: ['«Cap» es tapa. «Until» es hasta que.'],
         sol: [['a', 1]],
-        say: [['nerea', 'Pues ahí se queda. Me caes bien: no me has dicho «es fácil» ni una vez.']],
       },
     ],
     learn: {
@@ -291,17 +251,6 @@ export const NIVELES1 = [
     who: 'julia',
     title: 'No cabe',
     why: 'En el tren llega el pedido de Margarita, la panadera. Son piezas de oferta, y quiere saber si van juntas.',
-    intro: [
-      ['narr', 'El tren silba dos veces. En el andén hay una caja con olor a pan.'],
-      ['julia', '¡Tú eres quien está con Reme! Soy Margarita. Esto es mío: un ordenador entero, en piezas. Todo de oferta.'],
-      ['julia', 'Es para… cosas mías. Dibujos. Bueno, da igual. ¿Me lo montas?'],
-      ['amparo', 'Antes de montar se mira. En el andén, que si algo no vale se devuelve y ni sale de la estación.'],
-    ],
-    end: [
-      ['julia', 'O sea, que si lo llego a montar yo en casa…'],
-      ['amparo', '…te habrías enterado en la tercera pieza, con las otras dos ya abiertas.'],
-      ['julia', 'Os debo una hornada. Dos.'],
-    ],
     clue: { t: 'Cinco piezas buenas pueden no valer juntas. Se comprueba con la ficha, antes de abrir.' },
     herr: [],
     vista: { tipo: 'pedido' },
@@ -371,10 +320,6 @@ export const NIVELES1 = [
         },
         hints: ['Lee línea a línea: a la izquierda, lo pedido; a la derecha, lo que pone en cada caja.'],
         sol: [['a', 1]],
-        say: [
-          ['julia', 'Pedí DDR5 y ha venido DDR4. ¿Tanto cambia un número?'],
-          ['amparo', 'Ese sí. Y ya que estamos, vamos a mirar el resto, que tampoco me convence.'],
-        ],
       },
       {
         goal: 'En la caja del Dark Rock Pro 5 no pone cuánto mide. Búscalo en internet.',
@@ -382,10 +327,6 @@ export const NIVELES1 = [
         ask: investiga('darkrock'),
         hints: ['Escribe el modelo exacto y entra en la web de quien lo fabrica, no en la primera tienda que salga.'],
         sol: [['a', 168]],
-        say: [
-          ['julia', '¿Y si en una tienda pone otra cosa?'],
-          ['amparo', 'Manda quien lo fabrica. Las tiendas copian, y copiando se equivoca uno.'],
-        ],
       },
       {
         goal: 'Encuentra las tres parejas que no pueden ir juntas.',
@@ -399,14 +340,6 @@ export const NIVELES1 = [
           ['choca', 'ddr4-16', 'placa-b650m'],
           ['choca', 'placa-b650m', 'caja-nr200'],
           ['choca', 'disi-darkrock', 'caja-nr200'],
-        ],
-        say: [
-          ['julia', 'Tres. Y yo que venía por si le faltaba un tornillo.'],
-          [
-            'julia',
-            `He pagado ${coste(PEDIDO)} €. Puedo llegar a ${TOPE}, ni uno más. Y necesito 16 GB por lo menos: los dibujos pesan.`,
-          ],
-          ['amparo', 'El procesador está bien y le hace falta. Ese no se toca.'],
         ],
       },
       {
@@ -430,7 +363,6 @@ export const NIVELES1 = [
           ['cambia', 'disi-darkrock', 'disi-purerock'],
           ['presenta'],
         ],
-        say: [['amparo', 'Había más de una forma. Lo importante es que sabes por qué has elegido esta.']],
       },
       {
         goal: 'Calcula la holgura del disipador.',
@@ -449,7 +381,6 @@ export const NIVELES1 = [
         },
         hints: ['Holgura es lo que sobra: el hueco menos la pieza.'],
         sol: [['a', l => CATALOGO[l.d.lista[3]].maxDisipador - CATALOGO[l.d.lista[4]].alto]],
-        say: [['amparo', 'Si sale cero, cabe en el papel y roza en la vida. Si sale negativo, ni en el papel.']],
       },
     ],
     learn: {
@@ -469,17 +400,6 @@ export const NIVELES1 = [
     who: 'walter',
     title: 'Uno de más',
     why: 'El ordenador que mueve el robot del gallinero de Tino se apaga nada más encenderlo.',
-    intro: [
-      ['walter', '¡Hombre! ¿Tú eres quien está con Reme? Tino. Inventor. Esto lo tengo controlado.'],
-      ['narr', 'Detrás de él, un robot da vueltas a un gallinero. Las gallinas lo siguen con la mirada.'],
-      ['walter', 'Lo he montado yo entero. Se enciende, hace «clac» y se apaga. Será la corriente del valle.'],
-      ['walter', 'La placa la puse firme, ¿eh? Hasta le metí un separador de más, por si acaso.'],
-    ],
-    end: [
-      ['walter', 'O sea, que el «por si acaso» era el problema.'],
-      ['walter', 'Bueno, ya que está arreglado, conecto el robot y así ves cómo… uy.'],
-      ['narr', 'El robot abre la puerta del gallinero. De par en par.'],
-    ],
     clue: { t: 'Un separador donde la placa no tiene agujero la toca por detrás y la cortocircuita.' },
     manual: MANUAL_CAJA,
     herr: ['pulsera', 'PH2', 'llave', '6-32', 'M3'],
@@ -514,10 +434,6 @@ export const NIVELES1 = [
         hold: 1.2,
         hints: ['Pulsa el botón de encendido de la caja.'],
         sol: [['on']],
-        say: [
-          ['walter', '¿Ves? Clac.'],
-          ['amparo', 'Eso es la fuente protegiéndose. Hay un cortocircuito. Mira debajo de la placa.'],
-        ],
       },
       {
         goal: 'Saca la placa de la caja sin forzarla.',
@@ -536,7 +452,6 @@ export const NIVELES1 = [
           ['destornilla', 'K'],
           ['sacaplaca'],
         ],
-        say: [['amparo', 'Ahora compara. La placa tiene nueve agujeros. ¿Cuántos separadores ves?']],
       },
       {
         goal: 'Quita el separador que sobra.',
@@ -557,7 +472,6 @@ export const NIVELES1 = [
           ['mano', 'llave'],
           ['separador', 'R', false],
         ],
-        say: [['walter', 'Pues parecía muy suyo, ese.']],
       },
       {
         goal: 'Vuelve a montar la placa y atorníllala entera: nueve tornillos.',
@@ -572,7 +486,6 @@ export const NIVELES1 = [
           'Hay dos cajitas de tornillos abajo. Los M3 son más finos: entran y no sujetan.',
         ],
         sol: [['meteplaca'], ['mano', 'PH2'], ...AGUJEROS.ATX.map(a => ['atornilla', a, '6-32'])],
-        say: [['amparo', 'Firme, no apretado a muerte. Si cruje, ya es tarde.']],
       },
       {
         goal: 'Enchúfalo y comprueba que arranca.',
@@ -600,21 +513,6 @@ export const NIVELES1 = [
     at: 'hertha',
     title: 'Dos ranuras y un informe',
     why: 'El ordenador viejo de Nerea va lentísimo desde que le limpió el polvo. Es igual que el del mostrador.',
-    intro: [
-      ['hertha', 'Llegas antes que la otra vez. Y suenas a ruedas.'],
-      ['nerea', '¡Hola! Vergüenza me da. Le he quitado el polvo al viejo, he sacado las memorias y no me acuerdo de dónde iban.'],
-      ['nerea', 'Las he puesto en dos ranuras, encajan, arranca… y va a pedales. Mide 25,6 de algo.'],
-      ['amparo', 'Ese ordenador es idéntico al de mi mostrador. Me lo he traído. Pesa más que antes, o yo menos.'],
-      ['amparo', 'Averigua qué le pasa al suyo tocando el tuyo.'],
-    ],
-    end: [
-      ['nerea', '¡Vuela! Bueno, trota. Te dejo, que tengo que sacar el parte de las ocho.'],
-      ['hertha', '…'],
-      ['hertha', 'Se ha cortado. No, no es la radio. Es ella.'],
-      ['narr', 'Arriba, en la montaña, la luz parpadea dos veces. Y se apaga.'],
-      ['nerea', 'Estoy bien. Con una linterna. Ha hecho «pop» y huele a quemado: la fuente. Ese ya no arranca más.'],
-      ['amparo', 'Pues se acabó el viejo. Mañana empezamos a montar el nuevo. Los dos a la vez: tú aquí y ella allí.'],
-    ],
     clue: { t: 'Con las mismas piezas, dos ranuras dan el doble que otras dos. Y si no lo escribes, nadie lo repite.' },
     manual: MANUAL_M4,
     herr: ['pulsera'],
@@ -636,10 +534,10 @@ export const NIVELES1 = [
             D = [];
           D.push(
             supone.includes('ranuras')
-              ? 'No ponía en qué ranuras, así que he usado las dos primeras.'
+              ? 'No ponía en qué ranuras, así que he usado las dos primeras. Me parecieron simpáticas.'
               : `Listo: ${l.linea.ranuras.join(' y ')}.`,
           );
-          if (supone.includes('fondo')) D.push('Las he apoyado con cuidado. No ponía si había que apretar.');
+          if (supone.includes('fondo')) D.push('Las he apoyado con muchísimo cuidado. No ponía que hubiera que apretar.');
           D.push(
             L.luz
               ? `Pues ahora no da imagen, y se ha quedado encendida una luz que pone ${L.luz}.`
@@ -671,10 +569,6 @@ export const NIVELES1 = [
         hold: 1.4,
         hints: ['Cable de la corriente y botón.'],
         sol: [['enchufa', true], ['on']],
-        say: [
-          ['nerea', '¿Cincuenta y uno? El mío da la mitad. ¡Si son iguales!'],
-          ['amparo', 'Entonces no son las piezas. Es cómo están puestas.'],
-        ],
       },
       {
         goal: 'Consigue que el tuyo vaya igual de mal que el de Nerea: 25,6 GB/s.',
@@ -695,10 +589,6 @@ export const NIVELES1 = [
           'El manual dice qué ranuras son del canal A y cuáles del canal B.',
         ],
         sol: [...seguro, ['quita', 'r2'], ['pon', 'r2', 'placa.A1'], ['asienta', 'r2'], ['enchufa', true], ['on']],
-        say: [
-          ['amparo', 'Ahí lo tienes: roto igual que el suyo. Eso es entender una avería.'],
-          ['amparo', 'Cada letra es un camino hasta el procesador. Con las dos en el mismo, se turnan.'],
-        ],
       },
       {
         goal: 'Pon número a un solo camino.',
@@ -717,7 +607,6 @@ export const NIVELES1 = [
           '3.200 × 8 = 25.600. Entre 1.000, 25,6.',
         ],
         sol: [['a', 25.6]],
-        say: [['nerea', '¡Es justo lo que mide el mío! Con dos caminos, el doble: 51,2.']],
       },
       {
         goal: 'Déjalo otra vez en doble canal y compruébalo.',
@@ -737,7 +626,6 @@ export const NIVELES1 = [
           ['enchufa', true],
           ['on'],
         ],
-        say: [['amparo', 'Ahora viene lo difícil: que lo haga ella, sin verte.']],
       },
       {
         goal: 'Escribe la línea del informe y transmítela. Nerea hará lo que ponga. Solo lo que ponga.',
@@ -754,10 +642,6 @@ export const NIVELES1 = [
           ['linea', 'por', 'Manual, apartado de memoria'],
           ['transmite'],
         ],
-        say: [
-          ['nerea', '¡51,2! ¡El doble! Y no he entendido nada hasta que lo has puesto por escrito.'],
-          ['amparo', 'Guárdalo. Lo que no está escrito, no ha pasado.'],
-        ],
       },
     ],
     informe: 'm15',
@@ -773,50 +657,32 @@ export const NIVELES1 = [
     ideas: ['doblecanal', 'ancho', 'informe'],
   },
 ];
-NIVELES1.forEach(l => Object.assign(l, { ch: 1, who: l.who || l.at }));
+NIVELES1.forEach(l => habla(l, { ch: 1, who: l.who || l.at }, { pagado: coste(PEDIDO), tope: TOPE }));
 
 export const CHATS1 = [
   {
     id: 'c12',
     before: '1.2',
     who: 'hertha',
-    text: [
-      'Hola. Soy Hedy, de la radio. Reme me ha dado tu número.',
-      'Alguien pregunta por ti por la emisora. Antes de subir, una duda:',
-    ],
     ideas: ['asentar', 'luces'],
-    bye: 'Eso me ha dicho también Reme. Sube, que la llamada no espera. Es la casa morada del monte.',
   },
   {
     id: 'c13',
     before: '1.3',
     who: 'julia',
-    text: [
-      '¡¡Hola!! Soy Margarita, la de la panadería',
-      'En el próximo tren me llega un paquete enorme. ¿Me ayudas?',
-      'A ver si me entero de algo antes',
-    ],
     ideas: ['ingles', 'plano'],
-    bye: 'Aaah, vale. ¡Te espero en el andén! Llevo magdalenas',
   },
   {
     id: 'c14',
     before: '1.4',
     who: 'walter',
-    text: [
-      'Buenas, soy Tino, el del taller',
-      'Dice Reme que vengas. Que conste que lo tengo controlado',
-      'Oye, una cosa. Es para un amigo',
-    ],
     ideas: ['holgura', 'formato', 'compatibilidad'],
-    bye: 'Ya lo sabía. Era por si lo sabías tú. Trae destornillador',
   },
   {
     id: 'c15',
     before: '1.5',
     who: 'hertha',
-    text: ['Nerea otra vez. Dice que ha limpiado el polvo.', 'Lo ha dicho en voz muy baja.'],
     ideas: ['separadores', 'roscas'],
-    bye: 'Sube cuando puedas. Y coge el monopatín: la bajada es lo mejor de este sitio.',
   },
 ];
+escribe(CHATS1);

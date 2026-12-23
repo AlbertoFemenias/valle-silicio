@@ -21,8 +21,9 @@ import { paneles } from './ui/paneles.js';
 import { pinta } from './ui/preguntas.js';
 import { estudio, buscador, APROBADO } from './ui/estudio.js';
 import { nueva, lee, aFichero, deFichero } from './partida.js';
-import { GUIA, PORTADA, LLEGADA, FINAL, CHARLA, MIRAR } from './story.js';
-import { JUEGO, CLAVE } from './config.js';
+import { PORTADA, LLEGADA, FINAL, CHARLA, MIRAR, RECADO } from './guion.js';
+import { llana } from './habla.js';
+import { JUEGO, CLAVE, GUIA } from './config.js';
 import { fmt, readNum, clamp, bytes } from './util.js';
 import * as snd from './audio.js';
 import { JOBS } from './jobs.js';
@@ -248,7 +249,14 @@ const HOME = {
     simon: 'bazar',
   },
   npcOf = w => HOME[w] || w;
-const who = L => [...new Set((L || []).map(l => l[0]).filter(w => w !== 'narr' && w !== 'nerea'))].map(npcOf);
+const who = L =>
+  [
+    ...new Set(
+      llana(L, save.dice)
+        .map(l => l[0])
+        .filter(w => !['narr', 'nerea', 'tu'].includes(w)),
+    ),
+  ].map(npcOf);
 const all = () => ['amparo', 'walter', 'julia', 'farah', 'hertha', 'omar'];
 /** De noche en los capítulos marcados con «noche». El resto del tiempo, atardecer. */
 const dusk = () => {
@@ -268,6 +276,44 @@ const cues = {
     snd.play.street();
   },
 };
+/** Quien juega contesta. No puntúa: solo cambia lo que le replican. Con el teclado: 1, 2, 3 o Intro. */
+function elegir(d, op) {
+  if (FAST) return Promise.resolve(0);
+  world.speaks(null);
+  return new Promise(r => {
+    d.classList.add('eleg');
+    const c = el(
+      `<div class="resp" role="group" aria-label="Tu respuesta">${op.map(([t], i) => `<button data-i="${i}"><i>${i + 1}</i><span>${esc(t)}</span></button>`).join('')}</div>`,
+      d,
+    );
+    d.scrollTop = 0;
+    let ya = false;
+    const fin = i => {
+      if (ya) return;
+      ya = true;
+      snd.play.ui();
+      c.remove();
+      d.classList.remove('eleg');
+      removeEventListener('keydown', k, true);
+      r(i);
+    };
+    const k = e => {
+      if (!d.isConnected) return removeEventListener('keydown', k, true);
+      const n = +e.key;
+      if (n >= 1 && n <= op.length) fin(n - 1);
+    };
+    addEventListener('keydown', k, true);
+    c.querySelectorAll('button').forEach((b, i) =>
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        fin(i);
+      }),
+    );
+    // un clic fuera de las respuestas no elige por nadie; Intro y el botón «Saltar diálogo», la primera
+    d.onclick = null;
+    d.go = () => fin(Math.max(0, [...c.querySelectorAll('button')].indexOf(document.activeElement)));
+  });
+}
 async function talk(lines) {
   if (!lines?.length) return;
   document.activeElement?.blur?.(); // si no, Intro volvería a pulsar el último botón en vez de pasar el diálogo
@@ -279,7 +325,23 @@ async function talk(lines) {
   document.body.classList.add('talking');
   if (where === 'bench') safe();
   const p = d.querySelector('p');
-  for (const [who, txt, cue] of lines) {
+  // la conversación puede ramificarse: lo que responde cada opción se mete delante de lo que queda
+  const cola = [...lines];
+  while (cola.length) {
+    let q = cola.shift();
+    if (typeof q === 'function') q = q(save);
+    if (!q) continue;
+    if (q.tu) {
+      const i = await elegir(d, q.tu);
+      if (dlg !== d) return;
+      if (q.id) {
+        save.dice[q.id] = i;
+        store();
+      }
+      cola.unshift(...q.tu[i][1]);
+      continue;
+    }
+    const [who, txt, cue] = q;
     if (cue) await cues[cue]?.();
     const c = CAST[who];
     if (where === 'world' && world.troupe) {
@@ -320,7 +382,11 @@ async function talk(lines) {
             omar: 0.8,
             celsa: 0.6,
             pascual: 1.1,
-            bruno: 0.75,
+            bruno: 1.15,
+            candela: 0.98,
+            kelvin: 1.3,
+            becky: 0.7,
+            simon: 0.85,
           }[who],
         );
       setTimeout(step, 22);
@@ -929,6 +995,7 @@ function bigMap() {
   };
   const jobs = openJobs();
   for (const id in world.places) {
+    if (id === 'bruno' && !world.places[id].n.visible) continue;
     const f = FUN[id];
     if (f && id !== 'bazar') {
       if (f.hide && !save.seen[id]) continue;
@@ -1075,6 +1142,9 @@ function near(id) {
   b.classList.toggle('hide', !t);
   b.innerHTML = t ? `<span class="key">E</span>${esc(t)}` : '';
 }
+/** Lo siguiente que toca decir de una lista, en orden y dando la vuelta. */
+const turnos = {},
+  turno = (k, L) => L[(turnos[k] = (turnos[k] ?? -1) + 1) % L.length];
 async function use(id) {
   if (id === '!') {
     world.mode?.can() && world.mode.exit();
@@ -1119,20 +1189,18 @@ async function use(id) {
     L = [
       [
         w,
-        {
-          seal: 'Antes de seguir, apúntalo en la libreta. Lo que no se apunta, se olvida.',
-          chat: `Contesta a ${G.c && CAST[G.c.who]?.name} en el móvil. Puede ser importante.`,
-          juego: 'Te esperan. No todo va a ser trabajar.',
-          go: `Nos vemos en ${G.l && placeName(G.l.at)}.`,
-        }[G.k],
+        turno('r' + G.k, RECADO[G.k])
+          .replace('{x}', G.k === 'chat' ? CAST[G.c.who].name : G.l ? placeName(G.l.at) : '')
+          .replace(/(^|[.?!] )([a-zñáéíóú])/g, (_, a, b) => a + b.toUpperCase()),
       ],
     ];
   else if (w || CHARLA[who]) {
     const c = CHARLA[who] || CHARLA[w] || {},
       a = c[(next() || LEVELS.at(-1)).ch] || c[1] || ['Hola.'],
       q = w || Object.keys(HOME).find(k => HOME[k] === who);
-    L = [[q, a[(use.n = (use.n || 0) + 1) % a.length]]];
-  } else L = [['narr', MIRAR[id] || 'Nada que ver aquí.']];
+    const t = turno(q, a);
+    L = typeof t === 'string' ? [[q, t]] : t;
+  } else L = [['narr', MIRAR[id] ? turno(id, MIRAR[id]) : 'Nada que ver aquí.']];
   if (who === 'cuadro') {
     save.gato = (save.gato || 0) + 1;
     store();
@@ -1195,7 +1263,7 @@ const close = (m, f) => {
 };
 function settings() {
   const m = el(
-    `<div class="modal"><div class="sheet paper set" style="width:520px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Ajustes</span><div style="height:10px"></div><label>Sonido<input type="checkbox" data-k="snd" ${save.snd ? 'checked' : ''}></label><label>Música<input type="checkbox" data-k="mus" ${save.mus ? 'checked' : ''}></label><label><span>Abrir todas las misiones<br><small>Para clase o para repasar un tema suelto</small></span><input type="checkbox" data-k="all" ${save.all ? 'checked' : ''}></label><div class="fich"><div><b>Tu partida</b><br><small>Se guarda sola en este navegador. Para seguir en otro ordenador, llévatela en un fichero.</small></div><div><button class="btn pap gu">Guardar en un fichero</button><button class="btn pap ab">Abrir un fichero</button></div></div><p style="color:var(--mute);margin:14px 0 0;font-size:16px">En el pueblo: pulsa Q y verás todas las teclas. En la mesa: H pista, Esc salir, rueda para acercarte, arrastra el fondo para girar y doble clic para volver.</p></div></div>`,
+    `<div class="modal"><div class="sheet paper set" style="width:520px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Ajustes</span><div style="height:10px"></div><label>Sonido<input type="checkbox" data-k="snd" ${save.snd ? 'checked' : ''}></label><label>Música<input type="checkbox" data-k="mus" ${save.mus ? 'checked' : ''}></label><label><span>Abrir todas las misiones<br><small>Para clase o para repasar un tema suelto</small></span><input type="checkbox" data-k="all" ${save.all ? 'checked' : ''}></label><div class="fich"><div><b>Tu partida</b><br><small>Se guarda sola en este navegador. Para seguir en otro ordenador, llévatela en un fichero.</small></div><div><button class="btn pap gu">Guardar en un fichero</button><button class="btn pap ab">Abrir un fichero</button></div></div><p style="color:var(--mute);margin:14px 0 0;font-size:16px">En el pueblo: pulsa Q y verás todas las teclas. En la mesa: H pista, Esc salir, rueda o + y − para acercarte, flechas para moverte, arrastra el fondo para girar y 0 para volver. También con los botones de abajo a la izquierda.</p></div></div>`,
   );
   close(m, () => {
     if ($('#hub')) hub();
@@ -1342,7 +1410,7 @@ function startBench(l) {
   view.update(0.016);
 }
 function benchUi(vis) {
-  for (const s of ['#work', '#tools', '#herr', '#tip']) $(s)?.remove();
+  for (const s of ['#work', '#tools', '#herr', '#tip', '#cam']) $(s)?.remove();
   PN.quita();
   closePop();
   if (!vis) return;
@@ -1376,9 +1444,87 @@ function benchUi(vis) {
     fade(() => hub(l.at || GUIA));
   });
   herramientas();
+  camara();
   tip = el('<div id="tip" class="hide"></div>');
   work();
 }
+/** Controles de la vista, para quien no tiene rueda o no sabe que se puede arrastrar. */
+const VISTA = {
+  girar: ['Arrastrar gira la vista', '<path d="M5 12a7 5 0 1 0 3.5-4.4M5 5v4h4"/>'],
+  mover: [
+    'Arrastrar mueve la vista (o flechas y WASD)',
+    '<path d="M12 4v16M4 12h16M9.5 6.5 12 4l2.5 2.5M9.5 17.5 12 20l2.5-2.5M6.5 9.5 4 12l2.5 2.5M17.5 9.5 20 12l-2.5 2.5"/>',
+  ],
+  planta: ['Ver desde arriba, y volver', '<rect x="5" y="5" width="14" height="14" rx="2"/><circle cx="12" cy="12" r="2.4"/>'],
+  cerca: ['Acercar (+)', '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/>'],
+  lejos: ['Alejar (−)', '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/>'],
+  centro: [
+    'Volver a la vista del principio (0)',
+    '<path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/><circle cx="12" cy="12" r="2"/>',
+  ],
+};
+function camara() {
+  const c = el(
+    `<div id="cam" role="toolbar" aria-label="Vista">${Object.entries(VISTA)
+      .map(
+        ([k, [t, d]]) =>
+          `<button data-v="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`,
+      )
+      .join('')}</div>`,
+  );
+  const pinta = () =>
+    ['girar', 'mover'].forEach(k => {
+      const b = c.querySelector(`[data-v="${k}"]`),
+        on = (view.modo || 'girar') === k;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+  pinta();
+  c.querySelectorAll('button').forEach(b => {
+    const k = b.dataset.v;
+    let t;
+    const para = () => clearInterval(t);
+    b.addEventListener('click', e => {
+      if (e.detail) b.blur();
+      if (k === 'girar' || k === 'mover') {
+        view.modo = k;
+        pinta();
+      } else if (!b.ya) view.mueve(k);
+      b.ya = false;
+      snd.play.click();
+    });
+    // la lupa sigue mientras se mantiene pulsada
+    if (k === 'cerca' || k === 'lejos') {
+      b.addEventListener('pointerdown', () => {
+        para();
+        const t0 = performance.now();
+        t = setInterval(() => {
+          if (!b.isConnected) return para();
+          if (performance.now() - t0 < 260) return;
+          b.ya = true;
+          view.mueve(k);
+        }, 130);
+      });
+      for (const x of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(x, para);
+    }
+  });
+}
+/** Las mismas cosas, con el teclado. */
+const TECLA_VISTA = {
+  '+': 'cerca',
+  '-': 'lejos',
+  0: 'centro',
+  q: 'giro-',
+  e: 'giro+',
+  arrowleft: 'izq',
+  arrowright: 'der',
+  arrowup: 'arr',
+  arrowdown: 'aba',
+  a: 'izq',
+  d: 'der',
+  w: 'arr',
+  s: 'aba',
+};
 /** La fila de herramientas, abajo. Solo salen las que la misión necesita. */
 const HER = {
   pulsera: [
@@ -2182,6 +2328,10 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.tagName === 'INPUT' || fading || fun?.busy() === 'arcade') return;
   const k = e.key;
+  if (where === 'bench' && !dlg && !$('.modal') && TECLA_VISTA[k.toLowerCase()]) {
+    e.preventDefault();
+    return view.mueve(TECLA_VISTA[k.toLowerCase()]);
+  }
   if (e.repeat && k !== 'Enter' && k !== ' ') return;
   if ((k === ' ' || k === 'Enter') && dlg && !e.target.closest?.('button')) {
     e.preventDefault();

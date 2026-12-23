@@ -1,4 +1,5 @@
 // Lo que se hace por gusto: carreras, pesca, recreativa, tienda, álbum, logros, foto y radio.
+import { RADIO } from './guion.js';
 import { JOBS } from './jobs.js';
 import { CARDS, SPARKS } from './finds.js';
 import { FUN } from './town.js';
@@ -170,12 +171,6 @@ export const RACES = {
     t: { bici: [42, 34, 29], moto: [32, 25, 20.5] },
   },
 };
-const QUIPS = [
-  'El tiempo lo da Nerea, desde arriba. Si no dice nada, miren por la ventana.',
-  'Las gallinas de Tino están en su sitio. Repito: están en su sitio.',
-  'Se recuerda a quien haya visto un enanito: nosotros tampoco sabemos nada.',
-];
-
 export function makeFun(X) {
   const { $, el, on, esc, close, toast, snd, world: W } = X,
     S = () => X.save(),
@@ -1000,7 +995,7 @@ export function makeFun(X) {
     });
   };
   // ── radio
-  let qi = Math.floor(Math.random() * QUIPS.length),
+  let qi = Math.floor(Math.random() * RADIO.length),
     qt = 60;
   F.radio = () => {
     const s = S(),
@@ -1306,7 +1301,7 @@ export function makeFun(X) {
     const st = S().st || 0;
     if (W.walk && st > 0 && st < snd.STATIONS.length - 1 && !busy && (qt -= dt) < 0) {
       qt = 95;
-      if ($('#hub') && !$('.modal') && !$('#dlg') && !$('#toast')) toast(QUIPS[qi++ % QUIPS.length], 'hertha', false, 6500);
+      if ($('#hub') && !$('.modal') && !$('#dlg') && !$('#toast')) toast(RADIO[qi++ % RADIO.length], 'hertha', false, 6500);
     }
   };
   return F;

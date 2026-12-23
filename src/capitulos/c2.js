@@ -3,6 +3,7 @@ import { Equipo, FONDO } from '../equipo.js';
 import { lineaDisipador, sigueDisipador, DISIPADOR_SIN } from '../informe.js';
 import { fmt } from '../util.js';
 import { investiga } from '../estudio/busca.js';
+import { habla, escribe } from '../habla.js';
 
 const MANUAL_CPU = {
   t: 'ASUS TUF GAMING B650M-PLUS · Installing the CPU',
@@ -56,7 +57,7 @@ const PREGUNTAS = {
   },
   gira: {
     q: '¿Gira el ventilador?',
-    r: c => (c.k.gira ? 'Gira. Noto el aire en la mano.' : 'No. Tiembla, pero no gira. Se oye un tac, tac, tac.'),
+    r: c => (c.k.gira ? 'Gira. Me despeina.' : 'No. Tiembla, como quien quiere y no puede. Se oye un tac, tac, tac.'),
   },
   conector: {
     q: '¿Qué pone en el conector del ventilador?',
@@ -64,15 +65,22 @@ const PREGUNTAS = {
   },
   base: {
     q: 'Mira la base de lado: ¿brilla algo?',
-    r: c => (c.e.plastico ? 'Asoma una puntita de plástico. Tiene una flecha y pone «peel off».' : 'Metal con metal. Nada raro.'),
+    r: c =>
+      c.e.plastico
+        ? 'Asoma una puntita de plástico. Tiene una flecha y pone «peel off».'
+        : 'Metal con metal. Nada raro. Me he visto la cara.',
   },
   pasta: {
     q: '¿Asoma pasta por el borde?',
-    r: c => (c.e.pasta === 'poca' ? 'Nada. Ni rastro. Puse menos que una lenteja.' : 'Un hilito, por los cuatro lados.'),
+    r: c =>
+      c.e.pasta === 'poca' ? 'Nada, ni rastro. Puse menos que una lenteja, por no abusar.' : 'Un hilito, por los cuatro lados.',
   },
   tornillos: {
     q: '¿Está recto el disipador?',
-    r: c => (c.e.encruz ? 'Recto como una regla.' : 'Mmm. Cae un poquito hacia un lado. Un milímetro.'),
+    r: c =>
+      c.e.encruz
+        ? 'Recto. Le he puesto un nivel. Sí, tengo un nivel.'
+        : 'Mmm. Cae hacia un lado. Un milímetro. Bueno, uno coma dos.',
   },
 };
 export const ARREGLOS = {
@@ -100,13 +108,6 @@ export const NIVELES2 = [
     at: 'amparo',
     title: 'El triángulo',
     why: 'Empieza el equipo nuevo. El de aquí y el de Nerea son gemelos: lo que hagas tú, lo hará ella.',
-    intro: [
-      ['narr', 'Por la mañana hay nieve en los tejados. En el banco cerrado, alguien cuelga un cartel: «TodoListo. Muy pronto».'],
-      ['amparo', 'Ordenadores cerrados con precinto. Iguales para todos. Ya hablaremos de esos.'],
-      ['amparo', 'Hoy, el gemelo. Y se empieza por la pieza más cara. Así, si tiembla la mano, tiembla pronto.'],
-      ['amparo', 'El procesador entra de una sola forma y sin fuerza. Si tienes que apretar, es que no.'],
-    ],
-    end: [['amparo', 'La tapa negra, a la caja. Si un día hay que mandar la placa a reparar y va sin tapa, no la cogen.']],
     clue: { t: 'El procesador cae solo en su sitio cuando el triángulo coincide. La tapa salta al cerrar.' },
     manual: MANUAL_CPU,
     herr: ['pulsera'],
@@ -126,7 +127,6 @@ export const NIVELES2 = [
           ['pulsera', true],
           ['palanca', true],
         ],
-        say: [['amparo', 'Eso que ves dentro son contactos. Más de mil. Si tocas uno con el dedo, te acuerdas toda la vida.']],
       },
       {
         goal: 'Coloca el procesador en el zócalo.',
@@ -147,10 +147,6 @@ export const NIVELES2 = [
         test: l => !l.eq.palanca && l.eq.cpu.asiento === FONDO,
         hints: ['Baja la palanca. Va un poco dura: es normal.'],
         sol: [['palanca', false]],
-        say: [
-          ['amparo', '¿Has visto? La tapa ha saltado sola. Por eso no se quita antes: mientras está, protege.'],
-          ['amparo', 'Y ya que estás, las memorias. Esa parte te la sabes.'],
-        ],
       },
       {
         goal: 'Monta las dos memorias en doble canal.',
@@ -169,7 +165,6 @@ export const NIVELES2 = [
           ['pon', 'r2', 'placa.B2'],
           ['asienta', 'r2'],
         ],
-        say: [['amparo', 'Sin mirar el manual. Bien. Bueno, míralo igual.']],
       },
     ],
     learn: {
@@ -188,15 +183,6 @@ export const NIVELES2 = [
     at: 'amparo',
     title: 'Como un guisante',
     why: 'Toca el disipador. Reme apuesta un café a que no sabes cuánta pasta lleva.',
-    intro: [
-      ['amparo', 'Entre el procesador y el disipador parece que no cabe nada. Pues cabe aire, y el aire es un abrigo.'],
-      ['amparo', 'Por eso la pasta: rellena los huecos. ¿Cuánta? Hay gente que se pega por esto.'],
-      ['amparo', 'Un café a que no aciertas. Y no me lo digas: mídelo.'],
-    ],
-    end: [
-      ['amparo', 'Te debo un café.'],
-      ['amparo', 'Y tú le debes un informe a Nerea. Ya lo tiene. Ahora, a esperar.'],
-    ],
     clue: { t: 'Poca pasta calienta. De más, ensucia y casi no cambia la temperatura.' },
     manual: MANUAL_DISI,
     herr: ['pulsera', 'pasta', 'alcohol'],
@@ -260,7 +246,6 @@ export const NIVELES2 = [
           ['aprieta', 3],
           ['ventilador', 'CPU_FAN'],
         ],
-        say: [['amparo', 'Ahora a tope, y a ver qué marca. Aquí hay 21 grados.']],
       },
       {
         goal: 'Enciéndelo y mide la temperatura con el procesador a tope.',
@@ -294,7 +279,6 @@ export const NIVELES2 = [
         hints: ['Cable de la corriente y botón.', 'Si pasa de 90 grados, algo separa el disipador del procesador.'],
         sol: [['enchufa', true], ['on']],
         setup: l => (l.d.pasta = l.eq.pasta),
-        say: [['amparo', 'Una medida no dice nada. Tres, sí. Prueba con menos y con más. Te ayudo a limpiar entre una y otra.']],
       },
       {
         goal: 'Prueba las tres cantidades y compara.',
@@ -317,10 +301,6 @@ export const NIVELES2 = [
           ['prueba', 'mucha'],
           ['prueba', 'justa'],
         ],
-        say: [
-          ['amparo', 'Poca, mal. De más, casi igual que la justa… y mira cómo ha quedado el trapo.'],
-          ['amparo', 'La mayoría cree que de más es un desastre. Tú ya no lo crees: lo has medido.'],
-        ],
       },
       {
         goal: 'Calcula cuánto sube.',
@@ -336,7 +316,6 @@ export const NIVELES2 = [
         },
         hints: ['Lo que marca menos lo que hay en la tienda.'],
         sol: [['a', l => l.d.medidas.justa - 21]],
-        say: [['amparo', 'Esa cuenta vale oro. En la cocina de Nerea hace 12 grados. Si no restas, comparas mal.']],
       },
       {
         goal: 'Escribe el informe para Nerea. Hará solo lo que ponga.',
@@ -372,17 +351,6 @@ export const NIVELES2 = [
     who: 'celsa',
     title: 'Se ha venido pegado',
     why: 'La caja de la cafetería hacía ruido. Jaime ha tirado del disipador, y ha salido con el procesador colgando.',
-    intro: [
-      ['celsa', 'No me gustan los ordenadores. Que quede claro. Este cobra cafés y con eso me vale.'],
-      ['narr', 'En la pared, una pizarra con el tiempo de hoy, escrito con tiza: «Sol hasta las cinco. Luego, no».'],
-      ['celsa', 'Hacía ruido. Tiré de esto para limpiarlo y ha salido todo junto. ¿Eso es malo?'],
-      ['amparo', 'Depende de los pines. Este es de los antiguos: los lleva el procesador, no la placa.'],
-    ],
-    end: [
-      ['celsa', 'Cobra. Y no suena. Cinco cafés gratis. Seis, no.'],
-      ['amparo', 'A las cinco en punto se ha nublado. ¿Cómo lo sabías?'],
-      ['celsa', 'Miro por la ventana.'],
-    ],
     clue: { t: 'Hay procesadores con los pines debajo. Si el disipador está pegado, se calienta y se gira. No se tira.' },
     manual: {
       t: 'ASUS TUF GAMING B550M-PLUS · Removing the cooler',
@@ -419,10 +387,6 @@ export const NIVELES2 = [
           ['endereza', 118],
           ['endereza', 301],
         ],
-        say: [
-          ['amparo', 'Con una tarjeta de plástico, despacio, y una sola vez. Si lo doblas dos veces, se parte.'],
-          ['amparo', 'Aquí el juego te lo pone fácil. En el taller, respira antes.'],
-        ],
       },
       {
         goal: 'Coloca el procesador en su zócalo y ciérralo.',
@@ -433,7 +397,6 @@ export const NIVELES2 = [
           'Pulsa el procesador para girarlo. Arrástralo cuando coincida, y baja la palanca.',
         ],
         sol: [['palanca', true], ['gira'], ['gira'], ['gira'], ['pon', 'cpu', 'placa.CPU'], ['palanca', false]],
-        say: [['amparo', 'Igual que el otro, pero con los pines al revés. Aquí el zócalo es el que tiene los agujeritos.']],
       },
       {
         goal: 'Pon pasta nueva y monta el disipador.',
@@ -458,7 +421,6 @@ export const NIVELES2 = [
         hold: 1.4,
         hints: ['Cable y botón.'],
         sol: [['enchufa', true], ['on']],
-        say: [['celsa', '¿Ya? ¿Y si vuelve a hacer ruido?']],
       },
       {
         goal: 'Dile a Jaime cómo se hace la próxima vez.',
@@ -474,7 +436,6 @@ export const NIVELES2 = [
         },
         hints: ['El manual de la placa lo explica: «warm» es templado y «twist», girar.'],
         sol: [['a', 1]],
-        say: [['celsa', 'La próxima vez no lo toco.']],
       },
     ],
     learn: {
@@ -493,17 +454,6 @@ export const NIVELES2 = [
     at: 'hertha',
     title: '95 grados',
     why: 'Nerea ha montado el disipador siguiendo tu informe. Algo va mal, y solo tienes su voz.',
-    intro: [
-      ['hertha', 'Está arriba, con la antena a mano. No le queda mucha batería.'],
-      ['nerea', '¡Ha arrancado! He gritado. Me ha contestado un zorro.'],
-      ['nerea', 'Y luego lo he puesto a tope, como tú. Se ha ido a 95 grados en veinte segundos.'],
-      ['hertha', 'Pregunta poco y pregunta bien.'],
-    ],
-    end: [
-      ['nerea', 'He dejado la luz de la ventana encendida. Hacía días.'],
-      ['narr', 'Arriba, en la montaña, vuelve a haber una luz. Se apaga y se enciende dos veces, despacio.'],
-      ['hertha', 'Eso es para ti.'],
-    ],
     clue: {
       t: 'Cuando se calienta demasiado, el procesador se frena solo. El fallo se ve en la temperatura y en el rendimiento.',
     },
@@ -526,7 +476,7 @@ export const NIVELES2 = [
         n.pulsa();
       }
       l.d.dicho = supone.length
-        ? ['He hecho lo que ponía. Y lo que no ponía, a ojo.', ...supone.map(k => DISIPADOR_SIN[k].dice)]
+        ? ['He hecho lo que ponía, al pie de la letra. Y lo que no ponía… a ojo.', ...supone.map(k => DISIPADOR_SIN[k].dice)]
         : ['He seguido tu informe letra a letra, y ha quedado precioso. Pero algo hace tac, tac, tac.'];
       l.d.bateria = 7;
       l.d.preg = [];
@@ -564,7 +514,7 @@ export const NIVELES2 = [
             return {
               ok: true,
               q: A.q + '.',
-              D: ['Eso ya estaba bien. Lo he mirado dos veces.'],
+              D: ['Eso ya estaba bien. Lo he mirado dos veces, y Benita otra.'],
               mal: 'Le has pedido cambiar algo que estaba bien. Primero pregunta; luego, pide.',
             };
           }
@@ -586,10 +536,6 @@ export const NIVELES2 = [
         ask: investiga('tjmax'),
         hints: ['En la ficha de AMD se llama «Max. Operating Temperature» o «Tjmax».'],
         sol: [['a', 95]],
-        say: [
-          ['nerea', '¿Justo 95? ¿El límite y lo que marca son el mismo número?'],
-          ['amparo', 'No es casualidad. Se está frenando él solo para no pasar de ahí.'],
-        ],
       },
       {
         goal: 'Averigua qué le pasa al equipo de Nerea y pídele que lo arregle.',
@@ -616,7 +562,6 @@ export const NIVELES2 = [
           ['pide', 'cruz'],
           ['pide', 'conector'],
         ],
-        say: [['nerea', '¡51 grados! ¿Y eso está bien? Porque el tuyo marca 60.']],
       },
       {
         goal: 'Contéstale: ¿el suyo va mejor que el tuyo?',
@@ -636,7 +581,6 @@ export const NIVELES2 = [
         },
         hints: ['Resta la temperatura de la sala en los dos: 60 − 21 y 51 − 12.'],
         sol: [['a', 1]],
-        say: [['nerea', '39 y 39. Somos gemelos. Los ordenadores, digo.']],
       },
       {
         goal: 'Un último número, para el informe.',
@@ -647,7 +591,6 @@ export const NIVELES2 = [
         ask: { q: '¿Cuántos grados sube por cada vatio? Con dos decimales.', unit: '°C/W', value: 39 / 88, tol: 0.02 },
         hints: ['Lo que sube, dividido entre lo que consume.', '39 ÷ 88 = 0,443…'],
         sol: [['a', 39 / 88]],
-        say: [['amparo', 'Ese número no cambia aunque haga frío o calor. Dice cómo de bien está montado. Punto.']],
       },
     ],
     learn: {
@@ -661,7 +604,7 @@ export const NIVELES2 = [
     ideas: ['freno', 'porvatio', 'subida', 'informe'],
   },
 ];
-NIVELES2.forEach(l => Object.assign(l, { ch: 2, who: l.who || l.at }));
+NIVELES2.forEach(l => habla(l, { ch: 2, who: l.who || l.at }));
 export { PREGUNTAS };
 
 export const CHATS2 = [
@@ -669,38 +612,25 @@ export const CHATS2 = [
     id: 'c21',
     before: '2.1',
     who: 'pascual',
-    text: [
-      'Hola. Soy Ángela, la maestra. Reme dice que aprendes deprisa.',
-      'Yo a eso siempre pregunto lo mismo: ¿y cómo lo sabes?',
-    ],
     ideas: ['compatibilidad', 'doblecanal', 'ancho'],
-    bye: 'Bien contestado. Cuando quieras, mi clase te reta a bolas de nieve. No pienso ayudarte.',
   },
   {
     id: 'c22',
     before: '2.2',
     who: 'omar',
-    text: [
-      '¡Ey! Soy Lino, el de los recreativos. Tengo 23 seguidores.',
-      'Un seguidor pregunta esto en el directo y no sé qué decirle. AYUDA',
-    ],
     ideas: ['zocalo', 'orientar', 'asentar'],
-    bye: 'Lo he dicho en directo y ha quedado genial. 24 seguidores. Ah, no, 23.',
   },
   {
     id: 'c23',
     before: '2.3',
     who: 'celsa',
-    text: ['Soy Jaime. El de la cafetería.', 'Tengo un problema con el trasto. Antes de venir, demuéstrame que sabes.'],
     ideas: ['pasta', 'plastico', 'cruz', 'cpufan'],
-    bye: 'Vale. Ven. No toques la pizarra.',
   },
   {
     id: 'c24',
     before: '2.4',
     who: 'hertha',
-    text: ['Nerea está en antena. Suena contenta. Y luego, no.', 'Sube con esto fresco:'],
     ideas: ['subida', 'pegado', 'separadores'],
-    bye: 'Eso es. Aquí te espero.',
   },
 ];
+escribe(CHATS2);

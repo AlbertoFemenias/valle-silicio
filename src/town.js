@@ -355,6 +355,7 @@ export const BUILDINGS = [
 export const SPOTS = {
   cuadro: { name: 'Cuadro de la plaza', short: 'El cuadro', x: -10, z: 11, look: 1.25 },
   farola: { name: 'Farola 4', short: 'La farola', x: 13.2, z: 3.6, look: 3.8 },
+  bruno: { name: 'El banco cerrado', short: 'TodoListo' }, // delante del banco: su sitio lo pone world.js
   caseta: { name: 'Caseta de la compañía', short: 'La caseta', x: -51.5, z: 12.6, look: 3.05 },
   cartel: { name: 'La plaza', short: 'La plaza', x: 0, z: 11.8, look: 3.14 },
   deposito: { name: 'Depósito de agua', short: 'Depósito', x: -47, z: -41, look: 1.0, job: true },

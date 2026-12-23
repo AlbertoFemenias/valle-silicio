@@ -112,6 +112,7 @@ export const FOLKS = {
   escuela: { w: 'pascual', leg: '#5a4a38', x: 'pajarita' },
   deposito: { w: 'newton', leg: '#2b2f3f', x: 'botones' },
   bazar: { w: 'simon', leg: '#2b2436', x: 'bufanda', ac: '#efb62c' },
+  bruno: { w: 'bruno', leg: '#22283a', x: 'botones' },
   v1: { w: 'v1', leg: '#3b4452', x: 'botones' },
   v2: { w: 'v2', leg: '#2f2a3a', x: 'bolso' },
   v3: { w: 'v3', leg: '#46506a', x: 'bufanda', ac: '#c7362c' },
@@ -660,7 +661,7 @@ const KIND = {
     ],
   },
 };
-export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver } = {}) {
+export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, lema = 'REPARTO' } = {}) {
   const p = mat(c, 0.28, 0.15),
     ch = M.steel,
     W = 1.68,
@@ -701,8 +702,8 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver }
       box(0.02, 1.35, 0.03, C.dark, 0, 0.5, -2.13),
       [-1, 1].map(k => box(0.02, 0.05, 2.2, ch, k * 0.89, 1.02, -0.7)),
     );
-    const s = sign('REPARTO 24 V', 2, 0.42, '#c7362c'),
-      s2 = sign('REPARTO 24 V', 2, 0.42, '#c7362c');
+    const s = sign(lema, 2, 0.42, '#c7362c'),
+      s2 = sign(lema, 2, 0.42, '#c7362c');
     g.add(at(s, 0.9, 1.5, -0.75, 0, Math.PI / 2), at(s2, -0.9, 1.5, -0.75, 0, -Math.PI / 2));
   } else {
     const K = KIND[kind],

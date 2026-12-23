@@ -515,6 +515,12 @@ export class World {
     spot('cuadro', 1.7, 0.6, 6.4, 2.2, 1.3, 2.3, 3.6);
     spot('farola', 1.1, 0.5, 6.6, -2, 1.9, 1.9, 5.4);
     spot('cartel', 2.2, 0, 7, 1.5, 1.8, 2.6, 4.3);
+    {
+      const B = BUILDINGS.find(b => b.name === 'Banco'),
+        [x, z] = loc(B, 1.3, 2.5);
+      Object.assign(SPOTS.bruno, { x, z, look: B.yaw, y: ground(x, z) });
+    }
+    spot('bruno', 0, 0, 5.5, -1.6, 1.3, 2.1, 2.6, true);
     spot('caseta', 2.8, 0.4, 8.6, -2, 1.6, 2.2, 4.4);
     spot('deposito', 4.4, 0, 12.5, 3.4, 3, 2.2, 5, true);
     {

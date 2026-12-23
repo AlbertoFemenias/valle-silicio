@@ -42,7 +42,8 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/equipo.js` · `src/catalogo.js` · `src/planos.js` · `src/informe.js` | **El modelo**: el equipo y sus lecturas, las fichas de las piezas (reales), dónde va cada conector y el informe que sigue Nerea |
 | `src/lab.js` | Una misión en marcha: etapas, acciones y textos de error y de última pista. Sin dibujo |
 | `src/capitulos/c1.js` · `c2.js` | Las misiones, sus diálogos y los mensajes del móvil, por capítulo |
-| `src/levels.js` · `src/story.js` · `src/extras.js` | Vecinos, capítulos y juegos; portada, charla suelta y finales; lista de mensajes |
+| `src/guion.js` | **Todo lo que se dice**: diálogos, móvil, radio, charlas, portada y final. Arriba explica cómo habla cada personaje. Se toca sin saber programar |
+| `src/levels.js` · `src/extras.js` · `src/habla.js` | Vecinos, capítulos y juegos; lista de mensajes; quien une el guion con las misiones |
 | `src/estudio/` | Ideas (teoría), plantillas de preguntas, motor que las fabrica y corrige, averías al azar y datos que se buscan en internet |
 | `src/mesa.js` · `src/piezas3d.js` | La mesa en 3D: piezas, cámara y gestos. No decide nada |
 | `src/ui/` | Paneles de la mesa, preguntas, modo estudio y examen |

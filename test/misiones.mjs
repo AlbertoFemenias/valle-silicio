@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { LEVELS, CAST, CHAPTERS, CONOCES, JUEGOS } from '../src/levels.js';
 import { CHATS } from '../src/extras.js';
-import { CHARLA } from '../src/story.js';
+import { CHARLA, RECADO, DESPUES, RADIO } from '../src/guion.js';
+import { llana } from '../src/habla.js';
 import { Lab, ACC } from '../src/lab.js';
 import { IDEAS, elige, rng } from '../src/estudio/motor.js';
 import { averia } from '../src/estudio/averias.js';
@@ -41,8 +42,12 @@ for (const l of LEVELS) {
   for (const k of ['title', 'why', 'clue', 'learn', 'real', 'web']) ok(l[k], `${l.id}: falta ${k}`);
   ok(SITIOS.has(l.at), `${l.id}: sitio ${l.at}`);
   ok(CHAPTERS[l.ch], `${l.id}: capítulo`);
-  for (const [w, t] of [...l.intro, ...l.end, ...l.stages.flatMap(s => s.say || [])])
-    ok((w === 'narr' || CAST[w]) && t && t.length < 170, `${l.id}: línea de ${w} «${t}»`);
+  for (const dice of [{}, { bruno: 2, cafe: 2 }])
+    for (const [w, t] of [l.intro, l.end, ...l.stages.map(s => s.say)].flatMap(L => llana(L, dice)))
+      ok(
+        w === 'tu' ? t && t.length < 60 : (w === 'narr' || CAST[w]) && t && t.length < 190 && !/[{}]|undefined/.test(t),
+        `${l.id}: línea de ${w} «${t}» (${t?.length})`,
+      );
   for (const i of l.ideas) ok(IDEAS[i], `${l.id}: idea ${i}`);
   for (const s of l.stages) {
     ok(s.goal && s.hints?.length && s.sol?.length, `${l.id}: etapa sin objetivo, pistas o solución`);
@@ -206,7 +211,15 @@ for (const c of CHATS) {
 }
 for (const [w, l] of Object.entries(CONOCES)) ok(CAST[w]?.uno && LEVELS.some(x => x.id === l), `agenda: ${w}`);
 for (const j of JUEGOS) ok(LEVELS.some(l => l.id === j.tras) && SITIOS.has(j.at), `juego ${j.id}`);
-for (const [w, c] of Object.entries(CHARLA)) for (const k in c) ok(c[k].length, w);
+// las charlas sueltas, los recados y lo de después de los juegos: todo se puede decir y cabe
+for (const [w, c] of Object.entries(CHARLA))
+  for (const k in c)
+    for (const q of c[k])
+      for (const [v, s] of typeof q === 'string' ? [[Object.keys(CAST)[0], q]] : llana(q))
+        ok((v === 'tu' || v === 'narr' || CAST[v]) && s && s.length < 240, `charla de ${w}: ${v} «${s}»`);
+for (const q of [...Object.values(RECADO).flat(), ...RADIO]) ok(q.length < 150, q);
+for (const f of Object.values(DESPUES))
+  for (const n of [0, 1, 25, 900]) for (const [w, s] of f(n)) ok((w === 'narr' || CAST[w]) && !/NaN|undefined/.test(s), s);
 // lo que se busca en internet coincide con lo que usa el juego
 const V = {
   darkrock: CATALOGO['disi-darkrock'].alto,

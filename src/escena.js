@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { rbox, cyl, sphere, group, canvasTex, box, C, tm, sign, gable } from './build3d.js';
 import { mat, glow } from './kit3d.js';
-import { fuse } from './models.js';
+import { fuse, car } from './models.js';
+import { inclina } from './posar.js';
 import { BUILDINGS } from './town.js';
 import { ground } from './terrain.js';
 import { lerp, clamp } from './util.js';
@@ -294,6 +295,15 @@ export function escena(W) {
   tl.castShadow = true;
   tl.visible = false;
   S.add(tl);
+  // la furgoneta de Bruno, que llega con el cartel
+  const furgo = car('#e8812a', 0, 0, 0, { kind: 'furgon', lema: 'TodoListo' }),
+    [vx, vz] = loc(B, -3.4, 3.1);
+  furgo.position.set(vx, 0, vz);
+  furgo.rotation.y = B.yaw + Math.PI / 2;
+  inclina(furgo, 1.5, 0.8);
+  furgo.visible = false;
+  S.add(furgo);
+  const choca = [-1.2, 0, 1.2].map(k => [...loc(B, -3.4 + k, 3.1), 1]);
   const K = ed('cafeteria'),
     piz = group(
       rbox(1.15, 1.5, 0.08, C.wood, 0, 0.1, 0, 0.02),
@@ -355,7 +365,8 @@ export function escena(W) {
     if (o.refugio > e.refugio && e.refugio < 0.5) guino = W.t + 1.5;
     Object.assign(e, o);
     copos.visible = e.nieve > 0.4;
-    tl.visible = e.todolisto;
+    tl.visible = furgo.visible = W.places.bruno.n.visible = e.todolisto;
+    for (const c of choca) if (e.todolisto !== W.CIR.includes(c)) e.todolisto ? W.CIR.push(c) : W.CIR.splice(W.CIR.indexOf(c), 1);
     paq.visible = e.paquete;
     if (!W.pastor) puerta.rotation.y = T.yaw - (e.gallinas === 'fuera' ? 1.7 : 0);
   };

@@ -1,7 +1,7 @@
 // Las piezas del ordenador en 3D. Solo formas: qué va dónde lo dicen planos.js y el modelo.
 // Origen de cada pieza: el centro de su base. Unidad de la mesa: 1 = 38 mm (U convierte milímetros).
 import * as THREE from 'three';
-import { M, mat, glow, box, cyl, torus, tube, group, canvasTex, bake, label } from './kit3d.js';
+import { M, mat, glow, box, cyl, sphere, torus, tube, group, canvasTex, bake, label } from './kit3d.js';
 import { CATALOGO, AGUJEROS } from './catalogo.js';
 import { PLANO, AGUJERO, FORMATO, LUCES } from './planos.js';
 
@@ -637,20 +637,69 @@ export function fuente() {
   g.add(t);
   return g;
 }
-/** Toma de corriente de la mesa y su clavija. La clavija se mueve. */
+/** Base de enchufe y su clavija, de las de casa: redonda, con dos patillas y el cable saliendo por un lado.
+ *  cl gira hacia el cable; cl.cuerpo se tumba al desenchufar; cl.salida es donde empieza el cable. */
 export function toma() {
-  const base = group(
-      box(0.95, 0.4, 1.15, blanco, 0, 0, 0, 0.08),
-      cyl(0.34, 0.34, 0.03, mat('#cfc8b8', 0.6), 0, 0.39, 0, 28),
-      cyl(0.05, 0.05, 0.02, negro, -0.13, 0.41, 0, 12),
-      cyl(0.05, 0.05, 0.02, negro, 0.13, 0.41, 0, 12),
+  const gris = mat('#d9d3c6', 0.6),
+    goma = mat('#2a2f38', 0.55),
+    goma2 = mat('#3c434f', 0.6),
+    torno = (P, m) => {
+      const o = new THREE.Mesh(
+        new THREE.LatheGeometry(
+          P.map(p => new THREE.Vector2(...p)),
+          36,
+        ),
+        m,
+      );
+      o.castShadow = o.receiveShadow = true;
+      return o;
+    },
+    base = group(
+      box(1.26, 0.3, 1.26, blanco, 0, 0, 0, 0.1),
+      // el hueco redondo donde entra la clavija
+      torno(
+        [
+          [0.5, 0.29],
+          [0.5, 0.36],
+          [0.47, 0.385],
+          [0.43, 0.36],
+          [0.41, 0.31],
+          [0, 0.31],
+        ],
+        gris,
+      ),
+      [-1, 1].map(s => cyl(0.055, 0.055, 0.02, negro, s * 0.15, 0.305, 0, 14)),
+      [-1, 1].map(s => box(0.12, 0.06, 0.05, acero, 0, 0.31, s * 0.37, 0.01)),
     ),
-    cl = group(
-      cyl(0.3, 0.27, 0.42, negro, 0, 0, 0, 24),
-      cyl(0.12, 0.1, 0.25, negro, 0, 0.42, 0, 14),
-      cyl(0.045, 0.045, 0.22, acero, -0.13, -0.2, 0, 10),
-      cyl(0.045, 0.045, 0.22, acero, 0.13, -0.2, 0, 10),
-    );
+    salida = new THREE.Object3D(),
+    cuerpo = group(
+      torno(
+        [
+          [0, 0],
+          [0.37, 0],
+          [0.385, 0.03],
+          [0.385, 0.13],
+          [0.36, 0.17],
+          [0.36, 0.23],
+          [0.3, 0.32],
+          [0.16, 0.36],
+          [0, 0.365],
+        ],
+        goma,
+      ),
+      torus(0.372, 0.018, goma2, 0, 0.15, 0),
+      // refuerzo del cable, en anillos cada vez más finos
+      [0, 1, 2, 3].map(i =>
+        cyl(0.125 - i * 0.012, 0.13 - i * 0.012, 0.075, i % 2 ? goma2 : goma, -0.38 - i * 0.075, 0.16, 0, 18, 'x'),
+      ),
+      [-1, 1].map(s => cyl(0.048, 0.048, 0.34, acero, s * 0.15, -0.34, 0, 14)),
+      [-1, 1].map(s => sphere(0.048, acero, s * 0.15, -0.34, 0, 12)),
+    ),
+    cl = group(cuerpo);
+  salida.position.set(-0.68, 0.16, 0);
+  cuerpo.add(salida);
+  cl.cuerpo = cuerpo;
+  cl.salida = salida;
   return { base, cl };
 }
 export function boton() {

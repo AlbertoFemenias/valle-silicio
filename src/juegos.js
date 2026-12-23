@@ -1,4 +1,5 @@
 // Los juegos de la historia. Se juegan dentro del pueblo, una vez es obligatorio y la marca da igual. Cada uno devuelve su marca, o null si se deja a medias antes de empezar.
+import { DESPUES } from './guion.js';
 import * as THREE from 'three';
 import * as MD from './models.js';
 import { ground } from './terrain.js';
@@ -343,31 +344,6 @@ export function makeJuegos(X) {
   // ───── la recreativa de Lino ─────
   J.arcade = () => new Promise(listo => X.arcade(listo));
   J.tick = dt => tick?.(dt);
-  J.despues = {
-    gallinas: s => [
-      ['walter', `${s} segundos. Yo tardé tres minutos y una siesta.`],
-      ['walter', 'El robot pide perdón. Bueno, pita. Yo creo que es perdón.'],
-      ['walter', 'Toma, el monopatín de cuando yo era joven. Las ruedas son nuevas. El resto, no.'],
-      ['narr', 'Tienes un monopatín. Se saca y se guarda con la tecla B.'],
-    ],
-    nieve: n => [
-      [
-        'pascual',
-        n >= 20
-          ? `${n} aciertos. Y ellos entrenan. Enhorabuena, supongo.`
-          : `${n} ${n === 1 ? 'acierto' : 'aciertos'}. Mi clase dice que vuelvas. Con más ropa.`,
-      ],
-      ['pascual', 'Dentro no hay ni un ordenador. Quince años pidiéndolos. Por eso salimos tanto al patio.'],
-    ],
-    arcade: n => [
-      [
-        'omar',
-        n > 400
-          ? '¡¿QUÉ?! ¡Me has ganado en directo! ¡Delante de los 23!'
-          : `${Math.floor(n)}. Mi marca es 400. No te rías, que me la sé de memoria.`,
-      ],
-      ['omar', 'Oye, si algún día monto un ordenador para emitir, te llamo. Bueno, cuando ahorre.'],
-    ],
-  };
+  J.despues = DESPUES;
   return J;
 }

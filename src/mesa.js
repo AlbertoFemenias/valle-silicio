@@ -146,6 +146,7 @@ export class Mesa {
     this.senal = null;
     this.O = {}; // objetos por nombre
     this.mem = {};
+    this.meta = null;
     this.pan.set(0, 0, 0);
     this.zoom = 1;
     this.giro = DIR[0];
@@ -446,7 +447,7 @@ export class Mesa {
       const T = P3.toma(),
         [tx, tz] = V.toma;
       T.base.position.set(tx, -0.24, tz);
-      T.cl.position.set(tx, 0.2, tz);
+      T.cl.position.set(tx, 0.08, tz);
       tocable(
         T.cl,
         () => ['enchufa', !e.enchufado],
@@ -459,6 +460,8 @@ export class Mesa {
       // cable de la clavija: se rehace al moverse
       O.cordon = new THREE.Mesh(new THREE.BufferGeometry(), P3.negro);
       O.cordonA = [fx + 1.1, 0.5, fz + (tz > fz ? 0.3 : -0.9)];
+      // el cable sale mirando hacia la fuente
+      T.cl.rotation.y = Math.atan2(O.cordonA[2] - tz, tx - O.cordonA[0]);
       this.root.add(O.cordon);
       // mazos de la fuente a la placa
       const [ax, az] = enPlaca(modelo, PLANO.ATX24.x, PLANO.ATX24.y),
@@ -748,10 +751,12 @@ export class Mesa {
         el.style.cursor = 'grabbing';
         d.h = this.cerca(d.pieza, x, y);
         d.en = this.suelo(x, y, 1.2);
-      } else if (d.b === 2 || d.b === 1 || e.shiftKey) {
+      } else if (d.b === 2 || d.b === 1 || e.shiftKey || this.modo === 'mover') {
         const k = (this.dist / this.zoom / this.dom.clientHeight) * 0.6;
-        this.pan.set(clamp(d.pan.x - (x - d.x0) * k, -6, 6), 0, clamp(d.pan.z - (y - d.y0) * k, -5, 5));
+        this.meta = null;
+        this.corre(d.pan, -(x - d.x0) * k, (y - d.y0) * k, this.pan);
       } else {
+        this.meta = null;
         this.giro = clamp(d.giro - (x - d.x0) * 0.005, -1.25, 1.25);
         this.alza = clamp(d.alza + (y - d.y0) * 0.004, 0.42, 1.5);
       }
@@ -782,6 +787,7 @@ export class Mesa {
       e => {
         if (!this.active || !this.B) return;
         e.preventDefault();
+        this.meta = null;
         const z = clamp(this.zoom * Math.exp(-e.deltaY * 0.001), 0.8, 5);
         // acercarse hacia el puntero
         if (z > this.zoom) {
@@ -796,12 +802,31 @@ export class Mesa {
       { passive: false },
     );
     el.addEventListener('dblclick', () => {
-      if (!this.active || this.zoom === 1) return;
-      this.zoom = 1;
-      this.pan.set(0, 0, 0);
-      this.giro = DIR[0];
-      this.alza = DIR[1];
+      if (this.active) this.mueve('centro');
     });
+  }
+  /** Desplaza el punto de mira hacia la derecha (d) y hacia el fondo (f), según se esté mirando. */
+  corre(de, d, f, a) {
+    const s = Math.sin(this.giro),
+      c = Math.cos(this.giro);
+    a.set(clamp(de.x + d * c - f * s, -6.5, 6.5), 0, clamp(de.z - d * s - f * c, -5, 5));
+  }
+  /** Los controles de la vista: cada toque da un paso, y la cámara llega con suavidad. */
+  mueve(k) {
+    const m = (this.meta ||= { zoom: this.zoom, giro: this.giro, alza: this.alza, pan: this.pan.clone() }),
+      p = 1.5 / Math.max(1, m.zoom);
+    if (k === 'cerca') m.zoom = Math.min(5, m.zoom * 1.3);
+    else if (k === 'lejos') {
+      m.zoom = Math.max(0.8, m.zoom / 1.3);
+      if (m.zoom < 1.15) m.pan.multiplyScalar(0.5);
+    } else if (k === 'izq' || k === 'der') this.corre(m.pan, k === 'der' ? p : -p, 0, m.pan);
+    else if (k === 'arr' || k === 'aba') this.corre(m.pan, 0, k === 'arr' ? p : -p, m.pan);
+    else if (k === 'giro+' || k === 'giro-') m.giro = clamp(m.giro + (k === 'giro+' ? 0.28 : -0.28), -1.25, 1.25);
+    else if (k === 'planta') {
+      const ya = m.alza > 1.4;
+      m.alza = ya ? DIR[1] : 1.5;
+      m.giro = ya ? DIR[0] : 0;
+    } else if (k === 'centro') Object.assign(m, { zoom: 1, giro: DIR[0], alza: DIR[1], pan: new V3() });
   }
   /** Ilumina lo que hay bajo el ratón. */
   resalta(o) {
@@ -876,6 +901,20 @@ export class Mesa {
     if (Z && this.busca !== !!this.B.cur?.busca) {
       this.busca = !!this.B.cur?.busca;
       if (this.V.placa && !this.O.disi) for (const k in Z) Z[k].visible = this.busca;
+    }
+    if (this.meta) {
+      const m = this.meta,
+        k = 1 - Math.exp(-dt * 9);
+      for (const q of ['zoom', 'giro', 'alza']) this[q] = lerp(this[q], m[q], k);
+      this.pan.lerp(m.pan, k);
+      if (
+        Math.abs(this.zoom - m.zoom) + Math.abs(this.giro - m.giro) + Math.abs(this.alza - m.alza) + this.pan.distanceTo(m.pan) <
+        0.004
+      ) {
+        Object.assign(this, { zoom: m.zoom, giro: m.giro, alza: m.alza });
+        this.pan.copy(m.pan);
+        this.meta = null;
+      }
     }
     this.shake = lerp(this.shake, 0, 1 - Math.exp(-dt * 6));
     this.pinta(1 - Math.exp(-dt * 11), dt);
@@ -1084,19 +1123,28 @@ export class Mesa {
       O.boton.luz.emissiveIntensity = lerp(O.boton.luz.emissiveIntensity, on ? 3 : e.enchufado ? 0.35 : 0, k);
       const [tx, tz] = O.toma,
         f = e.enchufado ? 0 : 1;
-      va(O.clavija, tx + f * 0.1, 0.18 + f * 0.45, tz + f * 0.95);
-      O.clavija.rotation.x = lerp(O.clavija.rotation.x, f * 0.9, k);
+      // desenchufada queda tumbada en la mesa, con las patillas a la vista
+      va(O.clavija, tx + f * 0.12, 0.08 + f * 0.1, tz + f * 1.25);
+      O.clavija.cuerpo.rotation.x = lerp(O.clavija.cuerpo.rotation.x, f * -1.32, k);
       const p = O.clavija.position;
       if (!O.cp || O.cp.distanceTo(p) > 0.01) {
         O.cp = p.clone();
         O.cordon.geometry.dispose();
-        const [ax, ay, az] = O.cordonA;
+        const [ax, ay, az] = O.cordonA,
+          s = O.clavija.salida;
+        this.root.updateWorldMatrix(true, true);
+        const E = this.root.worldToLocal(s.getWorldPosition(new V3())),
+          u = new V3(-1, 0, 0).applyAxisAngle(new V3(0, 1, 0), O.clavija.rotation.y),
+          L = Math.hypot(E.x - ax, E.z - az);
         O.cordon.geometry = new THREE.TubeGeometry(
           new THREE.CatmullRomCurve3([
             new V3(ax, ay, az),
-            new V3(ax + 0.7, 0.05, (az + p.z) / 2),
-            new V3(p.x + 0.35, 0.2, p.z - 0.5),
-            new V3(p.x, p.y + 0.75, p.z + f * 0.25),
+            new V3(ax + 0.35, 0.06, lerp(az, E.z, 0.25) + 0.12),
+            new V3(lerp(ax, E.x, 0.6) + u.z * 0.16, -0.12, lerp(az, E.z, 0.6) - u.x * 0.16),
+            E.clone()
+              .addScaledVector(u, Math.min(0.4, L * 0.25))
+              .add(new V3(0, -0.05, 0)),
+            E,
           ]),
           30,
           0.07,
