@@ -635,7 +635,35 @@ En un aula donde el navegador se borra al apagar, el fichero es la forma segura:
 
 ---
 
-## 11. Cómo entra cada cosa del temario
+## 11. El libro (historia secundaria)
+
+En el archivo de Reme hay una caja con una etiqueta: «Libro. Acabar algún día». Dentro hay un índice, una máquina de escribir y ninguna página. Es la historia de los ordenadores personales, **de la Trinidad de 1977 hasta hoy**. Lo empezó ella; lo terminas tú.
+
+**Cómo funciona**
+- Cada capítulo de la historia **desbloquea** un capítulo del libro. No se puede publicar antes del último.
+- **No hay prisa ni penalización.** Quien llegue al final sin haber hecho ninguno los tiene todos abiertos y va a su ritmo.
+- Es secundario: nada de esto entra en los exámenes. Es cultura, y premio para quien explora.
+- Se escribe **encontrando cosas**: un aparato en un desván, una revista en el tren, una anécdota de un vecino. Cada hallazgo da una nota; con las notas se monta la página.
+- Montar la página es un reto corto y distinto cada vez: ordenar una línea del tiempo, unir máquina y chip, corregir una errata histórica, elegir la foto, hacer un árbol de familias.
+
+| Capítulo del libro | Se abre en | De qué va | Quién ayuda |
+| --- | --- | --- | --- |
+| 1. La Trinidad | 1 | 1977: Apple II, Commodore PET y TRS-80. El ordenador entra en casa | Jaime, a su pesar |
+| 2. Ocho bits y un televisor | 2 | Los ordenadores de los ochenta, las cintas, los juegos tecleados de una revista | Simón |
+| 3. De dónde viene x86 | 3 | Del 8086 al PC de 1981, los compatibles, y por qué ese apellido sigue ahí | Tino |
+| 4. Dibujar en pantalla | 4 | De las letras verdes a las tarjetas gráficas. Monitores: del tubo al panel | Lino y Ada |
+| 5. Recordar más deprisa | 5 | Las memorias: de los kilobytes a DDR5. Los discos: de la cinta al NVMe | Gracia |
+| 6. Otra familia: ARM | 6 | Nace en una empresa de ordenadores para escuelas. Gastar poco como idea | Ángela |
+| 7. ARM en todas partes | 7 | Móviles, Raspberry Pi y Apple Silicon. Qué cambia y qué no | Radia y Nerea |
+| 8. Hacia dónde vamos | 8 | x86, ARM y RISC-V. Se escribe la última página con lo que opine cada cual | Todos |
+
+**Publicarlo** es una fiesta pequeña: se imprime en el taller, Margarita hace las galletas de la portada y hay un ejemplar en cada casa. Se puede descargar para leerlo o imprimirlo, con tu nombre en la cubierta.
+
+Aquí salen marcas y modelos reales porque es historia. No llevan logotipos ni dibujos copiados, y **cada fecha se contrasta antes de escribirla**. El libro es la forma divertida de contar lo que el temario no pide pero explica todo lo demás.
+
+---
+
+## 12. Cómo entra cada cosa del temario
 
 | Criterio | Dónde se trabaja |
 | --- | --- |
@@ -669,11 +697,11 @@ En un aula donde el navegador se borra al apagar, el fichero es la forma segura:
 
 ---
 
-## 12. El modelo del laboratorio
+## 13. El modelo del laboratorio
 
 Un solo modelo en `src/lab.js`, sin dibujo. La mesa, la UEFI, las medidas, la radio y las pruebas leen de él. **Ninguna misión escribe una temperatura ni un código de error**: dice con qué se empieza y qué hay que conseguir.
 
-### 12.1 Piezas
+### 13.1 Piezas
 Cada pieza tiene **datos**, que no cambian y son los que salen en su ficha y su manual, y **estado**, que depende de cómo está montada.
 
 | Pieza | Datos | Estado |
@@ -689,7 +717,7 @@ Cada pieza tiene **datos**, que no cambian y son los que salen en su ficha y su 
 | Chasis | formatos, huecos (gráfica, disipador, radiador), rosca, ventiladores | separadores, sentido de cada ventilador, recorrido de cables |
 | Tarjetas y lectores | ranura o conector | asiento, antenas |
 
-### 12.2 Uniones: una sola regla para todo
+### 13.2 Uniones: una sola regla para todo
 Todo encaje es una **unión** entre dos conectores: memoria y ranura, cable y gráfica, tornillo y separador. Una unión pide:
 
 1. **Mismo tipo.** Una DDR4 no entra en una ranura DDR5, ni un cable de CPU en una gráfica.
@@ -699,7 +727,7 @@ Todo encaje es una **unión** entre dos conectores: memoria y ranura, cable y gr
 
 Y tiene un **asiento**: suelta, a medias o hasta el fondo. «A medias» es una de las averías más útiles: se ve casi igual y no funciona.
 
-### 12.3 El orden tiene consecuencias
+### 13.3 El orden tiene consecuencias
 Cada pieza montada dice **qué tapa**. No hay lista de pasos correctos:
 
 - El disipador de torre tapa el conector de CPU de la esquina.
@@ -708,7 +736,7 @@ Cada pieza montada dice **qué tapa**. No hay lista de pasos correctos:
 
 Si vas a algo tapado, no llegas, y el juego señala **qué** lo tapa. Un orden peor cuesta pasos de más, que se apuntan. Con cualquier orden, el equipo terminado da las mismas lecturas.
 
-### 12.4 De montaje a lecturas
+### 13.4 De montaje a lecturas
 
 ```
 corriente → arranque → qué se detecta → a qué velocidad → calor → rendimiento → estabilidad
@@ -749,12 +777,12 @@ Si pasa del límite, el procesador baja su potencia hasta no pasarlo, y con ella
 
 Son valores **de ejemplo**, y el juego lo dice. Se afinarán al construirlo.
 
-### 12.5 Corriente, herramientas y estática
+### 13.5 Corriente, herramientas y estática
 - **Corriente:** enchufado, interruptor, encendido, y batería en el portátil. Con corriente no se toca nada.
 - **Herramienta en la mano:** cada unión dice cuál admite. Con otra, no sale o se marca.
 - **Estática:** sin pulsera ni tocar el chasis, queda anotado. No rompe al azar.
 
-### 12.6 La mesa de Nerea
+### 13.6 La mesa de Nerea
 Es **otra copia del mismo modelo**. No hay un guion de averías:
 
 1. Cada línea del informe es una acción del laboratorio: qué, dónde, cómo.
@@ -766,10 +794,10 @@ En 7.5 hay **tres copias a la vez**, y cada persona rellena los huecos a su mane
 
 Si tu informe es perfecto, su equipo va bien, y entonces la conversación es otra: algo que solo pasa arriba (el frío, la condensación, un ratón) o una pregunta suya: «¿Y cómo sé que va bien?». Acertar nunca te deja sin misión.
 
-### 12.7 La UEFI y las pruebas
+### 13.7 La UEFI y las pruebas
 La UEFI lee el modelo y cambia solo sus ajustes: perfil de memoria, orden de arranque, curvas, TPM, arranque seguro. Un ajuste que no se sostiene da un equipo que no arranca, y el borrado de CMOS lo devuelve. Los programas de medida son inventados, con una pantalla limpia cada uno.
 
-### 12.8 Cómo se prueba
+### 13.8 Cómo se prueba
 Sin navegador, para cada equipo del juego:
 
 - Toda misión se resuelve con `sol`, y también con al menos **otra** solución cuando el diseño dice que la hay.
@@ -783,12 +811,12 @@ Sin navegador, para cada equipo del juego:
 - El repaso siempre termina, aunque se falle todo.
 - Todo informe que se pueda escribir, bueno o malo, lleva a un final sin bloqueo.
 
-### 12.9 El equipo gemelo
+### 13.9 El equipo gemelo
 Marcas inventadas, estándares reales: zócalo AM5, placa micro-ATX, DDR5 2×16 GB con perfil EXPO a 6000, CPU de 65 W de TDP, disipador de torre, M.2 PCIe 4.0 de 1 TB, gráfica mediana con conector PCIe de 8 pines y fuente de 650 W. El del mostrador, más viejo, es DDR4.
 
 ---
 
-## 13. El pueblo es la historia
+## 14. El pueblo es la historia
 
 La regla: **quien pasee sin leer un solo diálogo tiene que poder adivinar qué está pasando**. Cada edificio es de alguien, enseña lo que esa persona hace y cambia cuando cambia su historia.
 
@@ -852,7 +880,7 @@ Cada capítulo trae **su** parte del pueblo terminada: no se deja para el final.
 
 ---
 
-## 14. Qué se construye y cuándo
+## 15. Qué se construye y cuándo
 
 | Fase del plan | Capítulos | Qué hay de nuevo en el modelo |
 | --- | --- | --- |
@@ -870,7 +898,7 @@ Dentro de cada fase, capítulo a capítulo, y me paro en cada uno para que lo ju
 
 ---
 
-## 15. Datos que no cuadran con el temario
+## 16. Datos que no cuadran con el temario
 
 Para que decidas. No he tocado `contenidos.md`.
 
@@ -885,7 +913,7 @@ El TDP tampoco es el consumo máximo: una CPU puede gastar más de forma sosteni
 
 ---
 
-## 16. Fuentes
+## 17. Fuentes
 
 - Tornillos y separadores: [Computer case screws](https://www.wikiwand.com/en/articles/Jackposts), [CGDirector](https://www.cgdirector.com/motherboard-standoffs-guide)
 - Formatos de placa: [MSI](https://www.msi.com/blog/atx-vs-micro-atx-vs-mini-itx-which-motherboard-size-should-you-choose), [microATX](https://en.wikipedia.com/wiki/MicroATX)
