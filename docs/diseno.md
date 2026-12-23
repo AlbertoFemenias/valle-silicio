@@ -8,9 +8,9 @@ Decidido por Alberto: fusión de las historias «Al otro lado» y «Se arregla»
 
 ## 1. La historia
 
-Llegas en el último tren para pasar un mes a prueba en **Se Arregla**, la tienda de Reme. Reme se jubila y busca a quien dejarle las llaves.
+Llegas en el último tren de la tarde para pasar un mes a prueba en **Se Arregla**, la tienda de Reme. Reme se jubila y busca a quien dejarle las llaves.
 
-Esa noche la nieve corta el puerto. Arriba, en el refugio, se queda **Nerea**, que hace el parte del tiempo del valle. Su ordenador está en las últimas. Antes de la nevada, Reme le subió una caja con piezas para uno nuevo y se quedó otra **igual** en la tienda. Pero se equivocó al repartir: **las piezas están arriba y los manuales, abajo**. Solo os une la radio.
+Esa noche la nieve corta el camino del puerto; el tren, por abajo, sigue pasando. Arriba, en el refugio, se queda **Nerea**, que hace el parte del tiempo del valle. Su ordenador está en las últimas. Antes de la nevada, Reme le subió una caja con piezas para uno nuevo y se quedó otra **igual** en la tienda. Pero se equivocó al repartir: **las piezas están arriba y los manuales, abajo**. Os une la radio, y una cosa más: la vía pasa por debajo del refugio, así que Nerea puede dejar caer una saca al tren. **Las cosas bajan, pero no suben.**
 
 Mientras tanto, **TodoListo** ofrece al pueblo ordenadores cerrados, iguales para todos y con un precinto que no se puede abrir. En la fiesta del pueblo se vota quién equipa el aula de la escuela.
 
@@ -101,6 +101,16 @@ Obligatorios y variados. Entre los formatos: ordenar pasos, marcar en un plano, 
 - **Lo opcional es solo jugar:** logros, rincones, cromos, carreras, pesca, ropa. Nunca hace falta y nunca esconde materia.
 - **Encaja con lo aprendido:** ninguna misión pide algo que no haya salido antes, y cada una usa al menos una cosa de las anteriores.
 
+### El tren
+La base ya tiene un tren que da la vuelta al valle, con tres paradas, y en el que se puede montar. Aquí además **trae las piezas**.
+
+- **El paquete.** Suena el silbato y Radia lo descarga. Se abre en el andén y se compara con el albarán: qué se pidió, qué ha venido, si llega golpeado. A veces viene algo equivocado y vuelve en el siguiente tren. Es lo que se hace en un taller de verdad, y es documentación (CA2.2).
+- **La saca de Nerea.** Cae al pasar bajo el refugio: dibujos, medidas a mano, un gorro que te ha tejido.
+- **Marca los tiempos.** Con el temporal no llega, y se nota. Con la fama viene lleno.
+- **Nunca se espera de brazos cruzados.** El tren del paquete llega cuando llegas tú al andén.
+- **No todo viene en tren.** Unos seis paquetes en todo el juego, cada uno con su sorpresa (1.3, 3.3, 3.6, 4.3, 7.2 y 8.2). El resto está en la tienda o en casa del vecino. Si cada pieza fuese un viaje, sería un recado.
+- **Para jugar, sin obligación:** tocar el silbato, dar la vuelta entera, saludar a Nerea al pasar.
+
 ### Equivocarse
 Siempre se puede deshacer y siempre hay pista. Las consecuencias son las reales: una pieza que no entra, un equipo que no arranca, una temperatura alta. Lo que en la realidad es un riesgo y no una certeza, como la electricidad estática, queda **anotado en el informe** y el juego no finge que siempre rompe algo.
 
@@ -126,7 +136,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Error:** identificar piezas por el aspecto en vez de por el manual.
 
 **1.3 No cabe** · Caja · CA2.2
-- **Pasa:** Margarita ha comprado piezas de oferta para la panadería. Todas buenas. Juntas, no.
+- **Pasa:** en el tren llega el paquete de Margarita: piezas de oferta para la panadería. Se abre en el andén, albarán en mano. Todas buenas. Juntas, no.
 - **Descubre:** la compatibilidad se comprueba antes de abrir nada: tipo de memoria, formato de placa y altura del disipador.
 - **Reto:** marcar cada choque con el dato que lo demuestra y arreglarlo gastando lo menos posible. Hay más de una solución.
 - **Error:** montar primero y mirar después.
@@ -206,7 +216,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Error:** comprar por capacidad sin mirar la medida.
 
 **3.6 El dibujo de Nerea** · Radio · CA2.5, 2.7, 2.8
-- **Pasa:** su disco va a la mitad de lo que debería. No sabe explicarlo, así que lo dibuja y lo manda por fax.
+- **Pasa:** su disco va a la mitad de lo que debería. No sabe explicarlo, así que lo dibuja y echa el dibujo en la saca. Te llega en el tren.
 - **Descubre:** un buen esquema dice más que diez frases.
 - **Reto:** encontrar el fallo en su dibujo, que sale de cómo está montado de verdad su equipo, y añadir uno tuyo al informe.
 - **Error:** responder «revisa el disco».
@@ -299,7 +309,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Error:** opinar por el precio o por las luces.
 
 **6.2 Sin papeles** · Lupa · CA2.7, 2.8
-- **Pasa:** en Correos falla un TodoListo y hay que abrirlo. Hay dos informes: el folleto de TodoListo y una hoja vieja de Reme.
+- **Pasa:** nieva tanto que el tren no llega: hoy no hay recambios. En Correos falla un TodoListo y hay que abrirlo con lo que tengas. Hay dos informes: el folleto de TodoListo y una hoja vieja de Reme.
 - **Descubre:** cuál de los dos permite repetir el montaje, y por qué.
 - **Reto:** elegir el informe útil, llegar al montaje mínimo y añadir pieza a pieza hasta dar con la culpable. Las luces y el código se consultan en el manual.
 - **Error:** probar piezas al azar. Fiarse de un papel bonito.
@@ -327,7 +337,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Error:** arreglar una cosa y romper otra sin medir.
 
 **7.3 Por carta** · Medir · CA2.7, 2.8
-- **Pasa:** un observatorio de otro valle manda una hoja con números y una foto. No hay teléfono y el tren sale en un rato.
+- **Pasa:** un observatorio de otro valle manda una hoja con números y una foto. No hay teléfono. Lo resuelves en el vagón de correo, mientras el tren da la vuelta al valle.
 - **Pone a prueba:** leer medidas sin tocar el equipo. **Hay tres fallos a la vez**, y uno tapa a otro.
 - **Reto:** decir qué está mal, qué número lo demuestra y en qué orden arreglarlo. Se contesta con un informe, y al volver el tren trae las medidas nuevas.
 - **Error:** quedarse con el primer fallo.
@@ -588,6 +598,7 @@ Marcas inventadas, estándares reales: zócalo AM5, placa micro-ATX, DDR5 2×16 
 | Rayos que se recogen | Tornillos sueltos: «que no sobre ninguno» |
 | Cromos | Historia de la informática |
 | Fuente de la plaza, PC abierto del taller | Se quedan |
+| Tren y estación | Se quedan. Se añaden vagón de correo, andén con paquetes y la saca del refugio |
 | Presa, molinos, faro | Se quedan. Son el paisaje, y la presa explica los parpadeos |
 | Radio, logros, recreativa, bromas | Fase 5. Los logros, solo de explorar y divertirse |
 
