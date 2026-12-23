@@ -1,8 +1,9 @@
 // Paneles de la mesa: lo que no se toca en 3D. Cada uno lee de lab y actúa con lab.act.
 import { CATALOGO, FORMATOS } from '../catalogo.js';
-import { choques, coste } from '../equipo.js';
+import { choques } from '../equipo.js';
 import { calidad, lineaMemoria } from '../informe.js';
-import { PEDIDO, TOPE } from '../capitulos/c1.js';
+import { PEDIDO } from '../capitulos/c1.js';
+import { tienda } from './tienda.js';
 import { PREGUNTAS, ARREGLOS } from '../capitulos/c2.js';
 
 const CLASE = { placa: 'Placa base', cpu: 'Procesador', memoria: 'Memoria', chasis: 'Caja', disipador: 'Disipador' };
@@ -35,7 +36,10 @@ export function ficha(m, falta) {
   }[d.clase]();
 }
 const QUE = {
-  memoria: c => `La memoria es ${c.pide.split('-').at(-1)} y la placa pide ${c.hay.split('-').at(-1)}.`,
+  memoria: c =>
+    c.pide.startsWith('SO') && c.pide.split('-').at(-1) === c.hay.split('-').at(-1)
+      ? 'La memoria es SO-DIMM, de portátil, y la placa lleva ranuras DIMM.'
+      : `La memoria es ${c.pide.split('-').at(-1)} y la placa pide ${c.hay.split('-').at(-1)}.`,
   formato: c => `La placa es ${c.pide} y la caja solo admite ${c.hay.join(', ')}.`,
   alto: c => `El disipador mide ${c.pide} mm y en la caja caben ${c.hay}.`,
   zocalo: c => `El procesador es ${c.pide} y la placa, ${c.hay}.`,
@@ -102,48 +106,8 @@ export function paneles(U) {
       };
       dib();
     },
-    cambios(B) {
-      const dib = () => {
-        // los choques no se chivan mientras se elige: solo después de presentar y fallar
-        const C = B.d.revisado ? choques(B.d.lista) : [],
-          malo = m => C.some(c => c.a === m || c.b === m);
-        nuevo(
-          `<span class="dymo k">Cambiar piezas</span><p class="nota">Lo que se devuelve no cuesta nada: está sin abrir. Comprueba tú si encaja antes de presentarlo: aquí no te avisa nadie.</p><div class="cambia">${B.d.lista
-            .map(m => {
-              const k = CATALOGO[m].clase,
-                L = Object.keys(CATALOGO).filter(x => CATALOGO[x].clase === k && !x.startsWith('so'));
-              return `<div class="${malo(m) ? 'mal' : B.d.revisado ? 'bien' : ''}"><h4>${CLASE[k]}</h4>${L.map(
-                x =>
-                  `<button data-m="${x}" class="${x === m ? 'on' : ''}"><b>${CATALOGO[x].nombre}</b><em>${CATALOGO[x].precio} €</em><span>${ficha(
-                    x,
-                  )
-                    .map(f => f[1])
-                    .join(' · ')}</span></button>`,
-              ).join('')}</div>`;
-            })
-            .join(
-              '',
-            )}</div><div class="hall">${C.map(c => `<p>${esc(QUE[c.que](c))}</p>`).join('')}<p class="tot">Total <b>${coste(B.d.lista)} €</b> de ${TOPE}<button class="btn pre">Presentar el pedido</button></p></div>`,
-          'ancho',
-        );
-        on(P, '.pre', () => {
-          if (!B.ready) return;
-          B.act(['presenta']);
-          if (B.ready) dib();
-        });
-        P.querySelectorAll('[data-m]').forEach(b =>
-          on(b, null, () => {
-            if (!B.ready) return;
-            const x = b.dataset.m,
-              de = B.d.lista.find(m => CATALOGO[m].clase === CATALOGO[x].clase);
-            if (de !== x) B.act(['cambia', de, x]);
-            const y = P.scrollTop;
-            dib();
-            P.scrollTop = y;
-          }),
-        );
-      };
-      dib();
+    tienda(B) {
+      tienda(U, B, nuevo);
     },
     // ───── radio: señalar lo que describe ─────
     radio(B) {

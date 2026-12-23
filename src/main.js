@@ -17,6 +17,7 @@ import { rng, elige, apunta, buena, nivel, IDEAS } from './estudio/motor.js';
 import { averia } from './estudio/averias.js';
 import { enlace } from './estudio/busca.js';
 import { dibujo } from './planos.js';
+import { ART } from './tienda.js';
 import { paneles } from './ui/paneles.js';
 import { pinta } from './ui/preguntas.js';
 import { estudio, buscador, APROBADO } from './ui/estudio.js';
@@ -2028,7 +2029,7 @@ async function perdida({ titulo, texto, idea }) {
 const ideasAbiertas = c => save.all || !next() || c <= next().ch;
 /** Taller libre y práctica del examen: una avería sola, sin historia. */
 function taller(caps, prac) {
-  const l = averia(rng(save.seed + performance.now()), caps);
+  const l = averia(rng(save.seed + performance.now()), caps, !!prac);
   if (prac) Object.assign(l, { practica: prac, title: 'Práctica del examen' });
   const me = ++run;
   L = l;
@@ -2055,7 +2056,7 @@ async function finTaller() {
   } else fun.earn(64, true);
   store();
   const m = el(
-    `<div class="modal"><div class="sheet paper" style="width:560px"><span class="dymo g">${p ? `Capítulo ${p.ch} aprobado` : 'Arreglado'}</span><h2>${p ? `${p.nota} de 10, y la práctica` : 'Funciona'}</h2><p>${esc(l.era)}</p>${p ? `<p>${['', 'Reme guarda el examen en una carpeta. En la tapa pone tu nombre. Ya lo ponía antes de empezar.', 'Reme no dice nada. Saca el destornillador prestado, lo mira, y lo deja en tu lado de la mesa.'][p.ch] || ''}</p>` : ''}<p><b>+${bytes(p ? 1024 * p.ch : 64)}</b></p><div class="pie">${p ? '<button class="btn go">Seguir</button>' : '<button class="btn ot">Otra avería</button><button class="btn pap go">Volver al pueblo</button>'}</div></div></div>`,
+    `<div class="modal"><div class="sheet paper" style="width:560px"><span class="dymo g">${p ? `Capítulo ${p.ch} aprobado` : 'Arreglado'}</span><h2>${p ? `${p.nota} de 10, y la práctica` : l.fin || 'Funciona'}</h2><p>${esc(l.era)}</p>${p ? `<p>${['', 'Reme guarda el examen en una carpeta. En la tapa pone tu nombre. Ya lo ponía antes de empezar.', 'Reme no dice nada. Saca el destornillador prestado, lo mira, y lo deja en tu lado de la mesa.'][p.ch] || ''}</p>` : ''}<p><b>+${bytes(p ? 1024 * p.ch : 64)}</b></p><div class="pie">${p ? '<button class="btn go">Seguir</button>' : '<button class="btn ot">Otra avería</button><button class="btn pap go">Volver al pueblo</button>'}</div></div></div>`,
   );
   on(m, '.ot', () => {
     m.remove();
@@ -2492,7 +2493,7 @@ function tamano() {
   world = new World(env, gl);
   escena(world);
   view = new Mesa(env, gl, CB);
-  PN = paneles({ el, on, esc, snd });
+  PN = paneles({ el, on, esc, snd, dice: t => toast(t, null, false, 5200) });
   ES = estudio({
     $,
     el,
@@ -2595,6 +2596,9 @@ function tamano() {
   $('#fade').classList.add('o');
   fotoMapa();
   window.__cdw = {
+    ART,
+    averia,
+    rng,
     ACH,
     epilogue,
     irA,

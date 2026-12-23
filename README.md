@@ -18,6 +18,7 @@ Al acabarlo, sabrás recibir una caja de piezas, comprobar que van juntas, monta
 
 - **Trabajar con seguridad:** apagar, desenchufar y ponerse la pulsera antes de tocar.
 - **Leer una placa base:** reconocer zócalo, ranuras y conectores por su forma y por su letrero, y encontrarlos en un manual en inglés.
+- **Comprar piezas en una tienda en línea** por su referencia de fabricante, leer la ficha antes que el título y repasar la cesta. En el juego se hace en PcCumpunentes, una tienda inventada con referencias reales.
 - **Asentar una memoria** y entender qué dicen las luces de aviso de la placa, o su código de dos cifras, cuando algo no va.
 - **Saber si unas piezas van juntas** antes de comprarlas: zócalo, tipo de memoria, formato de la placa, altura del disipador y presupuesto.
 - **Buscar un dato** en la web del fabricante y fiarse de la fuente correcta.

@@ -7,6 +7,7 @@ import { lineaMemoria, sigue } from '../informe.js';
 import { fmt } from '../util.js';
 import { investiga } from '../estudio/busca.js';
 import { habla, escribe } from '../habla.js';
+import { ART, SEGURO, SINREF } from '../tienda.js';
 
 const MANUAL_M4 = {
   t: 'ASUS TUF GAMING B550M-PLUS · Memory',
@@ -255,6 +256,9 @@ export const NIVELES1 = [
     monta: l => {
       l.eq = null;
       l.d.lista = [...PEDIDO];
+      l.d.cesta = { placa: 'b650m', cpu: 'r7600', memoria: 'k16', chasis: 'nr200', disipador: 'drp5' };
+      l.d.seguro = true;
+      l.d.tope = TOPE;
       l.d.vistos = [];
     },
     acc: {
@@ -277,15 +281,21 @@ export const NIVELES1 = [
       presenta: {
         f: l => {
           const c = choques(l.d.lista).length,
+            t = Object.values(l.d.cesta).reduce((a, id) => a + (ART[id]?.precio || 0), 0) + (l.d.seguro ? SEGURO.precio : 0),
+            mem = ART[l.d.cesta.memoria],
             falta = !l.d.lista.includes('cpu-7600')
               ? 'Has cambiado el procesador, y Reme dijo que ese no se toca.'
               : c
                 ? `${c === 1 ? 'Queda una pareja' : `Quedan ${c} parejas`} de piezas que no pueden ir juntas.`
-                : CATALOGO[l.d.lista[2]].gb < 16
-                  ? 'Margarita necesita 16 GB por lo menos.'
-                  : coste(l.d.lista) > TOPE
-                    ? `Cuesta ${coste(l.d.lista)} €, y Margarita puede llegar a ${TOPE}.`
-                    : null;
+                : l.d.cesta.disipador === 'trae' && !ART[l.d.cesta.cpu].trae
+                  ? 'Ese procesador es el que se vende a granel. No trae disipador, y sin disipador no se monta.'
+                  : (mem.gb || CATALOGO[mem.m].gb) < 16
+                    ? 'Margarita necesita 16 GB por lo menos.'
+                    : l.d.seguro
+                      ? 'En la cesta hay un «seguro antimigas» que nadie ha pedido. Venía marcado de casa.'
+                      : t > TOPE
+                        ? `Cuesta ${t} €, y Margarita puede llegar a ${TOPE}.`
+                        : null;
           if (falta) {
             l.d.revisado = true;
             return { ok: false, motivo: 'mal', texto: falta };
@@ -296,15 +306,30 @@ export const NIVELES1 = [
         h: l => !!l.d.presentado,
         t: () => 'Repasa la lista entera y pulsa «Presentar el pedido».',
       },
-      cambia: {
-        f: (l, de, a) => {
+      compra: {
+        f: (l, id) => {
           l.d.revisado = false;
-          const i = l.d.lista.findIndex(m => CATALOGO[m].clase === CATALOGO[a].clase);
-          l.d.lista[i] = a;
+          if (id === 'trae') {
+            l.d.cesta.disipador = 'trae';
+            l.d.lista[4] = 'disi-stealth';
+            return { ok: true };
+          }
+          const a = ART[id];
+          if (!a.ref) return { ok: false, motivo: 'mal', texto: SINREF };
+          l.d.cesta[a.clase] = id;
+          l.d.lista[l.d.lista.findIndex(m => CATALOGO[m].clase === a.clase)] = a.m;
           return { ok: true };
         },
-        h: (l, de, a) => l.d.lista.includes(a),
-        t: (l, de, a) => `Cambia «${CATALOGO[de].nombre}» por «${CATALOGO[a].nombre}».`,
+        h: (l, id) => Object.values(l.d.cesta).includes(id),
+        t: (l, id) =>
+          id === 'trae'
+            ? 'Usa el disipador que trae el procesador.'
+            : `Busca «${ART[id].ref}» en la tienda y cámbiala por la que hay.`,
+      },
+      seguro: {
+        f: (l, v) => ((l.d.seguro = !!v), { ok: true }),
+        h: (l, v) => l.d.seguro === v,
+        t: () => 'En la cesta, desmarca el seguro que nadie ha pedido.',
       },
     },
     stages: [
@@ -341,26 +366,17 @@ export const NIVELES1 = [
         ],
       },
       {
-        goal: `Cambia lo que haga falta: que todo encaje, con el Ryzen 5 7600, 16 GB y sin pasar de ${TOPE} €.`,
-        panel: 'cambios',
+        goal: `Devuelve lo que no vale y pide lo otro en PcCumpunentes: que todo encaje, con el Ryzen 5 7600, 16 GB y sin pasar de ${TOPE} €.`,
+        panel: 'tienda',
+        idea: 'referencia',
         test: l => !!l.d.presentado,
         hold: 0.3,
-        hud: l => [
-          ['Memoria', CATALOGO[l.d.lista[2]].gb + ' GB'],
-          ['Total', coste(l.d.lista) + ' €'],
-          ['Queda', TOPE - coste(l.d.lista) + ' €'],
-        ],
         hints: [
-          'Arregla primero la memoria: tiene que ser del tipo que admite la placa.',
-          'La caja tiene que admitir micro-ATX. Mira después qué altura de disipador permite.',
-          'El disipador más alto no siempre hace falta. Y cuesta.',
+          'Abre la cesta: ahí están las cinco piezas. Pulsa «Buscar otra» en la que haya que cambiar.',
+          'Entra en la ficha de cada pieza y lee los datos, no el título: hay dos memorias con el mismo nombre y no son iguales.',
+          'La caja tiene que admitir micro-ATX, y el disipador, caber en ella. Y antes de presentar, repasa la cesta línea a línea.',
         ],
-        sol: [
-          ['cambia', 'ddr4-16', 'ddr5-16'],
-          ['cambia', 'caja-nr200', 'caja-q300l'],
-          ['cambia', 'disi-darkrock', 'disi-purerock'],
-          ['presenta'],
-        ],
+        sol: [['compra', 'u5'], ['compra', 'q300l'], ['compra', 'pr2'], ['seguro', false], ['presenta']],
       },
       {
         goal: 'Calcula la holgura del disipador.',
@@ -387,9 +403,9 @@ export const NIVELES1 = [
       html: '<p>Cuatro preguntas que se contestan con la ficha:</p><p><b>¿Mismo zócalo?</b> Procesador y placa. <b>¿Mismo tipo de memoria?</b> DDR4 y DDR5 no son intercambiables. <b>¿Cabe la placa?</b> El formato tiene que estar en la lista de la caja. <b>¿Caben el disipador y la gráfica?</b> Milímetros contra milímetros.</p>',
       ojo: 'Una caja grande admite placas pequeñas. Al revés, no.',
     },
-    real: 'Las tiendas en línea tienen configuradores que avisan de casi todo. De la altura del disipador, no siempre.',
+    real: 'Las tiendas en línea de verdad enseñan la referencia de fabricante en la ficha, a veces como «P/N», «MPN» o «Modelo». Con ella encuentras la misma pieza en cualquier otra tienda y en la web de quien la hace.',
     web: 'be quiet! Dark Rock Pro 5 specifications',
-    ideas: ['compatibilidad', 'formato', 'holgura', 'coste'],
+    ideas: ['compatibilidad', 'referencia', 'formato', 'holgura', 'coste'],
   },
 
   {

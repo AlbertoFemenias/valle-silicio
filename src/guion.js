@@ -254,6 +254,11 @@ export const MISIONES = {
           'He pagado {pagado} €. Puedo llegar a {tope}, ni un euro más: es lo que hay en la hucha. Y necesito 16 GB por lo menos, que los garabatos pesan.',
         ],
         ['amparo', 'El procesador está bien elegido. De casualidad, pero bien. Ese no se toca.'],
+        ['amparo', 'Lo demás, a PcCumpunentes. Es una web con muchos colores y poca vergüenza, pero tiene de todo.'],
+        [
+          'amparo',
+          'El título de un anuncio lo escribe alguien con prisa. La referencia de fabricante, no. Tú lee la referencia.',
+        ],
       ],
       [
         ['amparo', 'Había más de una forma de hacerlo bien. Lo que importa es que sepas decir por qué has elegido esta.'],
@@ -491,6 +496,14 @@ export const MISIONES = {
       [
         ['amparo', 'Y sin mirar el manual.'],
         ['amparo', 'Bueno, míralo igual. De memoria solo me fío de la que va en una ranura.'],
+        [
+          'amparo',
+          'Falta el disipador. Tiene que ser el mismo que el de Nerea. No parecido: el mismo. Si no, sus grados y los tuyos no se pueden comparar.',
+        ],
+      ],
+      [
+        ['amparo', 'Una letra, un número. Entre BK006 y BK007 hay un color. En otras piezas hay un zócalo entero.'],
+        ['amparo', 'Llega en el tren de la tarde. O eso pone. La web también pone que quedan dos, y lo pone desde 2019.'],
       ],
     ],
     end: [

@@ -1,5 +1,6 @@
 // Plantillas de preguntas. Cada una fabrica una pregunta nueva con la semilla que se le da, y las técnicas las resuelve el modelo.
 //   O: una respuesta (la primera de la lista es la buena) · V: varias · N: número · W: una palabra · S: ordenar · P: señalar en el plano
+import { ARTICULOS } from '../tienda.js';
 import { CATALOGO, AGUJEROS } from '../catalogo.js';
 import { Equipo, choques, coste, FONDO } from '../equipo.js';
 import { PLANO } from '../planos.js';
@@ -18,6 +19,7 @@ const O = (q, op, how, x = {}) => ({ tipo: 'O', q, op, how, ...x }),
   W = (q, acepta, how) => ({ tipo: 'W', q, acepta, how }),
   S = (q, pasos, how) => ({ tipo: 'S', q, pasos, how }),
   P = (q, clave, how, vale = [clave]) => ({ tipo: 'P', q, clave, vale, how });
+const ART_REF = ARTICULOS.filter(a => a.ref);
 const C = CATALOGO,
   por = c => Object.keys(C).filter(k => C[k].clase === c),
   n = k => C[k].nombre;
@@ -498,6 +500,65 @@ pon(
         'No: la DDR5 es un módulo más corto',
       ],
       'Tener los mismos contactos no significa encajar.',
+    ),
+);
+const PARES = [
+  ['CT16G56C46U5', 'CT16G56C46S5', 'una es de sobremesa y la otra, de portátil'],
+  ['90MB1BG0-M0EAY0', '90MB1BF0-M0EAY0', 'una trae wifi y la otra, no'],
+  ['BK006', 'BK007', 'una es de color plata y la otra, negra'],
+  ['100-100001015BOX', '100-000001015', 'una viene con disipador y la otra, no'],
+];
+pon(
+  'referencia',
+  r => {
+    const [a, b, d] = de(r, PARES);
+    return O(
+      `Dos anuncios con el mismo título. Uno pone ${a} y el otro, ${b}. ¿Qué piensas?`,
+      [
+        'Que son dos versiones distintas',
+        'Que es la misma en dos almacenes',
+        'Que una es falsa, la más barata',
+        'Que la tienda numera como quiere',
+      ],
+      `La referencia es del fabricante: si cambia, cambia la pieza. Aquí, ${d}.`,
+    );
+  },
+  r => {
+    const a = de(r, ART_REF);
+    return W(
+      `La etiqueta de una pieza rota dice: «${a.marca} · P/N: ${a.ref} · Made in Taiwan · S/N: 48${1000 + Math.floor(r() * 8999)}77». ¿Qué escribes en el buscador para pedir otra igual?`,
+      [a.ref, a.marca + ' ' + a.ref],
+      `El P/N: ${a.ref}. El S/N es el número de serie, y ese solo lo tiene la rota.`,
+    );
+  },
+  () =>
+    V(
+      '¿Qué te dice con seguridad que dos tiendas venden la misma pieza?',
+      ['Que coincide la referencia de fabricante', 'Que coincide el P/N de la caja'],
+      ['Que coincide el código de la tienda', 'Que la foto es la misma', 'Que el título es parecido'],
+      'El P/N es la referencia de fabricante. Las fotos se copian, y cada tienda tiene su código.',
+    ),
+  () =>
+    S(
+      'Tienes que cambiar una pieza rota por otra idéntica. Ordena los pasos.',
+      [
+        'Leer el P/N en la etiqueta',
+        'Buscar ese P/N en la tienda',
+        'Comparar la ficha letra a letra',
+        'Repasar la cesta y pagar',
+      ],
+      'Primero la etiqueta y al final la cesta, por si han añadido algo.',
+    ),
+  () =>
+    O(
+      'En el título pone «para sobremesa» y en la ficha, «SO-DIMM». ¿Qué haces?',
+      [
+        'Buscar la referencia en la web del fabricante',
+        'Fiarte del título, que es lo que se ve primero',
+        'Pedirla: si no vale, será culpa de la tienda',
+        'Mirar las opiniones y hacer caso a la mayoría',
+      ],
+      'Si no cuadran, decide el fabricante. SO-DIMM es de portátil.',
     ),
 );
 pon(

@@ -4,6 +4,7 @@ import { sigueDisipador, lineaDisipador } from '../informe.js';
 import { mostrador, estado } from '../capitulos/c1.js';
 import { gemelo, MANUAL_CODIGO } from '../capitulos/c2.js';
 import { de } from './plantillas.js';
+import { ARTICULOS, ENCARGO } from '../tienda.js';
 
 const memorias = [
   // [ranuras, asiento de la segunda, cómo se arregla]
@@ -129,6 +130,48 @@ function deCalor(r) {
     ],
   };
 }
+/** Una pieza muerta: hay que pedir otra idéntica por la referencia de su etiqueta. */
+function deEncargo(r) {
+  const a = de(
+      r,
+      ARTICULOS.filter(x => x.ref && x.clase !== 'chasis'),
+    ),
+    que = { placa: 'la placa', cpu: 'el procesador', memoria: 'la memoria', disipador: 'el disipador' }[a.clase];
+  return {
+    ...base,
+    id: 'taller',
+    title: 'Avería: pieza muerta',
+    fin: 'Pedida, y es la buena',
+    why: `Ya está probado: ${que} no revive. Quien lo trae quiere «otra igual, igual».`,
+    herr: [],
+    vista: { tipo: 'pedido' },
+    era: `Era pedir la ${a.ref}, y no otra parecida.`,
+    acc: ENCARGO,
+    monta: l => {
+      l.eq = null;
+    },
+    stages: [
+      {
+        goal: `Encarga otra idéntica. En la etiqueta de la rota pone: P/N ${a.ref}.`,
+        panel: 'tienda',
+        idea: 'referencia',
+        pide: a.id,
+        test: l => l.d.encargo === a.id,
+        hold: 0.3,
+        hints: [
+          'Escribe el P/N en el buscador de la tienda.',
+          'Compara la referencia letra a letra y repasa la cesta antes de comprar.',
+        ],
+        sol: [['encarga', a.id, false]],
+      },
+    ],
+  };
+}
 /** caps: capítulos de los que puede salir. */
-export const averia = (r, caps) =>
-  caps.includes(2) && (!caps.includes(1) || r() < 0.6) ? deCalor(r) : deMemoria(r, caps.includes(2) && r() < 0.6);
+export const averia = (r, caps, prac) =>
+  // en la práctica del examen se monta algo; encargar piezas, solo en el taller libre
+  !prac && r() < 0.22
+    ? deEncargo(r)
+    : caps.includes(2) && (!caps.includes(1) || r() < 0.6)
+      ? deCalor(r)
+      : deMemoria(r, caps.includes(2) && r() < 0.6);

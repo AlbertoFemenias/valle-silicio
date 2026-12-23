@@ -123,6 +123,15 @@ export function elige(r, ideas, sabe = {}, { antes = [], tipoAntes = '' } = {}) 
 export const ideasDe = ch => Object.keys(IDEAS).filter(i => (Array.isArray(ch) ? ch.includes(IDEAS[i].ch) : IDEAS[i].ch === ch));
 /** Examen: n preguntas, sin repetir idea mientras se pueda, con al menos «viejas» de capítulos anteriores. */
 export function examen(r, ch, sabe = {}, n = 10, viejas = 3) {
+  // por azar pueden salir casi todas del mismo formato: entonces se baraja otra vez
+  let Q;
+  for (let i = 0; i < 12; i++) {
+    Q = unExamen(r, ch, sabe, n, viejas);
+    if (new Set(Q.map(q => q.tipo)).size > 2) break;
+  }
+  return Q;
+}
+function unExamen(r, ch, sabe, n, viejas) {
   const antes = ideasDe(Array.from({ length: ch - 1 }, (_, i) => i + 1)),
     k = antes.length ? viejas : 0,
     orden = L => baraja(r, L).sort((a, b) => (nivel(sabe, b) === 'floja') - (nivel(sabe, a) === 'floja')),

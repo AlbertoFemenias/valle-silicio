@@ -45,8 +45,12 @@ async def main():
             elif k == 'pasta': await click('#herr [data-h="pasta"]'); await click(f'#pop [data-c="{x[0]}"]')
             elif k == 'limpia': await click('#herr [data-h="alcohol"]')
             elif k == 'choca': await click(f'#panel [data-m="{x[0]}"]'); await click(f'#panel [data-m="{x[1]}"]')
-            elif k == 'presenta': await click('#panel .pre')
-            elif k == 'cambia': await click(f'#panel [data-m="{x[1]}"]')
+            elif k == 'presenta': await click('#panel .pagar')
+            elif k in ('compra', 'encarga'):
+                if await hay('.tienda .no'): await click('.tienda .no')
+                await pg.locator('.tienda .bq').fill(await E("id => __cdw.ART[id].ref", x[0])); await click(f'.tienda [data-art="{x[0]}"]'); await click('.tienda .add')
+                if k == 'encarga': await click('.tienda .seg input'); await click('.tienda .pagar')
+            elif k == 'seguro': await click('.tienda .cta'); await click('.tienda .seg input')
             elif k == 'prueba': await click(f'#panel [data-c="{x[0]}"]')
             elif k == 'linea':
                 n = pg.locator(f'#panel [data-k="{x[0]}"]')

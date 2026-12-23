@@ -5,6 +5,7 @@ import { lineaDisipador, sigueDisipador, DISIPADOR_SIN } from '../informe.js';
 import { fmt } from '../util.js';
 import { investiga } from '../estudio/busca.js';
 import { habla, escribe } from '../habla.js';
+import { ENCARGO } from '../tienda.js';
 
 const MANUAL_CPU = {
   t: 'ASUS TUF GAMING B650M-PLUS · Installing the CPU',
@@ -120,6 +121,7 @@ export const NIVELES2 = [
     herr: ['pulsera'],
     vista: { tipo: 'cpu' },
     nombres: { r1: 'una memoria', r2: 'la otra memoria' },
+    acc: ENCARGO,
     monta: l => {
       l.eq = new Equipo({ placa: 'placa-b650m', cpu: 'cpu-7600', r1: 'ddr5-16', r2: 'ddr5-16' });
       l.eq.detalle = true;
@@ -173,6 +175,19 @@ export const NIVELES2 = [
           ['asienta', 'r2'],
         ],
       },
+      {
+        goal: 'Encarga el disipador en PcCumpunentes: idéntico al de Nerea. En la caja del suyo pone BK006.',
+        panel: 'tienda',
+        idea: 'referencia',
+        pide: 'pr2',
+        test: l => l.d.encargo === 'pr2',
+        hold: 0.3,
+        hints: [
+          'Hay dos Pure Rock 2 con el mismo nombre. Solo cambia la referencia.',
+          'Escribe BK006 en el buscador, abre la ficha y compáralo letra a letra. Y repasa la cesta antes de comprar.',
+        ],
+        sol: [['encarga', 'pr2', false]],
+      },
     ],
     learn: {
       t: 'Poner el procesador',
@@ -182,7 +197,7 @@ export const NIVELES2 = [
     },
     real: 'En Intel, además del triángulo, el procesador lleva unas muescas a los lados. Con cualquiera de las dos marcas basta para orientarlo.',
     web: 'AMD AM5 CPU installation',
-    ideas: ['zocalo', 'orientar', 'doblecanal'],
+    ideas: ['zocalo', 'orientar', 'referencia', 'doblecanal'],
   },
 
   {

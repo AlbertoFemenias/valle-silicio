@@ -82,6 +82,20 @@ export const IDEAS = {
       ['form factor', 'formato'],
     ],
   },
+  referencia: {
+    t: 'Comprar por referencia',
+    ch: 1,
+    ca: '2.2',
+    html: '<p>Cada pieza tiene una <b>referencia de fabricante</b>: en la caja y en las tiendas sale como <b>P/N</b>, <b>MPN</b> o «modelo». Es la misma en todas partes, y con ella no hay confusión posible.</p><p>El <b>código de la tienda</b> es otra cosa: solo vale en esa tienda.</p><p>Una letra importa: <b>CT16G56C46U5</b> es una memoria de sobremesa y <b>CT16G56C46S5</b>, de portátil. En AMD, si acaba en <b>BOX</b> viene en caja; a granel (<i>tray</i>) no trae disipador.</p>',
+    ojo: 'El título lo escribe la tienda y puede equivocarse. Si el título y la referencia no cuadran, manda la referencia.',
+    real: 'Antes de pagar, abre la cesta: a veces hay seguros o extras que ya vienen marcados.',
+    en: [
+      ['part number (P/N, MPN)', 'referencia de fabricante'],
+      ['in stock', 'disponible'],
+      ['refurbished', 'reacondicionado'],
+      ['tray / OEM', 'a granel, sin caja'],
+    ],
+  },
   formato: {
     t: 'Formatos de placa',
     ch: 1,
