@@ -112,7 +112,7 @@ export function paneles(U) {
             .map(m => {
               const k = CATALOGO[m].clase,
                 L = Object.keys(CATALOGO).filter(x => CATALOGO[x].clase === k && !x.startsWith('so'));
-              return `<div class="${malo(m) ? 'mal' : ''}"><h4>${CLASE[k]}</h4>${L.map(
+              return `<div class="${malo(m) ? 'mal' : B.d.revisado ? 'bien' : ''}"><h4>${CLASE[k]}</h4>${L.map(
                 x =>
                   `<button data-m="${x}" class="${x === m ? 'on' : ''}"><b>${CATALOGO[x].nombre}</b><em>${CATALOGO[x].precio} €</em><span>${ficha(
                     x,

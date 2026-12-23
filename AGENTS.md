@@ -83,7 +83,7 @@ Salen de muchas rondas de pruebas con Wattville. Saltárselas es la forma más r
 - No se pide redactar: el informe se compone eligiendo.
 - Una misión **se puede perder**. Tres fallos, dos veces mal la misma pregunta o tocar con corriente (menos en la 1.1, que avisa). Se vuelve contestando bien algo sobre ese fallo, y desde el principio. Medir y experimentar no cuenta como fallo: probar suerte, sí. Las causas están en `CAUSA`, en `lab.js`; `test/perder.py` juega mal a propósito.
 - Nada se da por bueno solo: lo que se elige (un pedido) se presenta cuando se cree que está bien, y el juego no avisa antes.
-- Una página de la libreta se sella con dos respuestas buenas seguidas.
+- Una página de la libreta se sella con dos respuestas buenas seguidas y los apuntes tapados. Nunca se enseña una pregunta al lado de su respuesta.
 
 **Acabado**
 7. Minimalista, pero nunca cutre. Un objeto a medias se nota más que uno que falta.

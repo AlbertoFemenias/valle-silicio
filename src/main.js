@@ -1679,7 +1679,7 @@ async function perdida({ titulo, texto, idea }) {
   if (me !== run) return document.body.classList.remove('perdida');
   const I = IDEAS[idea],
     m = el(
-      `<div class="modal"><div class="sheet paper perd"><span class="dymo">Misión perdida</span><h2>${esc(texto)}</h2><div class="two"><div><h3 class="h3">Lo que hay que saber</h3><b>${esc(I.t)}</b><div>${I.html}</div><div class="ojo"><b>OJO</b> ${esc(I.ojo)}</div></div><div><h3 class="h3">Para volver a la mesa</h3><div class="hueco"></div><div class="pie"></div>${multa ? `<p class="nota">Reme te descuenta ${bytes(multa)} por el susto.</p>` : ''}<button class="lk sal">Dejarlo por ahora</button></div></div></div></div>`,
+      `<div class="modal"><div class="sheet paper perd"><span class="dymo">Misión perdida</span><h2>${esc(texto)}</h2><div class="two"><div class="apuntes"><h3 class="h3">Lo que hay que saber</h3><b>${esc(I.t)}</b><div>${I.html}</div><div class="ojo"><b>OJO</b> ${esc(I.ojo)}</div></div><div><h3 class="h3">Para volver a la mesa</h3><div class="hueco"></div><div class="pie"></div>${multa ? `<p class="nota">Reme te descuenta ${bytes(multa)} por el susto.</p>` : ''}<button class="lk sal">Dejarlo por ahora</button></div></div></div></div>`,
     ),
     fuera = () => {
       m.remove();
@@ -1725,7 +1725,10 @@ async function perdida({ titulo, texto, idea }) {
       hub(l.at || GUIA);
     });
   });
-  pide();
+  on(el('<button class="btn sinm">Ya lo sé: contestar sin mirar</button>', m.querySelector('.pie')), null, () => {
+    m.querySelector('.apuntes').classList.add('tapa');
+    pide();
+  });
 }
 const ideasAbiertas = c => save.all || !next() || c <= next().ch;
 /** Taller libre y práctica del examen: una avería sola, sin historia. */
@@ -1805,7 +1808,7 @@ function done(l, st) {
   benchUi(false);
   const k = l.learn;
   const m = el(
-    `<div class="modal"><div class="sheet paper" id="res"><div class="two"><div><span class="dymo g">Misión cumplida</span> <span class="st">${bolts(st)}</span>${l.clue ? `<div class="clue"><b>Lo que has descubierto</b>${esc(l.clue.t)}</div>` : ''}<h2>${esc(k.t)}</h2><div><span class="formula">${esc(k.f)}</span></div><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="real"><b>EN LA VIDA REAL</b> ${esc(l.real)}</div>${masWeb(l)}</div><div><span class="dymo k">Tu libreta</span><p style="margin:10px 0 0">${CAST[GUIA].name} no sigue hasta que lo tengas apuntado. Resuelve esto con lo que acabas de ver.</p><div class="ex"></div><button class="btn go" style="margin-top:16px" ${save.seals[l.id] ? '' : 'disabled'}>Seguir</button></div></div></div></div>`,
+    `<div class="modal"><div class="sheet paper" id="res"><div class="two"><div class="apuntes"><span class="dymo g">Misión cumplida</span> <span class="st">${bolts(st)}</span>${l.clue ? `<div class="clue"><b>Lo que has descubierto</b>${esc(l.clue.t)}</div>` : ''}<h2>${esc(k.t)}</h2><div><span class="formula">${esc(k.f)}</span></div><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="real"><b>EN LA VIDA REAL</b> ${esc(l.real)}</div>${masWeb(l)}</div><div><span class="dymo k">Tu libreta</span><p style="margin:10px 0 0">${CAST[GUIA].name} no sigue hasta que lo tengas apuntado. Resuelve esto con lo que acabas de ver.</p><div class="ex"></div><button class="btn go" style="margin-top:16px" ${save.seals[l.id] ? '' : 'disabled'}>Seguir</button></div></div></div></div>`,
   );
   exercise(m.querySelector('.ex'), l.id, () => {
     m.querySelector('.go').disabled = false;
@@ -1901,7 +1904,7 @@ function notebook(id) {
     }
     const l = level(id),
       k = l.learn;
-    pg.innerHTML = `<h2 style="margin-top:0">${esc(k.t)}</h2><span class="formula">${esc(k.f)}</span><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="real"><b>EN LA VIDA REAL</b> ${esc(l.real)}</div>${masWeb(l)}<div class="ex"></div>`;
+    pg.innerHTML = `<div class="apuntes"><h2 style="margin-top:0">${esc(k.t)}</h2><span class="formula">${esc(k.f)}</span><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="real"><b>EN LA VIDA REAL</b> ${esc(l.real)}</div>${masWeb(l)}</div><div class="ex"></div>`;
     exercise(pg.querySelector('.ex'), id);
   };
   page(id);
@@ -1917,7 +1920,17 @@ let exN = 0,
   exTipo = '';
 /** Ejercicio de la libreta. Para sellar la página hacen falta dos bien seguidas: con una se puede acertar por suerte. */
 const SEGUIDAS = 2;
-function exercise(box, id, done, racha = 0) {
+function exercise(box, id, done, racha = 0, tapado = !!save.seals[id]) {
+  const ap = box.closest('.sheet')?.querySelector('.apuntes');
+  // primero se lee; para sellar, se contesta con los apuntes tapados
+  if (!tapado) {
+    ap?.classList.remove('tapa');
+    box.innerHTML =
+      '<b>Léelo antes de seguir</b><p class="nota">Al contestar, los apuntes se tapan. Dos bien seguidas y la página queda sellada.</p><button class="btn sinm">Contestar sin mirar</button>';
+    on(box, '.sinm', () => exercise(box, id, done, 0, true));
+    return;
+  }
+  if (!save.seals[id]) ap?.classList.add('tapa');
   const q = elige(rng(save.seed + exN++ * 7919 + id.charCodeAt(0) * 131 + id.charCodeAt(2) * 17), level(id).ideas, save.sabe, {
       tipoAntes: exTipo,
     }),
@@ -1938,6 +1951,7 @@ function exercise(box, id, done, racha = 0) {
       if (racha >= SEGUIDAS && !save.seals[id]) {
         save.seals[id] = 1;
         box.insertAdjacentHTML('afterbegin', seal());
+        ap?.classList.remove('tapa');
       }
       store();
       if (save.seals[id]) done?.();
@@ -1945,7 +1959,11 @@ function exercise(box, id, done, racha = 0) {
         `<button class="btn pap otra">${save.seals[id] ? 'Otra' : r.ok ? 'La segunda' : 'Volver a empezar la racha'}</button>`,
         box.querySelector('.pie'),
       );
-      on(b, null, () => exercise(box, id, done, racha));
+      on(b, null, () => exercise(box, id, done, racha, true));
+      if (!save.seals[id] && !r.ok)
+        on(el('<button class="btn pap leer">Volver a leer</button>', box.querySelector('.pie')), null, () =>
+          exercise(box, id, done),
+        );
     },
     { otra: true, foco: false },
   );

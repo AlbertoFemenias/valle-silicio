@@ -28,7 +28,7 @@ async def main():
         await E('__cdw.setSave({ sp: 1000 })'); await abre_mision('1.3')
         for i in (0, 2): await pg.locator(f'#work .opt[data-i="{i}"]').click(); await foto(f'fallo-{i}')
         mira(await E('!!__cdw.B.perdida'), 'por descarte no se pierde'); await pg.wait_for_timeout(500); await foto('perdida')
-        await espera('.perd .hueco .pq'); await foto('perdida-repaso')
+        await espera('.perd .sinm'); await foto('perdida-repaso'); await pg.click('.perd .sinm')
         mira(await E('__cdw.save.sp') == 936, 'no se descuenta')
         mira(not await hay('.perd .rein'), 'se puede volver sin contestar')
         await contesta(False); mira(not await hay('.perd .rein'), 'se vuelve con una respuesta mala'); await pg.click('.perd .otra')

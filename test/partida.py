@@ -119,7 +119,7 @@ async def main():
                         if await hay('#hub'): break
                         await pg.wait_for_timeout(50); await T(0.2)
                     print('  examen', ex, 'aprobado'); continue
-                await hasta('#res .hueco'); await foto(f'{n}-libreta'); await responde('#res .ex', '')
+                await hasta('#res .sinm'); await foto(f'{n}-libreta'); await click('#res .sinm'); await responde('#res .ex', '')
                 if await E("!document.querySelector('#res .btn.go').disabled"): await mal('la página se sella con una sola respuesta')
                 await pg.wait_for_timeout(50); await click('#res .otra'); await responde('#res .ex', '')
                 await pg.wait_for_timeout(50); await click('#res .btn.go'); print('  ', n, 'hecha', flush=True)
