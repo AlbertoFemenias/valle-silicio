@@ -40,6 +40,12 @@ async def main():
             await asyncio.sleep(0.15); await E("() => H.T(1)"); await pg.keyboard.press('Escape')
         mira(await E("() => !__cdw.world.mode"), 'Escape no baja de la noria')
         await b.close()
+        # sin gráficos 3D: se dice, y se dice qué hacer
+        b = await p.chromium.launch(args=['--disable-gpu', '--disable-3d-apis'])
+        pg = await b.new_page()
+        await pg.goto('file://' + str(RAIZ / 'dist/index.html')); await pg.wait_for_timeout(1500)
+        mira('aceleración' in await pg.inner_text('body'), 'sin 3D no avisa')
+        await b.close()
         fin(err, 'Aguanta las manías')
 
 
