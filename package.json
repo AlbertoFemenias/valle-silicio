@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --serve",
-    "test": "node test/misiones.mjs && node test/modelo.mjs"
+    "test": "node test/misiones.mjs && node test/modelo.mjs && node test/partida.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

@@ -778,22 +778,39 @@ export class Life {
 
   // ───── chispas y cromos ─────
   finds() {
-    const sh = new THREE.Shape(
-        [
-          [0.06, 0.5],
-          [-0.24, -0.02],
-          [-0.04, -0.02],
-          [-0.12, -0.5],
-          [0.24, 0.1],
-          [0.03, 0.1],
-        ].map(p => new THREE.Vector2(...p)),
-      ),
-      g = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false });
-    g.translate(0, 0, -0.06);
+    // Bytes sueltos: una ficha con canto, que gira.
+    const g = new THREE.CylinderGeometry(0.34, 0.34, 0.1, 8, 1, false, Math.PI / 8);
+    g.rotateX(Math.PI / 2);
+    const cara = canvasTex(128, 128, x => {
+      x.fillStyle = '#ffb52e';
+      x.fillRect(0, 0, 128, 128);
+      x.strokeStyle = '#8a4b00';
+      x.lineWidth = 7;
+      x.strokeRect(22, 22, 84, 84);
+      x.fillStyle = '#6b3800';
+      x.font = '700 62px "Barlow Condensed"';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.translate(64, 64); // las tapas del cilindro vienen giradas un cuarto de vuelta
+      x.rotate(-Math.PI / 2);
+      x.fillText('01', 0, 4);
+    });
     this.sp = SPARKS.map(([x, z, h], i) => ({ i, x, z, y: Math.max(ground(x, z), 0) + 0.95 + (h || 0), on: true }));
     this.si = new THREE.InstancedMesh(
       g,
-      new THREE.MeshStandardMaterial({ color: '#ffb52e', emissive: '#ffb52e', emissiveIntensity: 1.5, roughness: 0.3 }),
+      [
+        new THREE.MeshStandardMaterial({ color: '#d98a1c', emissive: '#d98a1c', emissiveIntensity: 0.9, roughness: 0.3 }),
+        ...[0, 1].map(
+          () =>
+            new THREE.MeshStandardMaterial({
+              map: cara,
+              emissive: '#fff',
+              emissiveMap: cara,
+              emissiveIntensity: 0.4,
+              roughness: 0.35,
+            }),
+        ),
+      ],
       this.sp.length,
     );
     this.si.frustumCulled = false;

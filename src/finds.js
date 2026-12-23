@@ -1,4 +1,4 @@
-// Lo que se encuentra explorando: chispas (la moneda del pueblo) y cromos de quienes descubrieron la electricidad.
+// Lo que se encuentra explorando: bytes sueltos (la moneda del pueblo) y cromos de quienes descubrieron la electricidad.
 /** [x, z, alto extra]. Algunas marcan caminos, otras están donde hay que saltar o desviarse. */
 export const SPARKS = [
   [-24, -4.6],

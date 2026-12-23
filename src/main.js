@@ -12,9 +12,10 @@ import { World } from './world.js';
 import { portraits } from './bust.js';
 import { LEVELS, CHAPTERS, CAST } from './levels.js';
 import { EXERCISES, CHATS, rng } from './extras.js';
+import { nueva, lee, aFichero, deFichero } from './partida.js';
 import { GUIA, PORTADA, LLEGADA, FINAL, CHARLA, MIRAR } from './story.js';
 import { JUEGO, CLAVE } from './config.js';
-import { fmt, readNum, clamp } from './util.js';
+import { fmt, readNum, clamp, bytes } from './util.js';
 import * as snd from './audio.js';
 import { JOBS } from './jobs.js';
 import { nameOf, shortOf, routeTo, BUILDINGS, SPOTS, FUN } from './town.js';
@@ -51,32 +52,10 @@ const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
 let FAST = false;
 
 // ───── guardado ─────
-const KEY = CLAVE,
-  fresh = () => ({
-    name: '',
-    done: {},
-    seals: {},
-    chats: {},
-    first: {},
-    jobs: {},
-    rides: 0,
-    sp: 0,
-    spk: [],
-    cards: [],
-    ach: {},
-    own: [],
-    wear: {},
-    best: {},
-    fish: {},
-    seen: {},
-    seed: Math.floor(Math.random() * 1e9),
-    snd: true,
-    mus: true,
-    all: false,
-  });
-let save = fresh();
+const KEY = CLAVE;
+let save = nueva();
 try {
-  save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+  save = lee(localStorage.getItem(KEY));
 } catch {}
 const store = () => {
   try {
@@ -347,7 +326,7 @@ function title() {
   street();
   const has = Object.keys(save.done).length > 0;
   const t = el(
-    `<div id="title"><div class="top"><h1>${esc(JUEGO)}</h1><p>${esc(PORTADA)}</p></div><div class="row">${has ? `<button class="btn go">Seguir${save.name ? ', ' + esc(save.name) : ''}</button><button class="btn sec new">Empezar de cero</button>` : `<input id="name" maxlength="24" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="btn go">Empezar</button>`}<button class="btn sec set">Ajustes</button></div></div>`,
+    `<div id="title"><div class="top"><h1>${esc(JUEGO)}</h1><p>${esc(PORTADA)}</p></div><div class="row">${has ? `<button class="btn go">Seguir${save.name ? ', ' + esc(save.name) : ''}</button><button class="btn sec new">Empezar de cero</button>` : `<input id="name" maxlength="24" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="btn go">Empezar</button>`}<button class="btn sec abre">Abrir partida</button><button class="btn sec set">Ajustes</button></div></div>`,
   );
   on(t, '.go', () => {
     const n = t.querySelector('#name');
@@ -362,7 +341,7 @@ function title() {
   });
   on(t, '.new', () =>
     ask2('¿Borrar la partida y empezar de cero?', 'Borrar', () => {
-      save = { ...fresh(), snd: save.snd, mus: save.mus };
+      save = { ...nueva(), snd: save.snd, mus: save.mus };
       store();
       fun.sync();
       for (const k of Object.keys(hub)) delete hub[k];
@@ -370,6 +349,7 @@ function title() {
       title();
     }),
   );
+  on(t, '.abre', abrePartida);
   on(t, '.set', settings);
 }
 /** Final: fuegos artificiales en el muelle y diploma. */
@@ -571,7 +551,7 @@ function hub(at) {
   const jn = openJobs().length,
     h =
       el(`<div id="hub"><div class="card paper"><span class="dymo k">${esc(n ? CHAPTERS[n.ch].rotulo : 'Fin')}</span><h2>${esc(T.t)}</h2><p>${esc(T.p)}</p><div class="cr">${T.b ? `<button class="btn go">${T.b}</button>` : ''}<button class="btn pap qu" title="Q">Qué hago ahora</button></div></div>
-  <button id="mini" title="Abrir el mapa (M)"><canvas width="360" height="360"></canvas><b>Mapa</b></button><button id="coins" title="Chispas: abrir tu colección (C)"><i class="bolt on"></i><b>${save.sp}</b></button><div id="speed" class="hide"></div>
+  <button id="mini" title="Abrir el mapa (M)"><canvas width="360" height="360"></canvas><b>Mapa</b></button><button id="coins" title="Tu dinero: abrir tu colección (C)"><i class="byt">01</i><b>${bytes(save.sp)}</b></button><div id="speed" class="hide"></div>
   <div class="dock"><button class="btn sec ph" title="Móvil (T)">Móvil${G.k === 'chat' ? ' <span class="bdg">1</span>' : ''}</button><button class="btn sec li" title="Libreta (N)">Libreta${G.k === 'seal' ? ' <span class="bdg">1</span>' : ''}</button><button class="btn sec bi" title="Bici o minimoto (B)"></button><button class="btn sec al" title="Tu colección (C)">Álbum</button><button class="btn sec me">Menú</button></div><button class="btn hide" id="use"></button></div>`);
   h.classList.toggle('riding', !!world.mode);
   if (T.f) on(h, '.go', T.f);
@@ -1009,7 +989,7 @@ async function use(id) {
       k = { walter: 'bota', amparo: 'llave' }[w];
     if (k && save.fish[k] && !(save.dev ||= {})[k]) {
       save.dev[k] = 1;
-      fun.earn(12);
+      fun.earn(1024);
       world.frozen = true;
       near(null);
       await talk(
@@ -1106,11 +1086,13 @@ const close = (m, f) => {
 };
 function settings() {
   const m = el(
-    `<div class="modal"><div class="sheet paper set" style="width:520px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Ajustes</span><div style="height:10px"></div><label>Sonido<input type="checkbox" data-k="snd" ${save.snd ? 'checked' : ''}></label><label>Música<input type="checkbox" data-k="mus" ${save.mus ? 'checked' : ''}></label><label><span>Abrir todas las misiones<br><small>Para clase o para repasar un tema suelto</small></span><input type="checkbox" data-k="all" ${save.all ? 'checked' : ''}></label><p style="color:var(--mute);margin:14px 0 0;font-size:16px">En el pueblo: pulsa Q y verás todas las teclas. En la mesa: H pista, V tensión, Esc salir, rueda para acercarte.</p></div></div>`,
+    `<div class="modal"><div class="sheet paper set" style="width:520px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Ajustes</span><div style="height:10px"></div><label>Sonido<input type="checkbox" data-k="snd" ${save.snd ? 'checked' : ''}></label><label>Música<input type="checkbox" data-k="mus" ${save.mus ? 'checked' : ''}></label><label><span>Abrir todas las misiones<br><small>Para clase o para repasar un tema suelto</small></span><input type="checkbox" data-k="all" ${save.all ? 'checked' : ''}></label><div class="fich"><div><b>Tu partida</b><br><small>Se guarda sola en este navegador. Para seguir en otro ordenador, llévatela en un fichero.</small></div><div><button class="btn pap gu">Guardar en un fichero</button><button class="btn pap ab">Abrir un fichero</button></div></div><p style="color:var(--mute);margin:14px 0 0;font-size:16px">En el pueblo: pulsa Q y verás todas las teclas. En la mesa: H pista, V tensión, Esc salir, rueda para acercarte.</p></div></div>`,
   );
   close(m, () => {
     if ($('#hub')) hub();
   });
+  on(m, '.gu', guardaPartida);
+  on(m, '.ab', abrePartida);
   m.querySelectorAll('[data-k]').forEach(
     i =>
       (i.onchange = () => {
@@ -1121,6 +1103,56 @@ function settings() {
         snd.setMusic(save.mus);
       }),
   );
+}
+
+// ───── la partida en un fichero ─────
+function guardaPartida() {
+  const { nombre, texto } = aFichero(save),
+    url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+  if (!bajar(url, nombre)) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    a.click();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 20000);
+  toast(`Partida guardada en «${nombre}». Búscala en tus descargas.`, null, false, 6000);
+}
+function abrePartida() {
+  const i = document.createElement('input');
+  i.type = 'file';
+  i.accept = '.json,application/json';
+  i.onchange = async () => {
+    const f = i.files[0];
+    if (!f) return;
+    const r = deFichero(await f.text().catch(() => ''));
+    if (!r.ok) {
+      snd.play.no();
+      return toast(r.motivo, null, true, 6000);
+    }
+    const p = r.partida,
+      n = Object.keys(p.done).length,
+      quien = p.name ? `la partida de ${esc(p.name)}` : 'esta partida',
+      carga = () => {
+        save = p;
+        store();
+        for (const k of Object.keys(hub)) delete hub[k];
+        snd.setOn(save.snd);
+        snd.setMusic(save.mus);
+        fun.sync();
+        document.querySelectorAll('.modal').forEach(x => x.remove());
+        title();
+        toast('Partida abierta.', null, false, 3500);
+      };
+    if (Object.keys(save.done).length)
+      ask2(
+        `¿Abrir ${quien} (${n} ${n === 1 ? 'misión hecha' : 'misiones hechas'})? Sustituye a la que hay ahora en este navegador.`,
+        'Abrir',
+        carga,
+      );
+    else carga();
+  };
+  i.click();
 }
 
 // ───── una misión ─────
@@ -1442,7 +1474,7 @@ async function epilogue(l) {
 function done(l, st, fails, hints) {
   {
     const nw = l.job ? !(l.id in save.jobs) : !(l.id in save.done);
-    if (nw) fun.earn(5 + st * 3, true);
+    if (nw) fun.earn(256 + st * 256, true);
   }
   if (l.job) {
     save.jobs[l.id] = Math.max(st, save.jobs[l.id] || 0);
@@ -2013,7 +2045,9 @@ function tamano() {
     },
     view,
     world,
-    save,
+    get save() {
+      return save;
+    },
     LEVELS,
     play,
     title,

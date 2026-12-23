@@ -149,6 +149,7 @@ Obligatorios y variados. Entre los formatos: ordenar pasos, marcar en un plano, 
 
 ### Obligatorio y opcional
 - **Todo lo que enseña algo es obligatorio** y está en la historia. Nada del temario depende de que alguien se desvíe a mirar.
+- **El examen de cada capítulo** hay que aprobarlo para seguir (punto 7).
 - **Los juegos entre misiones se juegan una vez**, pero ganar da igual.
 - **Lo demás es opcional:** logros, rincones, cromos, repetir juegos, ropa. Nunca hace falta y nunca esconde materia.
 - **Encaja con lo aprendido:** ninguna misión pide algo que no haya salido antes, y cada una usa al menos una cosa de las anteriores.
@@ -175,7 +176,7 @@ Los vehículos no se compran: **te los da alguien, y cada uno llega cuando el va
 
 - **La primera media hora a pie no puede cansar.** Los sitios del capítulo 1 están cerca de la tienda; el más lejano es la radio, a unos 180 metros, menos de un minuto en llano. Se sube dos veces, y la segunda en monopatín.
 - **Cada uno se conduce distinto.** El monopatín vuela cuesta abajo y casi no sube; la bici sube; la minimoto salta. Ninguno deja obsoleto al anterior: hay rampas y sitios donde el monopatín es más divertido.
-- **Se cambia cuando quieras** entre los que tengas. Con tornillos sueltos se compran pinturas, ruedas y bocinas, nunca vehículos.
+- **Se cambia cuando quieras** entre los que tengas. Con bytes se compran pinturas, ruedas, bocinas y mejoras, nunca vehículos.
 - **Las carreras del mapa** se abren al tener con qué correrlas.
 - **Siempre con casco.**
 
@@ -213,6 +214,19 @@ Siempre se puede deshacer y siempre hay pista. Las consecuencias son las reales:
 ---
 
 ## 4. Capítulos y misiones
+
+### De un vistazo
+
+| | Capítulo | Qué se enseña | Examen: la parte práctica |
+| --- | --- | --- | --- |
+| **1** | Las piezas arriba, los manuales abajo | Leer un manual en inglés. Compatibilidad: zócalo, formato, memoria, medidas. Seguridad y herramientas. Separadores y tornillos. Asentar la memoria. Doble canal | Una lista de piezas con choques, y un equipo con una memoria mal puesta |
+| **2** | El calor | Montar la CPU: LGA y PGA. Pasta, disipador, apriete, CPU_FAN. TDP, temperatura y rendimiento | Un equipo que se frena: encontrar por qué con las lecturas |
+| **3** | Lo que se guarda | M.2, SATA y 3,5". Líneas PCIe compartidas. SMART y copiar a tiempo. Portátil y mini PC, SO-DIMM. Lector óptico | Un disco que no aparece y otro que se muere: ¿por cuál empiezas? |
+| **4** | Todo dentro | Orden de montaje. Fuente y conectores. Gráfica. Panel frontal. Tarjetas. Refrigeración líquida. Aire y cables | Terminar un montaje a medias que otra persona dejó mal empezado |
+| **5** | Antes del sistema | UEFI: detección, XMP/EXPO, arranque, ventiladores. Borrado de CMOS. Actualizar la BIOS. TPM y Secure Boot | Dejar una UEFI como pide una hoja, y recuperarla de un mal ajuste |
+| **6** | Mide antes de opinar | Pruebas y referencias. Luces y códigos. Montaje mínimo. Qué hace bueno un informe | Tres pantallas de medidas: cuál está mal montado y qué número lo dice |
+| **7** | Se corre la voz | Nada nuevo: todo mezclado, con averías a la vez | Un encargo completo sin ayudas |
+| **8** | Se arregla | Elegir con presupuesto, montar, verificar y defender | **El capítulo entero es el examen final** |
 
 Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, criterio (**CA**), **reto** y **error** típico que enseña a evitar. **Todas son obligatorias.**
 
@@ -509,7 +523,7 @@ El juego recuerda cómo llevas cada fórmula y cada idea: **vista → usada → 
 - La libreta y el móvil eligen lo que toca repasar: primero, lo que fallaste.
 - **Nunca dos veces seguidas con el mismo formato.** La misma fórmula sale como cuenta, como «¿cuál de los dos?», como gráfica, como error de un vecino que hay que cazar y al revés: «quiero acabar en diez minutos, ¿qué velocidad necesito?».
 - Al fallar se enseña la solución paso a paso con esos mismos números y sale otra parecida.
-- Antes de cerrar cada capítulo, Reme repasa lo que siga flojo. Es corto, y es obligatorio.
+- Antes del examen de cada capítulo, Reme repasa lo que siga flojo. Es corto, y es obligatorio.
 - Nadie se atasca: si algo se resiste, la ayuda crece hasta hacerlo juntos, y vuelve más adelante.
 
 ---
@@ -523,11 +537,105 @@ Lo que hace que alguien quiera seguir, aparte de aprender:
 - **La montaña contesta.** La luz de Nerea se ve desde casi todas partes. Quien le haga señales de noche con la linterna verá que responde.
 - **Ritmo.** Después de cada laboratorio se sale a la calle, y cada dos o tres misiones se juega. A una misión larga le sigue una corta o una graciosa. Ningún encargo obliga a cruzar el mapa dos veces seguidas.
 - **Bromas que vuelven.** El café que se debe Reme, los «por si acaso» de Tino, lo «universal» de Simón, los partes del tiempo a ojo mientras no hay ordenador.
-- **Explorar tiene premio, pero es otro.** Tornillos escondidos, cromos, logros, carreras y rincones dan ropa, adornos para los vehículos y risas. Nunca dan ventaja ni esconden materia.
+- **Explorar tiene premio, pero es otro.** Bytes sueltos, cromos, logros, carreras y rincones dan ropa, adornos para los vehículos y risas. Nunca dan ventaja ni esconden materia.
 
 ---
 
-## 7. Cómo entra cada cosa del temario
+## 7. Exámenes
+
+Para pasar de capítulo hay que demostrar que se ha aprendido.
+
+**En la historia.** Al cerrar el capítulo, Reme aparta las tazas, saca una ficha de cartón y dice «a ver». Si apruebas, la sella y la cuelga en la pared de la tienda. Con la pared llena, las llaves son tuyas.
+
+**Cómo es**
+- **Diez preguntas** de tipos distintos: test, respuesta corta, ordenar, señalar en un plano, leer un manual, calcular. Salen al azar y con números nuevos cada vez.
+- **Una parte práctica** en la mesa o en la pantalla, montada también al azar.
+- **Se aprueba con 7 de 10 y la práctica resuelta.** Tres preguntas, como poco, son de capítulos anteriores.
+- **Sin pistas**, pero con los manuales a mano. En el taller también se consultan.
+- Entre 8 y 12 minutos. Sin reloj: aquí se mide si se sabe, no la prisa.
+
+**Si no sale**
+- No se pierde nada, y Reme no regaña: «Mañana más. Esto y esto».
+- Sale la lista de lo que falló, con la explicación, y un repaso **solo de eso**.
+- Se repite cuando se quiera, con preguntas distintas. Aprenderse las respuestas no sirve.
+- El pueblo sigue abierto: se puede pasear, jugar y gastar mientras.
+
+El juego no pone nota oficial. Guarda en qué se falla, y quien da clase lo puede ver en la partida.
+
+---
+
+## 8. Modo estudio
+
+Se entra desde la portada o, dentro del juego, por **el archivo de Reme**: los manuales de todo el valle. Está **abierto entero desde el primer día**, sin necesidad de avanzar en la historia y sin destriparla.
+
+| Sección | Qué hay |
+| --- | --- |
+| **Teoría** | Una ficha por idea: qué es, por qué importa, un dibujo, el error típico, el nombre en inglés y cómo se mira en la vida real. Ordenadas por capítulo **y** por criterio de evaluación |
+| **Practicar** | Ejercicios sin fin, uno detrás de otro, con la explicación al momento. Eliges tema, o «lo que peor llevo» |
+| **Tarjetas** | Palabra por delante, significado por detrás. Para el inglés técnico, los conectores y las siglas |
+| **Test** | De 10, 20 o 40 preguntas, corregido al final |
+| **Simulacro** | Un examen de capítulo o de toda la unidad, en las mismas condiciones |
+| **Taller libre** | La mesa con todas las piezas para probar lo que quieras, y un botón de **avería al azar** |
+| **Mis fallos** | Todo lo que has fallado, hasta que lo aciertes tres veces en días o sesiones distintas |
+| **Cómo voy** | Qué dominas y qué no, por tema y por criterio |
+
+### Tipos de pregunta
+Test de una respuesta · varias correctas · verdadero o falso **con el porqué** · respuesta corta con una palabra · respuesta corta con un número y su unidad · emparejar · ordenar pasos · señalar en un plano · leer un trozo de manual en inglés · cazar el error en un montaje · cazar el error en un informe · interpretar una pantalla de medidas · «¿cuál de los dos?».
+
+**Respuesta corta.** Se aceptan mayúsculas, tildes, sinónimos y el nombre en inglés: «separador», «separadores», «standoff». Un fallo de una letra se perdona y se avisa. Redactar no lo corrige el juego: eso, en clase.
+
+### Que no se acaben ni se aprendan de memoria
+- **Son plantillas, no preguntas.** «¿Cabe este disipador?» saca piezas del catálogo, y **la respuesta la calcula el modelo del laboratorio**. Así no hay soluciones escritas que puedan estar mal.
+- Las respuestas falsas son **errores que comete la gente**, no relleno. Cada una tiene su explicación.
+- Cada idea se pregunta en **tres formatos como mínimo** y con seis plantillas o más.
+- Una prueba automática genera miles y comprueba que cada una tiene una sola solución correcta, que no se repiten opciones y que no falta ningún criterio.
+
+**El mismo motor** alimenta la libreta, el móvil, el repaso de Reme, los exámenes y el modo estudio. Lo que fallas en un sitio vuelve en otro.
+
+---
+
+## 9. El dinero: bytes
+
+La moneda del valle es el **byte**. Se empieza ganando cientos y se acaba contando megas, así que las unidades se aprenden mirando el monedero. **1 KB son 1.024 B y 1 MB, 1.024 KB**, como en la memoria.
+
+| Se gana | Cuánto |
+| --- | --- |
+| Bytes sueltos por el valle | 64 B cada montoncito |
+| Una misión del capítulo 1 | De 512 B a 1 KB, según cómo salga |
+| Una misión de cada capítulo siguiente | Sube cada vez: 1 KB, 2 KB, 8 KB, 32 KB, 64 KB… |
+| Encargos de la fama | 256 KB. Se nota que ahora vienen de fuera |
+| Aprobar un examen | Como dos misiones de ese capítulo |
+| Dominar una idea en el modo estudio | Una paga, una sola vez por idea |
+| Juegos, carreras y pesca | Poco siempre, y más al batir una marca |
+
+| Se gasta | Para qué |
+| --- | --- |
+| **Ropa** | Chaquetas, gorros, gafas y botas. Cada capítulo trae algo nuevo |
+| **Vehículos** | Colores, ruedas, luces, estelas, bocinas y mejoras de verdad: más agarre, más salto |
+| **Recreativos** | Fichas para jugar, y máquinas nuevas que se quedan en el salón |
+| **Tu parcela** | Un terreno junto al lago. Primero una caseta; después porche, hamaca, huerto, farolillos, una gallina jubilada. Se construye a tu gusto y se ve desde el muelle |
+| **Tu cuarto** | Pósteres, lámparas y una pecera con salvapantallas |
+| **Caprichos del pueblo** | Pedir una canción en la radio, elegir la película del cine, invitar a una ronda en la cafetería, unos fuegos artificiales |
+
+**Reglas**
+- **Nunca hace falta comprar nada para avanzar**, ni para aprender, ni para aprobar.
+- Siempre hay algo que te puedes permitir y algo que te hace soñar.
+- Las mejoras de vehículos no estropean las marcas: en las carreras hay tabla «de serie» y tabla «libre».
+- No se puede perder dinero ni apostar.
+
+---
+
+## 10. Guardar la partida
+
+- **Sola, en el navegador.** No en las *cookies*, que solo admiten 4 KB, sino en el almacén que tiene el navegador para esto. Para quien juega es lo mismo.
+- **En un fichero**, desde Ajustes. Se abre en otro ordenador desde la portada. Si el fichero está cortado, es de otro juego o de una versión más nueva, lo dice y no toca nada. Si ya hay una partida, pregunta antes.
+- Lleva la historia, los exámenes, lo que dominas, el dinero y lo comprado.
+
+En un aula donde el navegador se borra al apagar, el fichero es la forma segura: al cerrar cada capítulo el juego **ofrece guardarlo**.
+
+---
+
+## 11. Cómo entra cada cosa del temario
 
 | Criterio | Dónde se trabaja |
 | --- | --- |
@@ -561,11 +669,11 @@ Lo que hace que alguien quiera seguir, aparte de aprender:
 
 ---
 
-## 8. El modelo del laboratorio
+## 12. El modelo del laboratorio
 
 Un solo modelo en `src/lab.js`, sin dibujo. La mesa, la UEFI, las medidas, la radio y las pruebas leen de él. **Ninguna misión escribe una temperatura ni un código de error**: dice con qué se empieza y qué hay que conseguir.
 
-### 8.1 Piezas
+### 12.1 Piezas
 Cada pieza tiene **datos**, que no cambian y son los que salen en su ficha y su manual, y **estado**, que depende de cómo está montada.
 
 | Pieza | Datos | Estado |
@@ -581,7 +689,7 @@ Cada pieza tiene **datos**, que no cambian y son los que salen en su ficha y su 
 | Chasis | formatos, huecos (gráfica, disipador, radiador), rosca, ventiladores | separadores, sentido de cada ventilador, recorrido de cables |
 | Tarjetas y lectores | ranura o conector | asiento, antenas |
 
-### 8.2 Uniones: una sola regla para todo
+### 12.2 Uniones: una sola regla para todo
 Todo encaje es una **unión** entre dos conectores: memoria y ranura, cable y gráfica, tornillo y separador. Una unión pide:
 
 1. **Mismo tipo.** Una DDR4 no entra en una ranura DDR5, ni un cable de CPU en una gráfica.
@@ -591,7 +699,7 @@ Todo encaje es una **unión** entre dos conectores: memoria y ranura, cable y gr
 
 Y tiene un **asiento**: suelta, a medias o hasta el fondo. «A medias» es una de las averías más útiles: se ve casi igual y no funciona.
 
-### 8.3 El orden tiene consecuencias
+### 12.3 El orden tiene consecuencias
 Cada pieza montada dice **qué tapa**. No hay lista de pasos correctos:
 
 - El disipador de torre tapa el conector de CPU de la esquina.
@@ -600,7 +708,7 @@ Cada pieza montada dice **qué tapa**. No hay lista de pasos correctos:
 
 Si vas a algo tapado, no llegas, y el juego señala **qué** lo tapa. Un orden peor cuesta pasos de más, que se apuntan. Con cualquier orden, el equipo terminado da las mismas lecturas.
 
-### 8.4 De montaje a lecturas
+### 12.4 De montaje a lecturas
 
 ```
 corriente → arranque → qué se detecta → a qué velocidad → calor → rendimiento → estabilidad
@@ -641,12 +749,12 @@ Si pasa del límite, el procesador baja su potencia hasta no pasarlo, y con ella
 
 Son valores **de ejemplo**, y el juego lo dice. Se afinarán al construirlo.
 
-### 8.5 Corriente, herramientas y estática
+### 12.5 Corriente, herramientas y estática
 - **Corriente:** enchufado, interruptor, encendido, y batería en el portátil. Con corriente no se toca nada.
 - **Herramienta en la mano:** cada unión dice cuál admite. Con otra, no sale o se marca.
 - **Estática:** sin pulsera ni tocar el chasis, queda anotado. No rompe al azar.
 
-### 8.6 La mesa de Nerea
+### 12.6 La mesa de Nerea
 Es **otra copia del mismo modelo**. No hay un guion de averías:
 
 1. Cada línea del informe es una acción del laboratorio: qué, dónde, cómo.
@@ -658,10 +766,10 @@ En 7.5 hay **tres copias a la vez**, y cada persona rellena los huecos a su mane
 
 Si tu informe es perfecto, su equipo va bien, y entonces la conversación es otra: algo que solo pasa arriba (el frío, la condensación, un ratón) o una pregunta suya: «¿Y cómo sé que va bien?». Acertar nunca te deja sin misión.
 
-### 8.7 La UEFI y las pruebas
+### 12.7 La UEFI y las pruebas
 La UEFI lee el modelo y cambia solo sus ajustes: perfil de memoria, orden de arranque, curvas, TPM, arranque seguro. Un ajuste que no se sostiene da un equipo que no arranca, y el borrado de CMOS lo devuelve. Los programas de medida son inventados, con una pantalla limpia cada uno.
 
-### 8.8 Cómo se prueba
+### 12.8 Cómo se prueba
 Sin navegador, para cada equipo del juego:
 
 - Toda misión se resuelve con `sol`, y también con al menos **otra** solución cuando el diseño dice que la hay.
@@ -675,12 +783,12 @@ Sin navegador, para cada equipo del juego:
 - El repaso siempre termina, aunque se falle todo.
 - Todo informe que se pueda escribir, bueno o malo, lleva a un final sin bloqueo.
 
-### 8.9 El equipo gemelo
+### 12.9 El equipo gemelo
 Marcas inventadas, estándares reales: zócalo AM5, placa micro-ATX, DDR5 2×16 GB con perfil EXPO a 6000, CPU de 65 W de TDP, disipador de torre, M.2 PCIe 4.0 de 1 TB, gráfica mediana con conector PCIe de 8 pines y fuente de 650 W. El del mostrador, más viejo, es DDR4.
 
 ---
 
-## 9. El pueblo es la historia
+## 13. El pueblo es la historia
 
 La regla: **quien pasee sin leer un solo diálogo tiene que poder adivinar qué está pasando**. Cada edificio es de alguien, enseña lo que esa persona hace y cambia cuando cambia su historia.
 
@@ -738,13 +846,13 @@ La regla: **quien pasee sin leer un solo diálogo tiene que poder adivinar qué 
 - **Cambia de aspecto:** escaparates, tejados, banco, zapatería y casas.
 - **Se queda igual:** calles, río, lago, muelle, noria, camping, granja, presa y molinos.
 - **Se quita:** letras «WATTVILLE», Monte Watt, Río Ohmio, armario eléctrico y caseta de la compañía, salvo el gato, que se muda al escaparate de la tienda. Los nombres nuevos, cuando haya nombre del juego.
-- **Se convierte:** los rayos que se recogen pasan a ser tornillos sueltos, y los cromos, historia de la informática.
+- **Se convierte:** los rayos que se recogían ya son bytes sueltos, y los cromos pasan a ser historia de la informática.
 
 Cada capítulo trae **su** parte del pueblo terminada: no se deja para el final. Si la nieve o el refugio afectan a la fluidez, se simplifican antes que nada.
 
 ---
 
-## 10. Qué se construye y cuándo
+## 14. Qué se construye y cuándo
 
 | Fase del plan | Capítulos | Qué hay de nuevo en el modelo |
 | --- | --- | --- |
@@ -762,7 +870,7 @@ Dentro de cada fase, capítulo a capítulo, y me paro en cada uno para que lo ju
 
 ---
 
-## 11. Datos que no cuadran con el temario
+## 15. Datos que no cuadran con el temario
 
 Para que decidas. No he tocado `contenidos.md`.
 
@@ -777,7 +885,7 @@ El TDP tampoco es el consumo máximo: una CPU puede gastar más de forma sosteni
 
 ---
 
-## 12. Fuentes
+## 16. Fuentes
 
 - Tornillos y separadores: [Computer case screws](https://www.wikiwand.com/en/articles/Jackposts), [CGDirector](https://www.cgdirector.com/motherboard-standoffs-guide)
 - Formatos de placa: [MSI](https://www.msi.com/blog/atx-vs-micro-atx-vs-mini-itx-which-motherboard-size-should-you-choose), [microATX](https://en.wikipedia.com/wiki/MicroATX)

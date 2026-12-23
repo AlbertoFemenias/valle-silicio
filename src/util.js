@@ -38,3 +38,14 @@ export function readNum(s) {
   else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
   return parseFloat(t);
 }
+
+/** Dinero del pueblo: 512 B, 1,5 KB, 2,25 MB. De 1.024 en 1.024, como la memoria. */
+export function bytes(n) {
+  let i = 0;
+  while (n >= 1024 && i < 3) {
+    n /= 1024;
+    i++;
+  }
+  // Hacia abajo, para que nunca parezca que tienes más de lo que hay.
+  return String(Math.floor(n * 100 + 1e-6) / 100).replace('.', ',') + ' ' + ['B', 'KB', 'MB', 'GB'][i];
+}

@@ -2,7 +2,7 @@
 
 Cómo se convierte [el diseño](diseno.md) en un juego acabado. Este documento se actualiza al cerrar cada hito.
 
-**Por dónde va:** capítulo 1, hito 1 hecho. Siguiente: hito 2.
+**Por dónde va:** capítulo 1, hito 1 hecho. Siguiente: hito 2. Adelantado del 8: la partida se guarda y se abre en un fichero, y la moneda ya son bytes.
 
 ---
 
@@ -53,6 +53,8 @@ Cuenta todas las pasadas (sombras y efectos incluidos).
 src/
   equipo.js  catalogo.js  informe.js     el modelo          (sin dibujo, en Node)
   cuentas.js                             fórmulas y repaso  (sin dibujo, en Node)
+  estudio/                               teoría, plantillas de preguntas, exámenes (sin dibujo, en Node)
+  partida.js                             guardado y fichero (sin dibujo, en Node) · hecho
   capitulos/c1.js … c8.js                misiones, diálogos, mensajes y fichas de cada capítulo
   mesa/      vista, piezas 3D, gestos, herramientas, sitios (panadería, taller…)
   ui/        diálogo, móvil, agenda, libreta, informe, radio, UEFI
@@ -84,7 +86,8 @@ Es la muestra vertical: pequeño y con acabado final, para decidir si el juego e
 | **6** | **1.3 y 1.4**, con el paquete del tren y la mesa del taller | Las soluciones distintas del pedido de Margarita se aceptan todas |
 | **7** | **Gallinas y monopatín** | Se repite la fuga por gusto. La bajada de la radio saca una sonrisa |
 | **8** | **Agenda, móvil, libreta y repaso** de las primeras cuentas | Seis fichas. El repaso termina aunque se falle todo |
-| **9** | **Pulido y rotura.** Transiciones, música, textos, accesibilidad, intento de romperlo todo | La lista del punto 7, completa |
+| **9** | **Estudio y examen** del capítulo 1: plantillas de preguntas, teoría, tarjetas, test, taller libre y la ficha de Reme | Miles de preguntas generadas con una sola solución correcta, calculada por el modelo. Cada idea del capítulo, en tres formatos |
+| **10** | **Pulido y rotura.** Transiciones, música, textos, accesibilidad, intento de romperlo todo | La lista del punto 7, completa |
 | **→** | **Lo juega Alberto.** Y, si puede ser, dos personas que no sepan nada | Apunto lo que pase y no sigo hasta tener su visto bueno |
 
 **Lo que ya ha enseñado el hito 1.** El pedido de Margarita cuesta 523 € y, con el catálogo de ahora, tiene 21 arreglos posibles. El que cambia menos piezas (dos) sale por 555 €. El más barato son 267 €, pero cambia **las cinco** y la deja con la mitad de memoria y un procesador más viejo. Así que «gástate lo menos posible» no basta: la misión tiene que decir **qué necesita ella** para dibujar y qué piezas le admiten devolver. Se ajusta en el hito 6.
@@ -161,6 +164,7 @@ Cada entrega se juega **entera desde el principio**, no solo lo nuevo. Cada una 
 | Es mucho contenido | El capítulo 1 mide el ritmo real. Si no aguanta, se funden misiones **antes** de seguir |
 | Los cables en 3D quedan mal | Recorridos fijos y bonitos entre los que elegir, no cables libres. Se prueba en pequeño antes del capítulo 4 |
 | Va lento en el aula | Presupuesto desde el hito 4 y calidad ajustable. La nieve es lo primero que se simplifica |
+| El examen se hace pesado | Corto, dentro de la historia, y repetirlo no castiga. Si en las pruebas corta el ritmo, se acorta |
 | Se vuelve un cuestionario | Si una misión se puede resolver sin mirar el equipo, está mal diseñada |
 | Los juegos quedan sosos | Se prueban en gris. El que no apetezca repetir, fuera |
 | Un dato técnico falso | Fuente antes de escribir. Lo dudoso se pregunta |

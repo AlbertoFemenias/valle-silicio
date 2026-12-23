@@ -3,7 +3,7 @@ import { JOBS } from './jobs.js';
 import { CARDS, SPARKS } from './finds.js';
 import { FUN } from './town.js';
 import { ROADS } from './terrain.js';
-import { clamp, lerp, fmt } from './util.js';
+import { clamp, lerp, fmt, bytes } from './util.js';
 import { PUEBLO } from './config.js';
 
 export const FISH = [
@@ -39,12 +39,12 @@ export const SHOP = [
     'Chaquetas',
     [
       ['#e8912d', 'Naranja aprendiz', 0],
-      ['#2f8f89', 'Verde lago', 12],
-      ['#c7362c', 'Rojo fase', 15],
-      ['#8d6bd1', 'Morado radio', 15],
-      ['#f2efe6', 'Blanco nieve', 20],
-      ['#22262e', 'Negro noche', 20],
-      ['#e58fa6', 'Rosa feria', 20],
+      ['#2f8f89', 'Verde lago', 768],
+      ['#c7362c', 'Rojo fase', 1024],
+      ['#8d6bd1', 'Morado radio', 1024],
+      ['#f2efe6', 'Blanco nieve', 1280],
+      ['#22262e', 'Negro noche', 1280],
+      ['#e58fa6', 'Rosa feria', 1280],
     ],
   ],
   [
@@ -52,12 +52,12 @@ export const SHOP = [
     'Gorros',
     [
       ['', 'Gorro de lana', 0],
-      ['gorra', 'Gorra roja', 12],
-      ['obra', 'Casco de obra', 18],
-      ['vaquero', 'Sombrero vaquero', 25],
-      ['chistera', 'Chistera', 35],
-      ['bombilla', 'Diadema bombilla', 45],
-      ['corona', 'Corona del voltio', 90],
+      ['gorra', 'Gorra roja', 768],
+      ['obra', 'Casco de obra', 1024],
+      ['vaquero', 'Sombrero vaquero', 1536],
+      ['chistera', 'Chistera', 2304],
+      ['bombilla', 'Diadema bombilla', 2816],
+      ['corona', 'Corona del voltio', 5632],
     ],
   ],
   [
@@ -65,9 +65,9 @@ export const SHOP = [
     'Cascos',
     [
       ['#c7362c', 'Rojo', 0],
-      ['#efb62c', 'Amarillo', 8],
-      ['#33588f', 'Azul', 8],
-      ['#f2efe6', 'Blanco', 10],
+      ['#efb62c', 'Amarillo', 512],
+      ['#33588f', 'Azul', 512],
+      ['#f2efe6', 'Blanco', 512],
     ],
   ],
   [
@@ -75,10 +75,10 @@ export const SHOP = [
     'Bici y minimoto',
     [
       ['', 'De serie', 0],
-      ['#efb62c', 'Amarillo cable', 15],
-      ['#8d6bd1', 'Violeta', 15],
-      ['#22262e', 'Negro mate', 20],
-      ['#e58fa6', 'Rosa chicle', 20],
+      ['#efb62c', 'Amarillo cable', 1024],
+      ['#8d6bd1', 'Violeta', 1024],
+      ['#22262e', 'Negro mate', 1280],
+      ['#e58fa6', 'Rosa chicle', 1280],
     ],
   ],
   [
@@ -86,9 +86,9 @@ export const SHOP = [
     'Estelas',
     [
       ['', 'Ninguna', 0],
-      ['#ffb52e', 'Chispas', 30],
-      ['#6fdcff', 'Arco azul', 40],
-      ['arco', 'Arcoíris', 80],
+      ['#ffb52e', 'Chispas', 2048],
+      ['#6fdcff', 'Arco azul', 2560],
+      ['arco', 'Arcoíris', 5120],
     ],
   ],
   [
@@ -96,9 +96,9 @@ export const SHOP = [
     'Bocinas',
     [
       ['', 'Timbre normal', 0],
-      ['pato', 'Pato', 10],
-      ['tren', 'Silbato de tren', 25],
-      ['robot', 'Robot', 20],
+      ['pato', 'Pato', 512],
+      ['tren', 'Silbato de tren', 1536],
+      ['robot', 'Robot', 1280],
     ],
   ],
 ];
@@ -111,8 +111,8 @@ export const ACH = {
   gnomo: ['Te sigue con la mirada', 'Encuentra al enanito en tres sitios'],
   nariz: ['Nariz de carbón', 'Lee la nariz del muñeco de nieve'],
   cabina: ['Su llamada es importante', 'Llama desde la cabina'],
-  chispa25: ['Buena conductora', 'Recoge 25 chispas'],
-  chispas: ['Superconductor', 'Recoge todas las chispas'],
+  chispa25: ['Memoria de pez', 'Recoge 25 bytes sueltos'],
+  chispas: ['Ni un bit de menos', 'Recoge todos los bytes sueltos'],
   cromo1: ['Coleccionismo', 'Encuentra un cromo'],
   cromos: ['Álbum completo', 'Encuentra los 16 cromos'],
   medalla: ['Sobre ruedas', 'Gana una medalla en una carrera'],
@@ -182,10 +182,10 @@ export function makeFun(X) {
     store = X.store;
   let busy = null;
   const F = {};
-  const bolt = '<i class="bolt on"></i>',
+  const bolt = '<i class="byt">01</i>',
     coins = () => {
       const c = $('#coins b');
-      if (c) c.textContent = S().sp;
+      if (c) c.textContent = bytes(S().sp);
     };
   F.earn = (n, quiet) => {
     S().sp += n;
@@ -202,7 +202,7 @@ export function makeFun(X) {
     const s = S();
     if (s.ach[id] || !ACH[id]) return;
     s.ach[id] = 1;
-    s.sp += 5;
+    s.sp += 256;
     store();
     coins();
     cola.push(id);
@@ -214,7 +214,7 @@ export function makeFun(X) {
       if (!id) return;
       snd.play.ach();
       const n = el(
-        `<div class="ach" role="status"><i class="bolt on"></i><span><small>Logro conseguido · +5 chispas</small><b>${ACH[id][0]}</b>${ACH[id][1]}</span></div>`,
+        `<div class="ach" role="status"><i class="byt">01</i><span><small>Logro conseguido · +256 B</small><b>${ACH[id][0]}</b>${ACH[id][1]}</span></div>`,
         document.body,
       );
       const q = cola.length > 2 ? 2200 : 4200;
@@ -268,10 +268,10 @@ export function makeFun(X) {
     if (s.spk.includes(i)) return;
     s.spk.push(i);
     snd.play.coin(s.spk.length);
-    F.earn(1);
+    F.earn(64);
     if (s.spk.length === 1)
       toast(
-        `¡Una chispa! Es la moneda del pueblo. Hay ${SPARKS.length} por el valle y se gastan en el Bazar de Simón.`,
+        `¡Bytes sueltos! Son la moneda del pueblo. Hay ${SPARKS.length} montoncitos por el valle, y se gastan en el Bazar de Simón.`,
         null,
         false,
         6500,
@@ -284,7 +284,7 @@ export function makeFun(X) {
       c = CARDS[i];
     if (s.cards.includes(i)) return;
     s.cards.push(i);
-    F.earn(5);
+    F.earn(512);
     snd.play.card();
     W.frozen = true;
     F.ach('cromo1');
@@ -357,7 +357,7 @@ export function makeFun(X) {
   F.progress = () => {
     const s = S();
     return [
-      ['⚡', 'Chispas del valle', s.spk.length, SPARKS.length],
+      ['🪙', 'Bytes sueltos', s.spk.length, SPARKS.length],
       ['🃏', 'Cromos', s.cards.length, CARDS.length],
       ['🏁', 'Medallas', medals(), 9],
       ['🎣', 'Pesca', Object.keys(s.fish).length, FISH.length],
@@ -371,11 +371,11 @@ export function makeFun(X) {
       [k, , items] = SHOP[cat],
       has = (k, v, p) => !p || s.own.includes(k + v);
     const m = el(
-      `<div class="modal"><div class="sheet paper shop"><button class="x" aria-label="Cerrar">×</button><span class="dymo" style="background:#7a4fb5">Bazar de Simón</span> <span class="pur">${bolt} <b>${s.sp}</b></span><p class="say">${['«Todo legal, casi todo nuevo y nada que dé calambre.»', '«Si no te queda bien, es que el espejo está mal enchufado.»', '«Cobro en chispas. En billetes no: se los come el gato.»'][Math.floor(Math.random() * 3)]}</p><div class="tabs">${SHOP.map(([, n], i) => `<button data-c="${i}" class="${i === cat ? 'on' : ''}">${n}</button>`).join('')}</div><div class="its">${items
+      `<div class="modal"><div class="sheet paper shop"><button class="x" aria-label="Cerrar">×</button><span class="dymo" style="background:#7a4fb5">Bazar de Simón</span> <span class="pur">${bolt} <b>${bytes(s.sp)}</b></span><p class="say">${['«Todo legal, casi todo nuevo y nada que dé calambre.»', '«Si no te queda bien, es que el espejo está mal enchufado.»', '«Cobro en bytes. En billetes no: se los come el gato.»'][Math.floor(Math.random() * 3)]}</p><div class="tabs">${SHOP.map(([, n], i) => `<button data-c="${i}" class="${i === cat ? 'on' : ''}">${n}</button>`).join('')}</div><div class="its">${items
         .map(([v, n, p], i) => {
           const h = has(k, v, p),
             w = (s.wear[k] || items[0][0]) === v;
-          return `<button data-i="${i}" class="${w ? 'on' : ''}" ${!h && s.sp < p ? 'data-no' : ''}><i style="background:${v[0] === '#' ? v : k === 'trail' && v ? 'linear-gradient(90deg,#f55,#fb3,#5d8,#5bf,#a7f)' : '#d9c9a5'}">${v[0] === '#' ? '' : { gorra: '🧢', obra: '⛑️', vaquero: '🤠', chistera: '🎩', bombilla: '💡', corona: '👑', pato: '🦆', tren: '🚂', robot: '🤖' }[v] || ''}</i><b>${n}</b><small>${w ? 'Puesto' : h ? 'Ponértelo' : `${p} chispas`}</small></button>`;
+          return `<button data-i="${i}" class="${w ? 'on' : ''}" ${!h && s.sp < p ? 'data-no' : ''}><i style="background:${v[0] === '#' ? v : k === 'trail' && v ? 'linear-gradient(90deg,#f55,#fb3,#5d8,#5bf,#a7f)' : '#d9c9a5'}">${v[0] === '#' ? '' : { gorra: '🧢', obra: '⛑️', vaquero: '🤠', chistera: '🎩', bombilla: '💡', corona: '👑', pato: '🦆', tren: '🚂', robot: '🤖' }[v] || ''}</i><b>${n}</b><small>${w ? 'Puesto' : h ? 'Ponértelo' : bytes(p)}</small></button>`;
         })
         .join('')}</div></div></div>`,
     );
@@ -388,7 +388,7 @@ export function makeFun(X) {
           if (s.sp < p) {
             snd.play.no();
             toast(
-              `Te faltan ${p - s.sp} chispas. Hay por todo el valle, y las misiones y carreras también dan.`,
+              `Te faltan ${bytes(p - s.sp)}. Hay por todo el valle, y las misiones y carreras también dan.`,
               null,
               true,
               4000,
@@ -524,11 +524,11 @@ export function makeFun(X) {
         rec = cm > (s.fish[f.id] || 0);
       if (rec) s.fish[f.id] = cm;
       s.rep = nw ? 0 : (s.rep || 0) + 1;
-      const g = nw ? 6 : 1;
+      const g = nw ? 512 : 64;
       F.earn(g);
       snd.play.ok();
       idle(
-        `<span class="ct">${fishSvg(f)}</span><b>${f.n}, ${cm} cm.</b> ${nw ? f.t : rec ? '¡Es tu récord!' : 'De vuelta al agua.'} <b>+${g}</b> ${bolt}`,
+        `<span class="ct">${fishSvg(f)}</span><b>${f.n}, ${cm} cm.</b> ${nw ? f.t : rec ? '¡Es tu récord!' : 'De vuelta al agua.'} <b>+${bytes(g)}</b> ${bolt}`,
       );
       F.ach('pez');
       if (f.id === 'anguila') F.ach('anguila');
@@ -679,7 +679,7 @@ export function makeFun(X) {
         n = Math.floor(sc);
       if (n > (s.arc || 0)) {
         s.arc = n;
-        const g = Math.min(20, Math.floor(n / 40));
+        const g = Math.min(20, Math.floor(n / 40)) * 64;
         if (g) F.earn(g);
         store();
       }
@@ -903,13 +903,13 @@ export function makeFun(X) {
         pb = !s.best[k + v] || t < s.best[k + v];
       if (pb) s.best[k + v] = t;
       const l = lvl(k, v, t),
-        g = Math.max(0, bestOf(k) - old) * 10 + 2;
+        g = Math.max(0, bestOf(k) - old) * 512 + 128;
       stop();
       F.earn(g);
       snd.play.win();
       const nx = r.t[v][l];
       const m = el(
-        `<div class="modal"><div class="sheet paper" style="width:440px;text-align:center"><button class="x" aria-label="Cerrar">×</button><span class="dymo g">${r.n}</span><div class="mdl">${['🏁', '🥉', '🥈', '🥇'][l]}</div><h2>${fmt(t, 2)} s</h2><p>${pb ? '<b>¡Tu mejor tiempo!</b> ' : ''}${l === 3 ? 'No hay medalla mejor que esta.' : `Te faltan ${fmt(t - nx, 2)} s para ${['el bronce', 'la plata', 'el oro'][l]}.`}</p><p><b>+${g}</b> ${bolt}</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn a">Repetir</button><button class="btn pap b">Seguir</button></div></div></div>`,
+        `<div class="modal"><div class="sheet paper" style="width:440px;text-align:center"><button class="x" aria-label="Cerrar">×</button><span class="dymo g">${r.n}</span><div class="mdl">${['🏁', '🥉', '🥈', '🥇'][l]}</div><h2>${fmt(t, 2)} s</h2><p>${pb ? '<b>¡Tu mejor tiempo!</b> ' : ''}${l === 3 ? 'No hay medalla mejor que esta.' : `Te faltan ${fmt(t - nx, 2)} s para ${['el bronce', 'la plata', 'el oro'][l]}.`}</p><p><b>+${bytes(g)}</b> ${bolt}</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn a">Repetir</button><button class="btn pap b">Seguir</button></div></div></div>`,
       );
       close(m);
       on(m, '.a', () => {
@@ -1119,7 +1119,7 @@ export function makeFun(X) {
           e: '1, 0 y dos ceros más: 1.000 Ω. La banda dorada dice que puede variar un 5 %.',
         },
         () => {
-          F.earn(4);
+          F.earn(256);
           F.ach('nariz');
         },
       );
@@ -1260,7 +1260,7 @@ export function makeFun(X) {
     s.gol = (s.gol || 0) + 1;
     snd.play.crowd();
     F.ach('gol');
-    if (s.gol <= 20) F.earn(1);
+    if (s.gol <= 20) F.earn(64);
     if (s.gol >= 10) F.ach('goles');
     store();
     toast(`¡Gooool! Llevas ${s.gol}.`, null, false, 2200);

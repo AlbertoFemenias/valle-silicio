@@ -21,6 +21,7 @@ Pruebas de navegador (`pip install playwright && playwright install chromium`), 
 
 ```bash
 python3 test/partida.py              # las misiones de ejemplo, con ratón y teclado
+python3 test/fichero.py              # la partida pasa de un navegador a otro en un fichero
 python3 test/pueblo.py               # se llega andando a todos los sitios
 python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, para mirarlas
 ```
@@ -32,6 +33,7 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/config.js` | Nombre del juego, del pueblo y clave del guardado |
 | `src/lab.js` | **El laboratorio sin dibujo**: piezas, huecos, normas, lecturas y etapas. Es un ejemplo que hay que ampliar |
 | `src/equipo.js` · `src/catalogo.js` · `src/informe.js` | **El modelo nuevo**: el equipo y sus lecturas, las fichas de las piezas y el informe que sigue Nerea. Aún sin conectar: sustituirá a `lab.js` en el hito 2 |
+| `src/partida.js` | El guardado: qué se guarda, cómo se limpia y cómo viaja en un fichero. Si cambias su forma, sube `VERSION` y añade un escalón en `sube()` |
 | `src/labview.js` | Vista 3D del laboratorio: modelos, cámara y gestos. No decide nada |
 | `src/levels.js` | Misiones, capítulos y vecinos |
 | `src/story.js` | Trama y diálogos |
