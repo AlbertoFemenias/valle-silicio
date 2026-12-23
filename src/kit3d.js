@@ -65,11 +65,12 @@ export function free(root) {
   const shared = new Set(Object.values(M));
   root.traverse(o => {
     if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose();
-    const m = o.material;
-    if (m && !shared.has(m)) {
-      m.map?.dispose();
-      m.dispose();
-    }
+    for (const m of [o.material].flat())
+      if (m && !shared.has(m)) {
+        m.map?.dispose();
+        m.emissiveMap?.dispose();
+        m.dispose();
+      }
   });
 }
 export function box(w, h, d, m, x = 0, y = 0, z = 0, r = 0.05) {

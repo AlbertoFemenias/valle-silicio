@@ -43,3 +43,33 @@ export const PREGUNTAS = {
       .join(' y '),
   pestanas: e => (e.memorias().every(p => p.asiento === FONDO) ? 'cerradas' : 'abiertas'),
 };
+
+// ───── montar el disipador siguiendo un informe ─────
+/** Lo que hace quien no lo sabe, dato a dato. Lo dice siempre. */
+export const DISIPADOR_SIN = {
+  plastico: { hace: 'deja el plástico', dice: 'La base venía con una lámina muy brillante. No ponía nada, así que ahí sigue.' },
+  cantidad: { hace: 'pone poca', dice: 'De la pasta ponía «un poco». He puesto un poco. Muy poco.' },
+  cruz: { hace: 'aprieta en círculo', dice: 'Los tornillos los he apretado seguidos, en el sentido del reloj. Por orden.' },
+  conector: { hace: 'usa CHA_FAN', dice: 'El cable del ventilador lo he puesto en el primer conector que he visto.' },
+};
+export const lineaDisipador = ({ plastico = false, cantidad = false, cruz = false, conector = false } = {}) => ({
+  que: 'disipador',
+  plastico,
+  cantidad,
+  cruz,
+  conector,
+});
+/** Monta disipador y ventilador en un equipo con el procesador puesto. Devuelve lo que ha tenido que suponer. */
+export function sigueDisipador(e, l) {
+  e.enchufa(false);
+  if (e.disipador.en) e.desmontadisipador();
+  if (e.pasta !== 'nada') e.limpiapasta();
+  if (l.plastico && e.plastico) e.quitaplastico();
+  e.ponpasta(l.cantidad ? 'justa' : 'poca');
+  e.montadisipador();
+  for (const i of l.cruz ? [0, 2, 1, 3] : [0, 1, 2, 3]) e.aprieta(i);
+  e.enchufaventilador(l.conector ? 'CPU_FAN' : 'CHA_FAN');
+  e.enchufa(true);
+  e.pulsa();
+  return { supone: Object.keys(DISIPADOR_SIN).filter(k => !l[k]) };
+}

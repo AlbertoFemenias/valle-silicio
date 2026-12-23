@@ -45,8 +45,10 @@ export const P = {
   candela: { skin: '#f0c3a0', hair: '#b0481f', top: '#c94f7c', bg: '#4a1f33' },
   kelvin: { skin: '#8f5d3c', hair: '#2a1e18', top: '#eef0f2', bg: '#1f3558' },
   becky: { skin: '#e8b48c', hair: '#c79a4a', top: '#c9702e', bg: '#4a2a14' },
-  celsa: { skin: '#c98f63', hair: '#2a1c18', top: '#b5463c', bg: '#47201c' },
-  pascual: { skin: '#e6b796', hair: '#a9a9a4', top: '#5c7f3f', bg: '#2a3d1c' },
+  celsa: { skin: '#c98f63', hair: '#4a4340', top: '#a05a3c', bg: '#47201c' },
+  pascual: { skin: '#e6b796', hair: '#b9b4ac', top: '#7a6bb0', bg: '#2e2748' },
+  nerea: { skin: '#e8b48c', hair: '#3a2418', top: '#c7362c', bg: '#22344f' },
+  bruno: { skin: '#e2ab84', hair: '#2f2620', top: '#33415a', bg: '#4a2a14' },
   newton: { skin: '#d9a07a', hair: '#dcdcdc', top: '#6a6f86', bg: '#262a3a' },
   amparo: { skin: '#e8b996', hair: '#d8d8de', top: '#e2574c', bg: '#5b2a33' },
   walter: { skin: '#e2ab84', hair: '#6b4a2e', top: '#4f8f5b', bg: '#25412f' },
@@ -165,33 +167,43 @@ function face0(who, torso) {
     tl.scale.y = 2;
     g.add(tl);
   }
-  if (who === 'celsa') {
+  if (who === 'celsa')
+    // Jaime: pelo corto, barba y mandil
+    g.add(cap(0.68, 1.35, 0.22, -0.07, -0.7), beard(), torso ? box(0.8, 0.7, 0.05, M.white, 0, -1.6, 0.98, 0.03) : null);
+  const melena = (y = 1.8) => [
+    ...[-1, 1].map(s => {
+      const o = sphere(0.24, h, s * 0.56, -0.2, -0.08);
+      o.scale.y = y;
+      return o;
+    }),
+    (() => {
+      const o = sphere(0.56, h, 0, -0.12, -0.32);
+      o.scale.y = 1.15;
+      return o;
+    })(),
+  ];
+  if (who === 'pascual')
+    // Ángela: melena corta, gafas y pañuelo
+    g.add(cap(0.71, 1.75), melena(1.35), glasses('#2f4a7a'), torus(0.32, 0.12, mat('#efb62c'), 0, -0.62, 0.02));
+  if (who === 'nerea') {
+    const o = new THREE.Mesh(new THREE.SphereGeometry(0.76, q(30, 14), q(16, 7), 0, 7, 0, 1.5), mat('#e9e4d8', 0.9));
+    o.position.set(0, 0.44, -0.06);
     g.add(
-      cap(),
-      sphere(0.33, h, 0, 0.62, -0.5),
-      tube(
-        [
-          [-0.66, 0.42, 0.1],
-          [-0.4, 0.68, 0.42],
-          [0, 0.78, 0.5],
-          [0.4, 0.68, 0.42],
-          [0.66, 0.42, 0.1],
-        ],
-        0.1,
-        mat('#efe8da'),
-        24,
-      ),
-      torso ? box(0.8, 0.7, 0.05, M.white, 0, -1.6, 0.98, 0.03) : null,
+      cap(0.7, 1.75),
+      melena(2.1),
+      o,
+      torus(0.72, 0.1, mat('#c7362c', 0.9), 0, 0.52, -0.06),
+      sphere(0.17, mat('#c7362c', 0.9), 0, 1.24, -0.06, 12),
+      torus(0.34, 0.14, mat('#e9e4d8', 0.9), 0, -0.62, 0.02),
     );
   }
-  if (who === 'pascual') {
+  if (who === 'bruno')
     g.add(
-      cap(0.68, 1.35, 0.22, -0.08, -0.75),
-      beard(),
-      glasses('#3a2a20'),
-      box(0.34, 0.14, 0.06, mat('#c7362c'), 0, -0.68, 0.42, 0.03),
+      cap(0.7, 1.55),
+      box(0.8, 0.18, 0.22, h, -0.06, 0.6, 0.38, 0.08),
+      torso ? box(0.14, 0.7, 0.04, mat('#efb62c'), 0, -1.35, 0.93, 0.02) : null,
+      torso ? box(0.4, 0.26, 0.04, M.white, 0, -0.95, 0.72, 0.02) : null,
     );
-  }
   if (who === 'newton') {
     g.add(
       cap(0.68, 1.6),

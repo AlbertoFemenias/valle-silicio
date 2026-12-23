@@ -20,7 +20,8 @@ npm run dev       # http://localhost:5173, recompila al recargar
 Pruebas de navegador (`pip install playwright && playwright install chromium`), después de compilar:
 
 ```bash
-python3 test/partida.py              # las misiones de ejemplo, con ratón y teclado
+python3 test/partida.py --fotos      # la partida entera con ratón y teclado; deja fotos en fotos/
+python3 test/partida.py 2.2          # solo esa misión
 python3 test/fichero.py              # la partida pasa de un navegador a otro en un fichero
 python3 test/pueblo.py               # se llega andando a todos los sitios
 python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, para mirarlas
@@ -31,14 +32,16 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | Archivo | Qué hay |
 |---|---|
 | `src/config.js` | Nombre del juego, del pueblo y clave del guardado |
-| `src/lab.js` | **El laboratorio sin dibujo**: piezas, huecos, normas, lecturas y etapas. Es un ejemplo que hay que ampliar |
-| `src/equipo.js` · `src/catalogo.js` · `src/informe.js` | **El modelo nuevo**: el equipo y sus lecturas, las fichas de las piezas y el informe que sigue Nerea. Aún sin conectar: sustituirá a `lab.js` en el hito 2 |
+| `src/equipo.js` · `src/catalogo.js` · `src/planos.js` · `src/informe.js` | **El modelo**: el equipo y sus lecturas, las fichas de las piezas (reales), dónde va cada conector y el informe que sigue Nerea |
+| `src/lab.js` | Una misión en marcha: etapas, acciones y textos de error y de última pista. Sin dibujo |
+| `src/capitulos/c1.js` · `c2.js` | Las misiones, sus diálogos y los mensajes del móvil, por capítulo |
+| `src/levels.js` · `src/story.js` · `src/extras.js` | Vecinos, capítulos y juegos; portada, charla suelta y finales; lista de mensajes |
+| `src/estudio/` | Ideas (teoría), plantillas de preguntas, motor que las fabrica y corrige, averías al azar y datos que se buscan en internet |
+| `src/mesa.js` · `src/piezas3d.js` | La mesa en 3D: piezas, cámara y gestos. No decide nada |
+| `src/ui/` | Paneles de la mesa, preguntas, modo estudio y examen |
+| `src/escena.js` · `src/juegos.js` | Lo que cambia en el pueblo con la historia (nieve, refugio, gallinero, carteles) y los juegos entre misiones |
 | `src/partida.js` | El guardado: qué se guarda, cómo se limpia y cómo viaja en un fichero. Si cambias su forma, sube `VERSION` y añade un escalón en `sube()` |
-| `src/labview.js` | Vista 3D del laboratorio: modelos, cámara y gestos. No decide nada |
-| `src/levels.js` | Misiones, capítulos y vecinos |
-| `src/story.js` | Trama y diálogos |
 | `src/jobs.js` | Avisos sueltos del pueblo (vacío) |
-| `src/extras.js` | Ejercicios de la libreta y mensajes del móvil |
 | `src/main.js` | Estados, diálogos, interfaz, guardado y bucle |
 | `src/terrain.js` · `src/town.js` · `src/map.js` | Relieve, edificios y sitios, mapa (es una foto del propio valle) |
 | `src/world.js` · `src/scenery.js` · `src/life.js` · `src/water.js` | Quien juega, cámara, paisaje, lo que se mueve y el agua |
@@ -47,18 +50,20 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/hueco.js` | Abre un hueco en lo que tapa a quien juega |
 | `src/audio.js` | Sonido y música, sintetizados |
 
-`equipo`, `catalogo`, `informe`, `lab`, `levels`, `story`, `jobs`, `extras`, `terrain`, `town`, `finds` y `util` no importan three.js: corren en Node y así se prueban. Que siga siendo así.
+`equipo`, `catalogo`, `planos`, `informe`, `lab`, `capitulos/*`, `estudio/*`, `partida`, `levels`, `story`, `jobs`, `extras`, `terrain`, `town`, `finds` y `util` no importan three.js: corren en Node y así se prueban. Que siga siendo así.
 
 `window.__cdw` da acceso al juego desde la consola y las pruebas.
 
 ## Una misión
 
-La lista de campos está en las dos de ejemplo de `src/levels.js` y su parte de historia en `src/story.js`. El recorrido es siempre: mensaje del móvil (si lo hay) → ir al sitio → diálogo → laboratorio por etapas → despedida → ejercicio de la libreta → siguiente.
+Mira cualquiera de `src/capitulos/c1.js`. El recorrido es siempre: mensaje del móvil (si lo hay) → ir al sitio → diálogo → mesa por etapas → despedida → ejercicio de la libreta → juego (si lo hay) → siguiente. Al acabar el capítulo, examen: diez preguntas (7 para aprobar) y un equipo averiado.
 
 - `test` mira el **estado**, no los pasos: vale cualquier solución correcta.
 - `sol` resuelve la etapa. La usan las pruebas y la última pista. Sin `sol` no hay misión.
 - `predict` pide apostar antes de probar. `ask` hace una pregunta. `manual` abre un manual.
-- Una acción nueva se añade en `act()` y `hecha()` de `lab.js`, y en el texto de `hint()` de `main.js`.
+- Una acción nueva se añade en `ACC` de `lab.js` (qué hace, si está hecha y qué dice la última pista), en `donde()` de `mesa.js` y, si suena, en `SON` de `main.js`.
+- `ideas` dice qué se pregunta después. Un mensaje no puede preguntar algo que aún no ha salido: lo comprueba `test/misiones.mjs`.
+- `ask: investiga('…')` manda a buscar un dato en internet. Siempre hay salida para quien no tenga: la ficha de Reme. El dato tiene que estar comprobado en la web del fabricante.
 
 ## Reglas de Alberto
 
@@ -82,11 +87,11 @@ Salen de muchas rondas de pruebas con Wattville. Saltárselas es la forma más r
 **Texto**
 12. Español claro y de tú (o el idioma que se decida). Frases cortas. Sin marcar el género de quien juega.
 13. Son chavales: evita palabras con doble sentido o que den risa fuera de lugar. Revisa con ese ojo los términos técnicos.
-14. Marcas y modelos, inventados. Estándares, con su nombre real.
+14. Piezas, marcas y modelos **reales, con sus datos reales**, para poder buscarlos en internet. Cada dato, comprobado en la ficha del fabricante. Sin logotipos ni textos copiados de sus manuales. Precios y rendimiento del disipador son de ejemplo, y se dice.
 
 **Técnica**
 15. Solo ordenador, con teclado y ratón. Hay un aviso para móviles y tabletas.
-16. Nada externo en tiempo de ejecución.
+16. Nada externo en tiempo de ejecución. Los enlaces al buscador solo se abren si alguien los pulsa.
 17. No cambies `CLAVE` cuando ya haya partidas guardadas.
 
 ## Antes de dar algo por hecho
@@ -95,5 +100,5 @@ Salen de muchas rondas de pruebas con Wattville. Saltárselas es la forma más r
 - Prueba también a hacerlo mal: soltar piezas donde no van, tocar con el equipo encendido, irte a medias.
 - Mira cada misión al empezar y al terminar, de día y de noche, y a 1280×720.
 - Si cambias terreno, calles o edificios, pasa `test/pueblo.py`.
-- Con cada mecánica nueva, amplía las pruebas. Al sustituir las misiones de ejemplo, reescribe `test/partida.py`.
+- Con cada mecánica nueva, amplía las pruebas y el robot de `test/partida.py`: hace cada gesto de verdad y ha cazado fallos que las pruebas sin dibujo no veían.
 - Di qué no has podido comprobar. Sin tarjeta gráfica no se puede juzgar la fluidez, y el sonido tiene que oírlo alguien.

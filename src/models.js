@@ -565,7 +565,7 @@ const plate = () =>
       x.fillStyle = '#1c222c';
       x.font = '700 48px "Barlow Condensed"';
       x.textAlign = 'center';
-      x.fillText('2210 WTT', 142, 49);
+      x.fillText('2210 VSI', 142, 49);
     }),
   }));
 const glassM = new THREE.MeshStandardMaterial({

@@ -7,21 +7,30 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Lab } from './lab.js';
-import { LabView } from './labview.js';
+import { Mesa } from './mesa.js';
 import { World } from './world.js';
+import { escena } from './escena.js';
 import { portraits } from './bust.js';
-import { LEVELS, CHAPTERS, CAST } from './levels.js';
-import { EXERCISES, CHATS, rng } from './extras.js';
+import { LEVELS, CHAPTERS, CAPS, PRONTO, JUEGOS, CAST, CONOCES } from './levels.js';
+import { CHATS } from './extras.js';
+import { rng, elige, apunta, buena } from './estudio/motor.js';
+import { averia } from './estudio/averias.js';
+import { enlace } from './estudio/busca.js';
+import { dibujo } from './planos.js';
+import { paneles } from './ui/paneles.js';
+import { pinta } from './ui/preguntas.js';
+import { estudio, buscador, APROBADO } from './ui/estudio.js';
 import { nueva, lee, aFichero, deFichero } from './partida.js';
 import { GUIA, PORTADA, LLEGADA, FINAL, CHARLA, MIRAR } from './story.js';
 import { JUEGO, CLAVE } from './config.js';
 import { fmt, readNum, clamp, bytes } from './util.js';
 import * as snd from './audio.js';
 import { JOBS } from './jobs.js';
-import { nameOf, shortOf, routeTo, BUILDINGS, SPOTS, FUN } from './town.js';
+import { nameOf, shortOf, routeTo, FUN } from './town.js';
 import * as TR from './terrain.js';
 import { land, RIVER } from './terrain.js';
 import { ACH, makeFun } from './fun.js';
+import { makeJuegos } from './juegos.js';
 import * as MD from './models.js';
 import * as map from './map.js';
 
@@ -71,11 +80,27 @@ const jobAt = id => openJobs().find(j => j.at === id);
 /** Mensaje que hay que contestar antes de una misión, si lo hay y sigue pendiente. */
 const gate = l => l && CHATS.find(c => c.before === l.id && save.chats[c.id] !== 'ok');
 const unsealed = () => LEVELS.find(l => l.id in save.done && !save.seals[l.id]);
-/** Qué toca ahora: sellar la página, contestar un mensaje o ir a un sitio. */
+/** Juego de la historia que está esperando, si lo hay. */
+const juego = () => JUEGOS.find(j => j.tras in save.done && !save.jg[j.id]);
+/** Capítulo terminado sin examen aprobado. Con todas las misiones abiertas (clase), no se exige. */
+const examenDe = () => (save.all ? null : CAPS.find(c => chDone(c.id) && !(save.exa[c.id] >= APROBADO)));
+/** Qué toca ahora: sellar la página, jugar, contestar un mensaje, examinarse o ir a un sitio. */
 const goalNow = () => {
   const u = unsealed(),
-    n = next();
-  return u ? { k: 'seal', l: u } : !n ? { k: 'end' } : gate(n) ? { k: 'chat', c: gate(n) } : { k: 'go', l: n };
+    n = next(),
+    j = juego(),
+    x = examenDe();
+  return u
+    ? { k: 'seal', l: u }
+    : j
+      ? { k: 'juego', j }
+      : x
+        ? { k: 'examen', c: x }
+        : !n
+          ? { k: 'end' }
+          : gate(n)
+            ? { k: 'chat', c: gate(n) }
+            : { k: 'go', l: n };
 };
 const chDone = c => LEVELS.filter(l => l.ch === c).every(l => l.id in save.done),
   ended = () => LEVELS.every(l => l.id in save.done);
@@ -98,6 +123,9 @@ comp.addPass(new OutputPass());
 let world,
   view,
   fun,
+  juegos,
+  PN,
+  ES,
   where = 'world',
   B = null,
   L = null,
@@ -154,6 +182,7 @@ function tick(dt) {
     world.update(dt);
     pins();
     fun.tick(dt);
+    juegos.tick(dt);
     ambience(dt);
   }
 }
@@ -206,14 +235,13 @@ const HOME = {
     newton: 'deposito',
     simon: 'bazar',
   },
-  npcOf = w => HOME[w] || w,
-  CROWD = ['walter', 'julia', 'hertha', 'farah', 'omar', 'candela', 'celsa', 'kelvin'];
-const who = L => [...new Set((L || []).map(l => l[0]).filter(w => w !== 'narr'))].map(npcOf);
+  npcOf = w => HOME[w] || w;
+const who = L => [...new Set((L || []).map(l => l[0]).filter(w => w !== 'narr' && w !== 'nerea'))].map(npcOf);
 const all = () => ['amparo', 'walter', 'julia', 'farah', 'hertha', 'omar'];
 /** De noche en los capítulos marcados con «noche». El resto del tiempo, atardecer. */
 const dusk = () => {
   const n = next();
-  return n && CHAPTERS[n.ch].noche ? 1 : 0;
+  return CHAPTERS[(n || LEVELS.at(-1)).ch].noche ? 1 : 0;
 };
 /** Señales de escena: el tercer valor de una línea de diálogo. */
 const cues = {
@@ -243,13 +271,13 @@ async function talk(lines) {
     if (cue) await cues[cue]?.();
     const c = CAST[who];
     if (where === 'world' && world.troupe) {
-      if (c) world.speaks(npcOf(who), txt.length);
+      if (c && who !== 'nerea') world.speaks(npcOf(who), txt.length);
       else world.speaks(null);
     }
     d.classList.toggle('narr', !c);
     if (c) {
       d.querySelector('img').src = FACE[who];
-      d.querySelector('.dymo').textContent = c.name;
+      d.querySelector('.dymo').textContent = c.name + (who === 'nerea' ? ' · por radio' : '');
       d.querySelector('.dymo').style.background = c.color;
     }
     p.innerHTML = '<span></span><span style="opacity:0"></span>';
@@ -268,7 +296,21 @@ async function talk(lines) {
       if (i >= txt.length) return full();
       a.textContent = txt.slice(0, i);
       b.textContent = txt.slice(i);
-      if (c && i % 6 === 0) snd.play.talk({ amparo: 1, walter: 0.65, julia: 1.25, farah: 1.05, hertha: 0.9, omar: 0.75 }[who]);
+      if (c && i % 6 === 0)
+        snd.play.talk(
+          {
+            amparo: 0.95,
+            nerea: 1.2,
+            walter: 0.65,
+            julia: 1.25,
+            farah: 1.05,
+            hertha: 0.9,
+            omar: 0.8,
+            celsa: 0.6,
+            pascual: 1.1,
+            bruno: 0.75,
+          }[who],
+        );
       setTimeout(step, 22);
     };
     if (FAST) full();
@@ -306,6 +348,19 @@ function toast(txt, who, bad, ms = 6500) {
 function street() {
   world.now = { lit: all(), street: true, sign: true, xmas: false, water: false };
   world.state(world.now);
+  progreso();
+}
+/** Lo que cambia en el valle según por dónde va la historia: nieve, luz del refugio, carteles y gallinero. */
+function progreso(id) {
+  const D = save.done,
+    n = id ? level(id) : next();
+  world.escena?.({
+    nieve: CHAPTERS[(n || LEVELS.at(-1)).ch]?.nieve || 0,
+    refugio: '2.4' in D ? 1 : '1.5' in D ? 0.12 : 0.8,
+    todolisto: '1.5' in D,
+    gallinas: 'gallinas' in save.jg ? 'dentro' : '1.4' in D ? 'fuera' : 'dentro',
+    paquete: next()?.id === '1.3',
+  });
 }
 function clearUi() {
   ui.replaceChildren();
@@ -326,7 +381,7 @@ function title() {
   street();
   const has = Object.keys(save.done).length > 0;
   const t = el(
-    `<div id="title"><div class="top"><h1>${esc(JUEGO)}</h1><p>${esc(PORTADA)}</p></div><div class="row">${has ? `<button class="btn go">Seguir${save.name ? ', ' + esc(save.name) : ''}</button><button class="btn sec new">Empezar de cero</button>` : `<input id="name" maxlength="24" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="btn go">Empezar</button>`}<button class="btn sec abre">Abrir partida</button><button class="btn sec set">Ajustes</button></div></div>`,
+    `<div id="title"><div class="top"><h1>${esc(JUEGO)}</h1><p>${esc(PORTADA)}</p></div><div class="row">${has ? `<button class="btn go">Seguir${save.name ? ', ' + esc(save.name) : ''}</button><button class="btn sec new">Empezar de cero</button>` : `<input id="name" maxlength="24" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="btn go">Empezar</button>`}<button class="btn sec est0">Estudiar</button><button class="btn sec abre">Abrir partida</button><button class="btn sec set">Ajustes</button></div></div>`,
   );
   on(t, '.go', () => {
     const n = t.querySelector('#name');
@@ -350,14 +405,12 @@ function title() {
     }),
   );
   on(t, '.abre', abrePartida);
+  on(t, '.est0', () => ES.abre());
   on(t, '.set', settings);
 }
-/** Final: fuegos artificiales en el muelle y diploma. */
+/** Cierre de lo construido: la montaña de noche, con su luz. */
 async function party() {
-  if (FAST) {
-    diploma();
-    return;
-  }
+  if (FAST) return;
   const me = ++run;
   await fade(() => {
     clearUi();
@@ -365,13 +418,15 @@ async function party() {
     world.endMode();
     world.time(1, true);
     street();
-    world.life.fireworks(40);
     const t0 = world.t;
-    world.cine = (c, t) => {
-      const k = Math.min(1, (world.t - t0) / 16);
-      c.set(4 + k * 16, 5 + k * 4, 52 + k * 3);
-      t.set(36, 15 + k * 3, 104);
+    world.hero.visible = false;
+    world.cine = (c, g) => {
+      const k = Math.min(1, (world.t - t0) / 17),
+        q = k * k * (3 - 2 * k);
+      c.set(6 - q * 14, 12 + q * 26, 62 - q * 74);
+      g.set(-34 - q * 5, 34 + q * 30, -100);
     };
+    setTimeout(() => world.guino(), 5000);
   });
   const b = el('<div class="cinema"><button class="btn sec sk">Saltar</button><p style="opacity:1"></p></div>'),
     p = b.querySelector('p');
@@ -379,16 +434,18 @@ async function party() {
   on(b, '.sk', () => {
     skip = true;
   });
-  const L = FINAL,
-    t0 = performance.now();
-  while (!skip && me === run && performance.now() - t0 < 16000) {
-    p.textContent = L[Math.min(L.length - 1, Math.floor((performance.now() - t0) / 5200))];
+  const t0 = performance.now(),
+    fin = [...FINAL, 'Continuará.'];
+  while (!skip && me === run && performance.now() - t0 < 19000) {
+    p.textContent = fin[Math.min(fin.length - 1, Math.floor((performance.now() - t0) / 4600))];
     await new Promise(r => setTimeout(r, 80));
   }
-  world.cine = null;
   if (me !== run) return;
-  await fade(() => hub('noria'));
-  diploma();
+  await fade(() => {
+    world.cine = null;
+    world.hero.visible = true;
+    hub(GUIA);
+  });
 }
 /** Llegada al pueblo en tren, justo antes de la primera misión. */
 async function arrival() {
@@ -463,32 +520,28 @@ function ask2(q, yes, f) {
   });
   on(m, '.n', () => m.remove());
 }
-const placeName = id =>
-  id === 'cartel'
-    ? 'la plaza'
-    : id === 'cuadro'
-      ? 'el cuadro de la plaza'
-      : id === 'farola'
-        ? 'la farola que hay junto a la clínica'
-        : id === 'caseta'
-          ? 'la caseta de la compañía, junto al Puente Viejo'
-          : id === 'deposito'
-            ? 'el depósito de agua'
-            : {
-                amparo: 'la ferretería',
-                walter: 'casa de Walter',
-                julia: 'la panadería',
-                farah: 'la clínica',
-                hertha: 'la radio',
-                omar: 'los recreativos',
-                cine: 'el cine',
-                barberia: 'la barbería',
-                cafeteria: 'la cafetería',
-                gasolinera: 'la gasolinera',
-                escuela: 'la escuela',
-                taller: 'el taller',
-                bazar: 'el Bazar de Simón',
-              }[id] || nameOf(id).replace(/^(El|La|Los|Un|Una) /, q => q.toLowerCase());
+const SITIO = {
+  cartel: 'la plaza',
+  cuadro: 'el cuadro de la plaza',
+  farola: 'la farola que hay junto a la clínica',
+  caseta: 'la caseta que hay junto al Puente Viejo',
+  deposito: 'el depósito de agua',
+  amparo: 'la tienda',
+  walter: 'casa de Tino',
+  julia: 'la panadería',
+  farah: 'la clínica',
+  hertha: 'la radio',
+  omar: 'los recreativos',
+  cine: 'el cine',
+  barberia: 'la barbería',
+  cafeteria: 'la cafetería',
+  gasolinera: 'la gasolinera',
+  escuela: 'la escuela',
+  taller: 'el taller',
+  tren: 'la estación',
+  bazar: 'el Bazar de Simón',
+};
+const placeName = id => SITIO[id] || nameOf(id).replace(/^(El|La|Los|Un|Una) /, q => q.toLowerCase());
 const to = id => ('a ' + placeName(id)).replace(/^a el /, 'al ');
 /** Título, explicación y botón de lo que toca hacer ahora. */
 function task() {
@@ -509,12 +562,18 @@ function task() {
         b: 'Abrir el móvil',
         f: () => phone(G.c.who),
       }),
+      juego: () => ({ t: G.j.t, p: G.j.p, at: G.j.at }),
+      examen: () => ({
+        t: `Examen del capítulo ${G.c.id}`,
+        p: `Reme te espera en la tienda. Diez preguntas y un equipo averiado.`,
+        at: GUIA,
+      }),
       go: () => ({ t: `Ve ${to(G.l.at)}`, p: G.l.why, at: G.l.at }),
       end: () => ({
-        t: 'Has terminado',
-        p: 'Pasea, termina los avisos del pueblo o mira tu diploma.',
-        b: 'Ver diploma',
-        f: diploma,
+        t: 'Continuará',
+        p: 'Hasta aquí llega lo que está construido. Pasea, estudia o repite una misión.',
+        b: 'Modo estudio',
+        f: () => ES.abre(),
       }),
     }[G.k](),
   };
@@ -540,19 +599,22 @@ function hub(at) {
   }
   world.ride(at ? null : world.me.ride);
   fun.after();
-  world.amparoAt(n && G.k !== 'seal' ? n.at : GUIA);
+  world.amparoAt(G.k === 'go' && n.at !== 'tren' ? n.at : GUIA);
+  if (G.k === 'go' && n.at === 'tren') world.vecino('julia', 'tren');
+  else world.vecino('julia', null);
+  if (G.k === 'juego' && G.j.id === 'nieve') world.vecino('escuela', 'cartel');
+  else world.vecino('escuela', null);
   if (wp && !world.places[wp]) wp = null;
   {
-    const home = n?.at === 'walter';
-    world.places.walter.n.visible = home;
-    world.places.taller.n.visible = !home || !!jobAt('taller');
+    world.places.walter.n.visible = false; // Tino está siempre en el taller
+    world.places.taller.n.visible = true;
   }
   world.target = wp || T.at || null;
   const jn = openJobs().length,
     h =
-      el(`<div id="hub"><div class="card paper"><span class="dymo k">${esc(n ? CHAPTERS[n.ch].rotulo : 'Fin')}</span><h2>${esc(T.t)}</h2><p>${esc(T.p)}</p><div class="cr">${T.b ? `<button class="btn go">${T.b}</button>` : ''}<button class="btn pap qu" title="Q">Qué hago ahora</button></div></div>
+      el(`<div id="hub"><div class="card paper"><span class="dymo k">${esc(G.k === 'examen' ? 'Capítulo ' + G.c.id : n ? CHAPTERS[n.ch].rotulo : 'Capítulos 1 y 2')}</span><h2>${esc(T.t)}</h2><p>${esc(T.p)}</p><div class="cr">${T.b ? `<button class="btn go">${T.b}</button>` : ''}<button class="btn pap qu" title="Q">Qué hago ahora</button></div></div>
   <button id="mini" title="Abrir el mapa (M)"><canvas width="360" height="360"></canvas><b>Mapa</b></button><button id="coins" title="Tu dinero: abrir tu colección (C)"><i class="byt">01</i><b>${bytes(save.sp)}</b></button><div id="speed" class="hide"></div>
-  <div class="dock"><button class="btn sec ph" title="Móvil (T)">Móvil${G.k === 'chat' ? ' <span class="bdg">1</span>' : ''}</button><button class="btn sec li" title="Libreta (N)">Libreta${G.k === 'seal' ? ' <span class="bdg">1</span>' : ''}</button><button class="btn sec bi" title="Bici o minimoto (B)"></button><button class="btn sec al" title="Tu colección (C)">Álbum</button><button class="btn sec me">Menú</button></div><button class="btn hide" id="use"></button></div>`);
+  <div class="dock"><button class="btn sec ph" title="Móvil (T)">Móvil${G.k === 'chat' ? ' <span class="bdg">1</span>' : ''}</button><button class="btn sec li" title="Libreta (N)">Libreta${G.k === 'seal' ? ' <span class="bdg">1</span>' : ''}</button><button class="btn sec bi" title="Monopatín, bici o minimoto (B)"></button><button class="btn sec al" title="Tu colección (C)">Álbum</button><button class="btn sec me">Menú</button></div><button class="btn hide" id="use"></button></div>`);
   h.classList.toggle('riding', !!world.mode);
   if (T.f) on(h, '.go', T.f);
   on(h, '.qu', quests);
@@ -611,26 +673,32 @@ function hub(at) {
   }
   hub.j = jn;
 }
+/** Lo que tienes para moverte. Cada cosa llega con la historia. */
+const garaje = () => [
+  ...(save.mono || save.all ? ['mono'] : []),
+  ...(save.bici || save.all ? ['bici'] : []),
+  ...(save.rides > 1 || save.all ? ['moto'] : []),
+];
+const VEH = { mono: 'Monopatín', bici: 'Bici', moto: 'Minimoto' };
 function rideBtn() {
   const b = $('.bi');
   if (!b) return;
-  const have = LEVELS[0].id in save.done || save.all;
-  b.classList.toggle('hide', !have);
-  b.textContent = world.me.ride ? 'Bajar' : 'moto' in save.jobs || save.rides > 1 ? 'Minimoto' : 'Bici';
+  const L = garaje();
+  b.classList.toggle('hide', !L.length);
+  b.textContent = world.me.ride ? 'Bajar' : VEH[L[0]] || '';
   b.classList.toggle('on', !!world.me.ride);
 }
-/** B: andando → bici → minimoto (cuando la tengas) → andando. */
+/** B: andando → monopatín → bici → minimoto (lo que tengas) → andando. */
 function cycleRide() {
-  if (world.mode || fun.busy()) return;
-  if (!(LEVELS[0].id in save.done || save.all)) return;
-  const L = save.rides > 1 || save.all ? [null, 'moto', 'bici'] : [null, 'bici'],
+  if (world.mode || fun.busy() || !garaje().length) return;
+  const L = [null, ...garaje()],
     k = L[(L.indexOf(world.me.ride) + 1) % L.length];
   world.ride(k);
   snd.play.plug();
   rideBtn();
   if (k && !cycleRide.t) {
     cycleRide.t = 1;
-    toast('W acelera, S frena, A y D giran, Espacio salta y H toca el timbre. Con B te bajas.', null, false, 4500);
+    toast('W acelera, S frena, A y D giran y Espacio salta. Con B te bajas.', null, false, 4500);
   }
 }
 /** Etiqueta sobre el destino. Si queda fuera de la vista, se pega al borde. */
@@ -865,8 +933,8 @@ function irA(id) {
 /** Para trayectos largos, coge la bici si ya la tienes. */
 function autoRide(id) {
   const p = world.places[id].pos;
-  if (!world.me.ride && LEVELS[0].id in save.done && Math.hypot(p.x - world.me.x, p.z - world.me.z) > 34) {
-    world.ride(save.rides > 1 ? 'moto' : 'bici');
+  if (!world.me.ride && garaje().length && Math.hypot(p.x - world.me.x, p.z - world.me.z) > 34) {
+    world.ride(garaje().at(-1));
     rideBtn();
   }
 }
@@ -877,20 +945,20 @@ function quests() {
   const T = task(),
     G = T.G,
     n = next(),
-    jobs = openJobs(),
-    soon = JOBS.filter(j => !(j.id in save.jobs) && !jobs.includes(j)).length,
     st = n
       ? [
           ['Apunta lo anterior en la libreta', G.k !== 'seal', G.k === 'seal'],
           ...(CHATS.some(c => c.before === n.id)
             ? [['Contesta el mensaje del móvil', !gate(n) && G.k !== 'seal', G.k === 'chat']]
             : []),
+          ...(G.k === 'juego' ? [[`${G.j.t}: ${to(G.j.at)}`, false, true]] : []),
+          ...(G.k === 'examen' ? [[`Haz el examen del capítulo ${G.c.id} con Reme`, false, true]] : []),
           [`Ve ${to(n.at)}`, false, G.k === 'go'],
           [`Resuelve «${n.title}»`, false, false],
         ]
       : [];
   const m = el(
-    `<div class="modal"><div class="sheet paper" style="width:min(900px,100%)"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Qué hago ahora</span><div class="two" style="margin-top:6px"><div><h2>${esc(n ? CHAPTERS[n.ch].title : 'Has terminado')}</h2><p style="margin:4px 0 12px">${esc(n ? CHAPTERS[n.ch].text : T.p)}</p>${n ? `<ol class="steps">${st.map(([t, d, c]) => `<li class="${d ? 'd' : c ? 'c' : ''}">${esc(t)}</li>`).join('')}</ol><p class="why" style="font-size:16px"><b>Para qué:</b> ${esc(n.why)}</p>` : ''}<button class="btn go" style="margin-top:12px">${T.b || 'Llévame allí'}</button></div><div><h3 class="h3">Avisos del pueblo</h3><p style="margin:2px 0 8px;color:var(--mute);font-size:16px">Encargos sueltos. No frenan la historia, y alguno trae premio.</p>${jobs.map(j => `<button class="jb" data-j="${j.at}"><img src="${FACE[j.who]}" alt=""><span><b>${esc(j.title)}</b><small>${esc(j.why)}</small></span></button>`).join('') || '<p style="margin:0">Ahora mismo no hay ninguno pendiente.</p>'}${soon ? `<p style="margin:8px 0 0;color:var(--mute);font-size:15px">${soon === 1 ? 'Queda 1 por llegar: aparece' : `Quedan ${soon} por llegar: aparecen`} cuando aprendas lo necesario.</p>` : ''}<h3 class="h3">Por gusto</h3><div class="pgs">${fun
+    `<div class="modal"><div class="sheet paper" style="width:min(900px,100%)"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Qué hago ahora</span><div class="two" style="margin-top:6px"><div><h2>${esc(n ? CHAPTERS[n.ch].title : 'Has terminado')}</h2><p style="margin:4px 0 12px">${esc(T.p)}</p>${n ? `<ol class="steps">${st.map(([t, d, c]) => `<li class="${d ? 'd' : c ? 'c' : ''}">${esc(t)}</li>`).join('')}</ol><p class="why" style="font-size:16px"><b>Para qué:</b> ${esc(n.why)}</p>` : ''}<button class="btn go" style="margin-top:12px">${T.b || 'Llévame allí'}</button></div><div><h3 class="h3">Si te apetece repasar</h3><button class="jb es"><img src="${FACE[GUIA]}" alt=""><span><b>Modo estudio</b><small>Teoría, preguntas, tarjetas y averías al azar</small></span></button><h3 class="h3">Por gusto</h3><div class="pgs">${fun
       .progress()
       .map(
         ([i, n, a, b]) => `<button data-al><span>${i} ${n}</span><b>${a}/${b}</b><i style="--p:${(a / b) * 100}%"></i></button>`,
@@ -900,7 +968,7 @@ function quests() {
       ['Mayús', 'correr'],
       ['Espacio', 'saltar'],
       ['E', 'usar o hablar'],
-      ['B', 'bici o minimoto'],
+      ['B', 'monopatín'],
       ['M', 'mapa'],
       ['T', 'móvil'],
       ['N', 'libreta'],
@@ -926,12 +994,10 @@ function quests() {
       irA(T.at);
     }
   });
-  m.querySelectorAll('[data-j]').forEach(b =>
-    on(b, null, () => {
-      wp = b.dataset.j;
-      m.close();
-    }),
-  );
+  on(m, '.es', () => {
+    m.remove();
+    ES.abre();
+  });
 }
 /** Al acercarse a algo, aparece el botón para usarlo. */
 function near(id) {
@@ -941,10 +1007,12 @@ function near(id) {
     who = id === 'amparo*' ? GUIA : id;
   let t = '';
   if (id === '!') t = world.mode?.label() || '';
-  else if (id && FUN[id] && !fun.busy()) t = fun.label(id);
+  else if (id && FUN[id] && !fun.busy() && !(G.k === 'go' && G.l.at === id)) t = fun.label(id);
   else if (id) {
-    const per = CAST[who] || CAST[JOBS.find(j => j.at === who)?.who];
+    const per = CAST[who] || CAST[Object.keys(HOME).find(k => HOME[k] === who)] || (who === 'taller' ? CAST.walter : null);
     if (G.k === 'go' && (G.l.at === id || id === 'amparo*')) t = `Empezar: ${G.l.title}`;
+    else if (G.k === 'juego' && G.j.at === id) t = `Jugar: ${G.j.t}`;
+    else if (G.k === 'examen' && who === GUIA) t = `Examen del capítulo ${G.c.id}`;
     else if (jobAt(id)) t = `Aviso: ${jobAt(id).title}`;
     else
       t = per
@@ -960,7 +1028,7 @@ async function use(id) {
     return;
   }
   if (!id || dlg || $('.modal') || !$('#hub') || fun.busy()) return;
-  if (FUN[id]) {
+  if (FUN[id] && !(goalNow().k === 'go' && goalNow().l.at === id)) {
     if (wp === id) {
       wp = null;
       world.target = task().at || null;
@@ -980,53 +1048,37 @@ async function use(id) {
     play(G.l.id);
     return;
   }
+  if (G.k === 'juego' && G.j.at === id) {
+    juega(G.j);
+    return;
+  }
+  if (G.k === 'examen' && who === GUIA) {
+    ES.examen(G.c.id, n => practica(G.c.id, n));
+    return;
+  }
   if (jobAt(id)) {
     play(jobAt(id).id);
     return;
   }
-  {
-    const w = who === 'taller' ? 'walter' : who,
-      k = { walter: 'bota', amparo: 'llave' }[w];
-    if (k && save.fish[k] && !(save.dev ||= {})[k]) {
-      save.dev[k] = 1;
-      fun.earn(1024);
-      world.frozen = true;
-      near(null);
-      await talk(
-        k === 'bota'
-          ? [
-              ['walter', '¿Eso es…? ¡Mi bota! ¡Del 42! ¡La izquierda!'],
-              ['walter', 'Llevo tres años yendo a la pata coja a pescar. Toma, te lo has ganado.'],
-              ['narr', 'Dentro de la bota vivía un pez. Lo devolvéis al lago.'],
-            ]
-          : [
-              [GUIA, 'Mi llave inglesa. Se la presté a Walter en 2019 «para cinco minutos».'],
-              [GUIA, 'Esto te lo quedas tú, y esto se lo cobro a él.'],
-            ],
-      );
-      world.frozen = false;
-      if (save.dev.bota && save.dev.llave) fun.ach('perdido');
-      near(world.near);
-      return;
-    }
-  }
   let L;
-  const jb = JOBS.find(j => j.at === who),
-    w = CAST[who] ? who : jb?.who;
-  if (w === GUIA && next())
+  const w = CAST[who] ? who : who === 'taller' ? 'walter' : Object.keys(HOME).find(k => HOME[k] === who);
+  if (w === GUIA && ['seal', 'chat', 'go', 'juego'].includes(G.k))
     L = [
       [
         w,
         {
           seal: 'Antes de seguir, apúntalo en la libreta. Lo que no se apunta, se olvida.',
-          chat: `Contesta a ${G.c && CAST[G.c.who].name} en el móvil. Puede ser importante.`,
+          chat: `Contesta a ${G.c && CAST[G.c.who]?.name} en el móvil. Puede ser importante.`,
+          juego: 'Te esperan. No todo va a ser trabajar.',
           go: `Nos vemos en ${G.l && placeName(G.l.at)}.`,
         }[G.k],
       ],
     ];
-  else if (w) {
-    const a = CHARLA[w] || ['Hola.'];
-    L = [[w, a[(use.n = (use.n || 0) + 1) % a.length]]];
+  else if (w || CHARLA[who]) {
+    const c = CHARLA[who] || CHARLA[w] || {},
+      a = c[(next() || LEVELS.at(-1)).ch] || c[1] || ['Hola.'],
+      q = w || Object.keys(HOME).find(k => HOME[k] === who);
+    L = [[q, a[(use.n = (use.n || 0) + 1) % a.length]]];
   } else L = [['narr', MIRAR[id] || 'Nada que ver aquí.']];
   if (who === 'cuadro') {
     save.gato = (save.gato || 0) + 1;
@@ -1041,7 +1093,7 @@ async function use(id) {
 }
 function menu() {
   const m = el(
-    `<div class="modal"><div class="sheet paper" style="width:420px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Menú</span><div style="display:grid;gap:12px;margin-top:18px"><button class="btn pap a">Misiones</button><button class="btn pap f">Radio</button><button class="btn pap p">Hacer una foto</button><button class="btn pap c">Ajustes</button>${ended() ? '<button class="btn pap d">Diploma</button>' : ''}<button class="btn pap e">Volver a la portada</button></div></div></div>`,
+    `<div class="modal"><div class="sheet paper" style="width:420px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Menú</span><div style="display:grid;gap:12px;margin-top:18px"><button class="btn pap s">Modo estudio</button><button class="btn pap a">Misiones</button><button class="btn pap f">Radio</button><button class="btn pap p">Hacer una foto</button><button class="btn pap c">Ajustes</button><button class="btn pap e">Volver a la portada</button></div></div></div>`,
   );
   close(m);
   for (const [k, f] of [
@@ -1049,7 +1101,7 @@ function menu() {
     ['.c', settings],
     ['.f', fun.radio],
     ['.p', fun.photo],
-    ['.d', diploma],
+    ['.s', () => ES.abre()],
     ['.e', title],
   ])
     on(m, k, () => {
@@ -1059,7 +1111,7 @@ function menu() {
 }
 function missions() {
   const m = el(
-    `<div class="modal"><div class="sheet paper"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Misiones</span><div class="ms">${CHAPTERS.map(
+    `<div class="modal"><div class="sheet paper"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Misiones</span><div class="ms">${CAPS.map(
       c =>
         `<div><h3>${c.id} · ${c.title}</h3>${LEVELS.filter(l => l.ch === c.id)
           .map(
@@ -1067,7 +1119,9 @@ function missions() {
               `<button data-l="${l.id}" ${open(l) ? '' : 'disabled'}><span>${esc(l.title)}</span><span style="white-space:nowrap">${l.id in save.done ? bolts(save.done[l.id]) : ''}</span></button>`,
           )
           .join('')}</div>`,
-    ).join('')}</div></div></div>`,
+    ).join(
+      '',
+    )}<div><h3 style="color:var(--mute)">Lo que viene</h3>${PRONTO.map(([i, x]) => `<p class="pron">${i} · ${x}</p>`).join('')}</div></div></div></div>`,
   );
   close(m);
   m.querySelectorAll('[data-l]').forEach(b => on(b, null, () => play(b.dataset.l)));
@@ -1086,7 +1140,7 @@ const close = (m, f) => {
 };
 function settings() {
   const m = el(
-    `<div class="modal"><div class="sheet paper set" style="width:520px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Ajustes</span><div style="height:10px"></div><label>Sonido<input type="checkbox" data-k="snd" ${save.snd ? 'checked' : ''}></label><label>Música<input type="checkbox" data-k="mus" ${save.mus ? 'checked' : ''}></label><label><span>Abrir todas las misiones<br><small>Para clase o para repasar un tema suelto</small></span><input type="checkbox" data-k="all" ${save.all ? 'checked' : ''}></label><div class="fich"><div><b>Tu partida</b><br><small>Se guarda sola en este navegador. Para seguir en otro ordenador, llévatela en un fichero.</small></div><div><button class="btn pap gu">Guardar en un fichero</button><button class="btn pap ab">Abrir un fichero</button></div></div><p style="color:var(--mute);margin:14px 0 0;font-size:16px">En el pueblo: pulsa Q y verás todas las teclas. En la mesa: H pista, V tensión, Esc salir, rueda para acercarte.</p></div></div>`,
+    `<div class="modal"><div class="sheet paper set" style="width:520px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Ajustes</span><div style="height:10px"></div><label>Sonido<input type="checkbox" data-k="snd" ${save.snd ? 'checked' : ''}></label><label>Música<input type="checkbox" data-k="mus" ${save.mus ? 'checked' : ''}></label><label><span>Abrir todas las misiones<br><small>Para clase o para repasar un tema suelto</small></span><input type="checkbox" data-k="all" ${save.all ? 'checked' : ''}></label><div class="fich"><div><b>Tu partida</b><br><small>Se guarda sola en este navegador. Para seguir en otro ordenador, llévatela en un fichero.</small></div><div><button class="btn pap gu">Guardar en un fichero</button><button class="btn pap ab">Abrir un fichero</button></div></div><p style="color:var(--mute);margin:14px 0 0;font-size:16px">En el pueblo: pulsa Q y verás todas las teclas. En la mesa: H pista, Esc salir, rueda para acercarte, arrastra el fondo para girar y doble clic para volver.</p></div></div>`,
   );
   close(m, () => {
     if ($('#hub')) hub();
@@ -1167,14 +1221,17 @@ async function play(id) {
   world.endMode();
   snd.start();
   clearUi();
+  world.vecino('julia', null);
+  world.vecino('escuela', null);
   if (world.places[l.at].n) world.places[l.at].n.visible = true;
   const ch = CHAPTERS[l.ch],
     first = !l.job && LEVELS.find(x => x.ch === l.ch) === l;
   street();
+  progreso(l.id);
   show('world');
   world.time(l.job ? dusk() : ch.noche ? 1 : 0);
   world.ride(null);
-  if (!l.job) world.amparoAt(l.at);
+  if (!l.job) world.amparoAt(l.at === 'tren' ? GUIA : l.at);
   world.stand(l.at);
   world.look(l.at);
   world.cast(l.at, who(l.intro));
@@ -1215,7 +1272,7 @@ async function play(id) {
   stage(me);
 }
 function startBench(l) {
-  B = new Lab(l);
+  B = new Lab(l, save.inf);
   B.ready = false;
   hintN = 0;
   tipLast = '';
@@ -1229,27 +1286,24 @@ function startBench(l) {
   view.update(0.016);
 }
 function benchUi(vis) {
-  for (const s of ['#work', '#tools']) $(s)?.remove();
+  for (const s of ['#work', '#tools', '#herr', '#tip']) $(s)?.remove();
+  PN.quita();
   closePop();
   if (!vis) return;
   const l = B.level;
   el('<div id="work" class="paper"></div>');
   const t = el(
-    `<div id="tools"><button class="btn on1"></button>${l.exam ? '' : '<button class="btn hi">Pista</button>'}${l.manual ? '<button class="btn sec ma">Manual</button>' : ''}<button class="btn sec re" title="Empezar de nuevo">Reiniciar</button><button class="btn sec out">Salir</button></div>`,
+    `<div id="tools">${l.practica ? '' : '<button class="btn hi">Pista</button>'}${l.manual ? '<button class="btn sec ma">Manual</button>' : ''}<button class="btn sec re" title="Empezar de nuevo">Reiniciar</button><button class="btn sec out">Salir</button></div>`,
   );
-  on(t, '.on1', () => {
-    if (B.ready) B.enciende();
-  });
-  power();
   on(t, '.hi', hint);
   on(t, '.ma', () => manual(l.manual));
   on(t, '.re', () =>
     ask2('¿Empezar esta misión de nuevo?', 'Reiniciar', () => {
-      run++;
+      const me = ++run;
       clearUi();
       fade(() => {
-        startBench(level(l.id));
-        stage(run);
+        startBench(l);
+        stage(me);
       });
     }),
   );
@@ -1258,25 +1312,99 @@ function benchUi(vis) {
     B = null;
     fade(() => hub(l.at || GUIA));
   });
+  herramientas();
   tip = el('<div id="tip" class="hide"></div>');
   work();
 }
-const power = () => {
-  const b = $('#tools .on1');
-  if (b) b.textContent = B.encendido ? 'Apagar' : 'Encender';
+/** La fila de herramientas, abajo. Solo salen las que la misión necesita. */
+const HER = {
+  pulsera: [
+    'Pulsera',
+    '<path d="M8 20c0-8 24-8 24 0s-24 8-24 0z"/><path d="M31 22c8 2 4 12 12 12"/><rect x="16" y="11" width="9" height="7" rx="2" class="f"/>',
+  ],
+  PH2: [
+    'Destornillador',
+    '<rect x="5" y="16" width="17" height="9" rx="4" class="f"/><path d="M22 20.500h20"/><path d="M42 17v7"/>',
+  ],
+  llave: [
+    'Llave de separadores',
+    '<rect x="5" y="16" width="16" height="9" rx="4" class="f"/><path d="M21 20.500h14"/><path d="M35 15h7v11h-7z"/>',
+  ],
+  '6-32': ['Tornillo 6-32', '<path d="M14 9h20l-3 7H17z" class="f"/><path d="M19 16h10v17H19zM18 21h12M18 27h12"/>'],
+  M3: ['Tornillo M3', '<path d="M16 9h16l-3 6H19z" class="f"/><path d="M21 15h6v19h-6zM20 19h8M20 23h8M20 27h8M20 31h8"/>'],
+  pasta: [
+    'Pasta térmica',
+    '<rect x="13" y="15" width="21" height="11" rx="1" class="f"/><path d="M34 20.500h8M5 14v13M5 20.500h8"/>',
+  ],
+  alcohol: ['Alcohol y trapo', '<path d="M18 14h11v21H18zM21 8h5v6h-5z"/><path d="M18 22h11v13H18z" class="f"/>'],
 };
-/** Página del manual de la pieza. El vocabulario técnico va en inglés, como en los de verdad. */
+function herramientas() {
+  $('#herr')?.remove();
+  const L = B?.level.herr;
+  if (!L?.length) return;
+  const e = B.eq,
+    puesta = {
+      pulsera: e?.pulsera,
+      PH2: e?.mano === 'PH2',
+      llave: e?.mano === 'llave',
+      '6-32': B.rosca === '6-32',
+      M3: B.rosca === 'M3',
+    },
+    h = el(
+      `<div id="herr">${L.map(k => `<button data-h="${k}" class="${puesta[k] ? 'on' : ''}" aria-pressed="${!!puesta[k]}"><svg viewBox="0 0 48 42" aria-hidden="true">${HER[k][1]}</svg><span>${HER[k][0]}</span></button>`).join('')}</div>`,
+    );
+  h.querySelectorAll('[data-h]').forEach(b =>
+    on(b, null, () => {
+      if (!B.ready) return;
+      const k = b.dataset.h;
+      if (k === 'pulsera') B.act(['pulsera', !e.pulsera]);
+      else if (k === 'PH2' || k === 'llave') B.act(['mano', e.mano === k ? null : k]);
+      else if (k === 'alcohol') B.act(['limpia']);
+      else if (k === 'pasta') cantidades(b);
+      else B.act(['rosca', k]);
+    }),
+  );
+}
+/** Al coger la pasta se elige cuánta. */
+function cantidades(b) {
+  if (pop) return closePop();
+  const q = b.getBoundingClientRect();
+  pop = el(
+    `<div id="pop" class="paper" style="left:${q.left + q.width / 2}px;top:${q.top}px"><h3>¿Cuánta pasta?</h3><div class="cant">${[
+      ['poca', 'Una pizca', 3],
+      ['justa', 'Como un guisante', 6],
+      ['mucha', 'Un buen montón', 12],
+    ]
+      .map(
+        ([k, t, r]) =>
+          `<button data-c="${k}"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="3" fill="#b9bdc4" stroke="#141c27" stroke-width="2"/><circle cx="20" cy="20" r="${r}" fill="#6b7078"/></svg>${t}</button>`,
+      )
+      .join('')}</div></div>`,
+  );
+  pop.querySelectorAll('[data-c]').forEach(c =>
+    on(c, null, () => {
+      closePop();
+      if (B.ready) B.act(['pasta', c.dataset.c]);
+    }),
+  );
+}
+/** Página del manual de la pieza, resumida con nuestras palabras. El vocabulario técnico va en inglés, como en los de verdad. */
 function manual(k) {
   snd.play.page();
   const m = el(
-    `<div class="modal"><div class="sheet paper" style="width:560px"><button class="x" aria-label="Cerrar">×</button><span class="dymo k">User manual</span><h2 style="margin-top:12px">${esc(k.t)}</h2><div>${k.html}</div></div></div>`,
+    `<div class="modal"><div class="sheet paper man" style="width:${k.plano ? 900 : 560}px"><button class="x" aria-label="Cerrar">×</button><span class="dymo k">Quick reference</span><h2 style="margin-top:12px" lang="en">${esc(k.t)}</h2><div class="${k.plano ? 'cols2' : ''}"><div lang="en">${k.html}</div>${k.plano ? dibujo('micro-ATX', k.plano) : ''}</div><p class="nota">Resumen para el juego, con el plano simplificado: en la placa de verdad hay más conectores y alguno cambia de sitio. El manual completo está en la web del fabricante: búscalo con el modelo exacto.</p></div></div>`,
   );
   close(m);
 }
 let tip;
 function safe() {
   if (!view || !B) return;
-  view.setSafe({ l: Math.min(345, innerWidth * 0.36), r: 16, t: 62, b: dlg ? 190 : 30 });
+  view.setSafe({
+    l: Math.min(345, innerWidth * 0.36),
+    r: 16 + PN.ancho,
+    t: PN.alto,
+    b: dlg ? 190 : B.level.herr?.length ? 112 : 30,
+  });
 }
 function work(talking) {
   const w = $('#work');
@@ -1290,9 +1418,28 @@ function work(talking) {
   w.innerHTML = `<span class="dymo">${esc(l.title)}</span>${old ? `<ul class="old">${old}</ul>` : ''}${s ? `<p class="g">${esc(s.goal)}</p>` : ''}${!old && l.why ? `<p class="why">${esc(l.why)}</p>` : ''}<div class="rows"></div>${s?.ask ? '<div class="askbox"></div>' : ''}`;
   rowsKey = '';
   if (s?.ask) askBox(w.querySelector('.askbox'), s.ask);
+  if (s) PN.abre(B);
+  else if (!s?.radio) PN.quita();
+  safe();
 }
 function askBox(box, q) {
-  if (q.options) {
+  if (q.busca) {
+    box.innerHTML = `<div>${esc(q.q)}</div><div class="hueco"></div><div class="fb"></div>`;
+    buscador(
+      { esc, on },
+      box.querySelector('.hueco'),
+      q,
+      v => {
+        const ok = B.answer(v);
+        if (!ok) {
+          snd.play.no();
+          box.querySelector('.fb').textContent = 'No es lo que pone el fabricante. ¿Es el modelo exacto? ¿Es la línea que toca?';
+        }
+        return ok;
+      },
+      () => B.act(['ficha']),
+    );
+  } else if (q.options) {
     box.innerHTML = `<div>${esc(q.q)}</div><div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
     box.querySelectorAll('.opt').forEach(b =>
       on(b, null, () => {
@@ -1370,25 +1517,55 @@ async function stage(me) {
     });
   if (me === run && B) B.ready = true;
 }
+/** Cómo suena cada acción. */
+const SON = {
+  pon: 'plug',
+  asienta: 'clic2',
+  quita: 'cut',
+  enchufa: 'plug',
+  on: 'click',
+  off: 'click',
+  pulsera: 'ui',
+  mano: 'ui',
+  rosca: 'ui',
+  separador: 'giro',
+  atornilla: 'tornillo',
+  destornilla: 'tornillo',
+  sacaplaca: 'cut',
+  meteplaca: 'plug',
+  palanca: 'palanca',
+  gira: 'step',
+  endereza: 'step',
+  pasta: 'pasta',
+  limpia: 'page',
+  plastico: 'peel',
+  disipador: 'plug',
+  aprieta: 'tornillo',
+  ventilador: 'clic2',
+  marca: 'beep',
+  choca: 'bonk',
+  cambia: 'card',
+  prueba: 'pasta',
+  transmite: 'radio',
+  pregunta: 'radio',
+  pide: 'radio',
+  manivela: 'reel',
+};
 async function event(type, d) {
   const P = snd.play;
-  if (type === 'pon') {
-    P.plug();
+  if (type === 'hecho') {
+    P[SON[d.a[0]]]?.();
     view.ghost();
-  } else if (type === 'quita') {
-    P.cut();
-    view.ghost();
-  } else if (type === 'enciende' || type === 'apaga') {
-    P.click();
-    view.ghost();
-    power();
-  } else if (type === 'noencaja' || type === 'msg') {
+    if (['pulsera', 'mano', 'rosca'].includes(d.a[0])) herramientas();
+    if (d.a[0] === 'marca') PN.abre(B);
+  } else if (type === 'no') {
     P.no();
-    toast(d.text, GUIA);
+    if (d.r.motivo === 'se-apaga') view.shake = 0.08;
+    if (d.text) toast(d.text, d.r.motivo === 'se-apaga' ? null : GUIA, false, 5000);
   } else if (type === 'peligro') {
     P.no();
     view.shake = 0.12;
-    toast(d.text, GUIA, true);
+    toast(d.text, GUIA, true, 5000);
   } else if (type === 'stage') {
     const me = run,
       st = d.done,
@@ -1421,33 +1598,24 @@ function hint() {
     toast(s.hints[hintN++], GUIA, false, 14000);
     return;
   }
-  const a = s.sol.find(
-    a =>
-      !B.hecha(a) &&
-      !(a[0] === 'off' && s.sol.at(-1)[0] === 'on' && s.sol.slice(1, -1).every(q => q[0] === 'quita' || B.hecha(q))) &&
-      !(a[0] === 'quita' && s.sol.some(q => q[0] === 'pon' && q[1] === a[1] && B.hecha(q))),
-  );
+  const a = s.sol.find(a => !B.hecha(a));
   if (!a) {
     toast('Lo tienes casi. Si te has liado, reinicia la misión.', GUIA);
     return;
   }
-  const n = B.part(a[1])?.name;
-  view.ghost(a[0] === 'on' || a[0] === 'off' || a[0] === 'a' ? null : a[1], a[0] === 'pon' ? a[2] : null);
+  view.ghost(a);
   toast(
-    {
-      pon: () => `Lleva ${n} a la ranura ${a[2].split('.')[1]}.`,
-      quita: () => `Saca ${n} de su ranura.`,
-      on: () => 'Pulsa «Encender».',
-      off: () => 'Pulsa «Apagar» antes de tocar nada.',
-      a: () =>
-        `Es esta: «${s.ask.options ? s.ask.options[s.ask.good] : fmt(typeof s.ask.value === 'function' ? s.ask.value(B) : s.ask.value) + ' ' + s.ask.unit}».`,
-    }[a[0]](),
+    a[0] === 'a'
+      ? `Es esta: «${s.ask.options ? s.ask.options[s.ask.good] : num(typeof s.ask.value === 'function' ? s.ask.value(B) : s.ask.value) + ' ' + s.ask.unit}».`
+      : B.accion(a[0]).t(B, ...a.slice(1)),
     GUIA,
     false,
     12000,
   );
 }
+const num = x => fmt(x, Number.isInteger(x) ? 0 : 2);
 async function finish() {
+  if (B.level.taller) return finTaller();
   const l = B.level,
     st = B.stars(),
     f = B.fails,
@@ -1455,6 +1623,48 @@ async function finish() {
     me = run;
   await epilogue(l);
   if (me === run) done(l, st, f, h);
+}
+/** Taller libre y práctica del examen: una avería sola, sin historia. */
+function taller(caps, prac) {
+  const l = averia(rng(save.seed + performance.now()), caps);
+  if (prac) Object.assign(l, { practica: prac, title: 'Práctica del examen' });
+  const me = ++run;
+  L = l;
+  world.endMode();
+  fade(() => {
+    clearUi();
+    paused = false;
+    startBench(l);
+    stage(me);
+  });
+}
+const practica = (ch, nota) => taller([ch], { ch, nota });
+async function finTaller() {
+  const l = B.level,
+    p = l.practica,
+    fin = LEVELS.at(-1).ch;
+  paused = true;
+  benchUi(false);
+  snd.play.win();
+  $('#toast')?.remove();
+  if (p) {
+    save.exa[p.ch] = Math.max(p.nota, save.exa[p.ch] || 0);
+    fun.earn(1024 * p.ch, true);
+  } else fun.earn(64, true);
+  store();
+  const m = el(
+    `<div class="modal"><div class="sheet paper" style="width:560px"><span class="dymo g">${p ? `Capítulo ${p.ch} aprobado` : 'Arreglado'}</span><h2>${p ? `${p.nota} de 10, y la práctica` : 'Funciona'}</h2><p>${esc(l.era)}</p>${p ? `<p>${['', 'Reme guarda el examen en una carpeta. En la tapa pone tu nombre. Ya lo ponía antes de empezar.', 'Reme no dice nada. Saca el destornillador prestado, lo mira, y lo deja en tu lado de la mesa.'][p.ch] || ''}</p>` : ''}<p><b>+${bytes(p ? 1024 * p.ch : 64)}</b></p><div class="pie">${p ? '<button class="btn go">Seguir</button>' : '<button class="btn ot">Otra avería</button><button class="btn pap go">Volver al pueblo</button>'}</div></div></div>`,
+  );
+  on(m, '.ot', () => {
+    m.remove();
+    ES.taller();
+  });
+  on(m, '.go', async () => {
+    run++;
+    B = null;
+    await fade(() => hub(GUIA));
+    if (p && p.ch === fin) party();
+  });
 }
 /** Lo que ocurre en la calle después de la misión. */
 async function epilogue(l) {
@@ -1471,31 +1681,17 @@ async function epilogue(l) {
   });
   await talk(l.end);
 }
-function done(l, st, fails, hints) {
+/** Para seguir por cuenta propia: qué escribir en un buscador. */
+const masWeb = l =>
+  l.web
+    ? `<p class="web">Para ver más, busca: <a href="${enlace({ busca: l.web })}" target="_blank" rel="noopener noreferrer">${esc(l.web)}</a></p>`
+    : '';
+function done(l, st) {
   {
     const nw = l.job ? !(l.id in save.jobs) : !(l.id in save.done);
     if (nw) fun.earn(256 + st * 256, true);
   }
-  if (l.job) {
-    save.jobs[l.id] = Math.max(st, save.jobs[l.id] || 0);
-    if (l.reward) save.rides = 2;
-    store();
-    snd.play.win();
-    $('#toast')?.remove();
-    paused = true;
-    benchUi(false);
-    const k = l.learn,
-      m = el(
-        `<div class="modal"><div class="sheet paper" style="width:640px"><span class="dymo g">Aviso resuelto</span> <span class="st">${bolts(st)}</span>${l.reward ? '<div class="clue"><b>Premio</b>¡La minimoto es tuya! Pulsa B en la calle para subirte.</div>' : ''}<h2 style="margin-top:14px">${esc(k.t)}</h2><div><span class="formula">${esc(k.f)}</span></div><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="real"><b>EN LA VIDA REAL</b> ${esc(l.real)}</div><button class="btn go" style="margin-top:16px">Volver al pueblo</button></div></div>`,
-      );
-    on(m, '.go', () => {
-      run++;
-      B = null;
-      if (wp === l.at) wp = null;
-      fade(() => hub(l.at));
-    });
-    return;
-  }
+  if (l.informe) save.inf[l.informe] = B.linea;
   save.done[l.id] = Math.max(st, save.done[l.id] || 0);
   store();
   snd.play.win();
@@ -1505,23 +1701,37 @@ function done(l, st, fails, hints) {
   benchUi(false);
   const k = l.learn;
   const m = el(
-    `<div class="modal"><div class="sheet paper" id="res"><div class="two"><div><span class="dymo g">Misión cumplida</span> <span class="st">${bolts(st)}</span>${l.clue ? `<div class="clue"><b>Lo que has descubierto</b>${esc(l.clue.t)}</div>` : ''}<h2>${esc(k.t)}</h2><div><span class="formula">${esc(k.f)}</span></div><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="real"><b>EN LA VIDA REAL</b> ${esc(l.real)}</div></div><div><span class="dymo k">Tu libreta</span><p style="margin:10px 0 0">${CAST[GUIA].name} no sigue hasta que lo tengas apuntado. Resuelve esto con lo que acabas de ver.</p><div class="ex"></div><button class="btn go" style="margin-top:16px" ${save.seals[l.id] ? '' : 'disabled'}>Seguir</button></div></div></div></div>`,
+    `<div class="modal"><div class="sheet paper" id="res"><div class="two"><div><span class="dymo g">Misión cumplida</span> <span class="st">${bolts(st)}</span>${l.clue ? `<div class="clue"><b>Lo que has descubierto</b>${esc(l.clue.t)}</div>` : ''}<h2>${esc(k.t)}</h2><div><span class="formula">${esc(k.f)}</span></div><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="real"><b>EN LA VIDA REAL</b> ${esc(l.real)}</div>${masWeb(l)}</div><div><span class="dymo k">Tu libreta</span><p style="margin:10px 0 0">${CAST[GUIA].name} no sigue hasta que lo tengas apuntado. Resuelve esto con lo que acabas de ver.</p><div class="ex"></div><button class="btn go" style="margin-top:16px" ${save.seals[l.id] ? '' : 'disabled'}>Seguir</button></div></div></div></div>`,
   );
   exercise(m.querySelector('.ex'), l.id, () => {
     m.querySelector('.go').disabled = false;
   });
   on(m, '.go', async () => {
-    const n = next();
-    if (n && n.at === l.at && n.ch === l.ch && !gate(n) && l !== LEVELS.at(-1)) {
-      play(n.id);
-      return;
-    }
     run++;
     B = null;
-    const fin = ended() && l === LEVELS.at(-1);
+    const j = juego();
     await fade(() => hub(l.at));
-    if (fin) await party();
+    if (j && j.at === l.at) juega(j);
   });
+}
+/** Juego de la historia: se juega una vez y se sigue, salga como salga. */
+async function juega(j) {
+  world.target = null;
+  $('.pin')?.remove();
+  const me = ++run,
+    marca = await juegos[j.id]();
+  if (me !== run || marca === null) return $('#hub') || hub(j.at);
+  const nuevo = !save.jg[j.id];
+  save.jg[j.id] = Math.max(1, Math.round(marca), save.jg[j.id] || 0);
+  if (nuevo) fun.earn(512, true);
+  if (j.id === 'gallinas' && nuevo) save.mono = 1;
+  store();
+  hub(j.at);
+  if (!nuevo) return;
+  world.frozen = true;
+  await talk(juegos.despues[j.id](marca));
+  world.frozen = false;
+  if (where === 'world') hub();
 }
 
 // ───── gestos del laboratorio ─────
@@ -1535,17 +1745,17 @@ const CB = {
     closePop();
     tip?.classList.add('hide');
   },
-  pon: (id, h) => B.ready && B.pon(id, h),
-  pieza() {
-    toast('Arrástrala hasta su sitio.', null, false, 2400);
+  act: a => !!B.ready && B.act(a),
+  nada(id) {
+    toast(id ? 'Arrástrala hasta su sitio.' : 'Ahí no hay nada que hacer ahora.', null, false, 2400);
   },
-  hover(p, x, y) {
+  hover(t, x, y) {
     if (!tip?.isConnected || where !== 'bench') return;
-    tip.classList.toggle('hide', !p);
-    if (p) {
-      tip.textContent = p.gb ? `${p.name} · ${p.gb} GB` : p.name;
+    tip.classList.toggle('hide', !t);
+    if (t) {
+      tip.textContent = t;
       tip.style.left = Math.min(x, innerWidth - 250) + 'px';
-      tip.style.top = y + 'px';
+      tip.style.top = Math.min(y, innerHeight - 60) + 'px';
     }
   },
 };
@@ -1557,7 +1767,7 @@ function notebook(id) {
   id ||= unsealed()?.id || 'caso';
   const ok = l => l.id in save.done || save.all;
   const m = el(
-    `<div class="modal"><div class="sheet paper"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Libreta de ${esc(save.name || 'aprendiz')}</span><div class="nb" style="margin-top:14px"><ol><li><button data-l="caso" class="case ${id === 'caso' ? 'on' : ''}"><b>La historia</b></button></li>${CHAPTERS.map(
+    `<div class="modal"><div class="sheet paper"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Libreta de ${esc(save.name || 'aprendiz')}</span><div class="nb" style="margin-top:14px"><ol><li><button data-l="caso" class="case ${id === 'caso' ? 'on' : ''}"><b>La historia</b></button></li>${CAPS.map(
       c =>
         `<li class="h">${c.title}</li>` +
         LEVELS.filter(l => l.ch === c.id)
@@ -1587,7 +1797,7 @@ function notebook(id) {
     }
     const l = level(id),
       k = l.learn;
-    pg.innerHTML = `<h2 style="margin-top:0">${esc(k.t)}</h2><span class="formula">${esc(k.f)}</span><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="ex"></div>`;
+    pg.innerHTML = `<h2 style="margin-top:0">${esc(k.t)}</h2><span class="formula">${esc(k.f)}</span><div>${k.html}</div><div class="ojo"><b>OJO</b> ${esc(k.ojo)}</div><div class="real"><b>EN LA VIDA REAL</b> ${esc(l.real)}</div>${masWeb(l)}<div class="ex"></div>`;
     exercise(pg.querySelector('.ex'), id);
   };
   page(id);
@@ -1599,72 +1809,39 @@ function casePage(pg) {
     n = next();
   pg.innerHTML = `<h2 style="margin-top:0">${esc(JUEGO)}</h2>${n ? `<p style="margin:4px 0 12px"><b>Ahora:</b> ${esc(n.why)}</p>` : ''}<p style="margin:14px 0 4px;color:var(--mute)">Lo que has descubierto:</p><ol class="cl2">${cl.map(l => `<li>${esc(l.clue.t)}</li>`).join('') || '<li>Todavía nada.</li>'}</ol>`;
 }
-/** Baraja las opciones (salvo los sí/no) para que la buena no caiga siempre en el mismo sitio. */
-function mix(e) {
-  if (!e.options || (e.options.length < 3 && /^(Sí|No|Verdad)/.test(e.options[0]))) return e;
-  const g = e.options[e.good];
-  e.options = e.options
-    .map(o => [Math.random(), o])
-    .sort((a, b) => a[0] - b[0])
-    .map(o => o[1]);
-  e.good = e.options.indexOf(g);
-  return e;
-}
-let exN = 0;
+let exN = 0,
+  exTipo = '';
+/** Ejercicio de la libreta: una pregunta nueva sobre lo de esa misión. La primera que aciertes sella la página. */
 function exercise(box, id, done) {
-  const e = EXERCISES[id](rng(save.seed + exN++ * 7919 + id.charCodeAt(0) * 131 + id.charCodeAt(2) * 17));
-  let tries = 0;
-  mix(e);
-  const seal = () => (save.seals[id] ? '<span class="seal">SELLADA</span>' : '');
-  box.innerHTML = `${seal()}<b>${save.seals[id] ? 'Página sellada. Otro más, si quieres' : 'Resuélvelo para sellar la página'}</b><div style="margin-top:4px">${esc(e.q)}</div>${e.options ? `<div class="opts">${e.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>` : `<form style="display:flex;gap:8px;align-items:center;margin-top:10px;max-width:340px"><input inputmode="decimal" autocomplete="off" aria-label="Respuesta"><b>${esc(e.unit)}</b><button class="btn">OK</button></form>`}<div class="fb"></div>`;
-  const fb = box.querySelector('.fb');
-  const end = ok => {
-    if (ok) {
-      snd.play.ok();
-      if (!save.seals[id]) {
+  const q = elige(rng(save.seed + exN++ * 7919 + id.charCodeAt(0) * 131 + id.charCodeAt(2) * 17), level(id).ideas, save.sabe, {
+      tipoAntes: exTipo,
+    }),
+    seal = () => (save.seals[id] ? '<span class="seal">SELLADA</span>' : '');
+  exTipo = q.tipo;
+  box.innerHTML = `${seal()}<b>${save.seals[id] ? 'Página sellada. Otro más, si quieres' : 'Resuélvelo para sellar la página'}</b><div class="hueco"></div><div class="pie"></div>`;
+  pinta(
+    { esc, on, snd },
+    box.querySelector('.hueco'),
+    q,
+    r => {
+      apunta(save.sabe, q, r.ok);
+      if (r.ok && !save.seals[id]) {
         save.seals[id] = 1;
-        if (!box.bad) save.first['p' + id] = 1;
+        box.insertAdjacentHTML('afterbegin', seal());
       }
       store();
-      done?.();
-      if (!box.querySelector('.seal')) box.insertAdjacentHTML('afterbegin', seal());
-    } else {
-      box.bad = true;
-      snd.play.no();
-    }
-    fb.className = 'fb' + (ok ? ' ok' : '');
-    if (ok || e.options || tries > 1) {
-      fb.innerHTML = `${ok ? 'Bien. ' : 'Así se hace: '}${esc(e.how)}<br>`;
-      const b = document.createElement('button');
-      b.className = 'btn pap';
-      b.style.marginTop = '8px';
-      b.textContent = ok ? 'Otro' : 'Probar con otros números';
-      fb.append(b);
+      if (r.ok) done?.();
+      const b = el(`<button class="btn pap">${r.ok ? 'Otro' : 'Probar con otra'}</button>`, box.querySelector('.pie'));
       on(b, null, () => exercise(box, id, done));
-      box.querySelectorAll('.opt,input,form .btn').forEach(x => (x.disabled = true));
-    } else fb.textContent = 'No sale. Mira la fórmula de arriba y prueba otra vez.';
-  };
-  if (e.options)
-    box.querySelectorAll('.opt').forEach(b =>
-      on(b, null, () => {
-        const ok = +b.dataset.i === e.good;
-        b.classList.add(ok ? 'ok' : 'ko');
-        end(ok);
-      }),
-    );
-  else
-    box.querySelector('form').onsubmit = q => {
-      q.preventDefault();
-      const v = readNum(box.querySelector('input').value);
-      if (isNaN(v)) return;
-      tries++;
-      end(Math.abs(v - e.value) <= e.value * e.tol + 1e-9);
-    };
+    },
+    { otra: true, foco: false },
+  );
 }
 
 // ───── móvil ─────
 const chatSt = c =>
-  save.chats[c.id] === 'ok' || c.before in save.done ? 'ok' : !unsealed() && next()?.id === c.before ? 'new' : null;
+  save.chats[c.id] === 'ok' || c.before in save.done ? 'ok' : goalNow().k === 'chat' && goalNow().c === c ? 'new' : null;
+const conoce = w => (CONOCES[w] || '99') in save.done || save.all || CHATS.some(c => c.who === w && chatSt(c));
 function phone(who) {
   $('.modal')?.remove();
   snd.play.ui();
@@ -1678,12 +1855,19 @@ function phone(who) {
     if (e.target === m) out();
   });
   m.close = out;
-  const by = w => CHATS.filter(c => c.who === w && chatSt(c));
+  const by = w => CHATS.filter(c => c.who === w && chatSt(c)),
+    cab = k =>
+      `<header>Móvil<button class="x" aria-label="Cerrar">×</button></header><nav><button data-n="m" class="${k === 'm' ? 'on' : ''}">Mensajes</button><button data-n="g" class="${k === 'g' ? 'on' : ''}">Gente</button></nav>`,
+    pon = () => {
+      on(d, '.x', out);
+      on(d, '[data-n="m"]', list);
+      on(d, '[data-n="g"]', gente);
+    };
   const list = () => {
     const ws = Object.keys(CAST)
       .filter(w => by(w).length)
       .sort((a, b) => CHATS.indexOf(by(b).at(-1)) - CHATS.indexOf(by(a).at(-1)));
-    d.innerHTML = `<header>Vecinos<button class="x" aria-label="Cerrar">×</button></header><div class="cl">${
+    d.innerHTML = `${cab('m')}<div class="cl">${
       ws
         .map(w => {
           const c = by(w).at(-1),
@@ -1692,14 +1876,27 @@ function phone(who) {
         })
         .join('') || '<p style="padding:20px">Todavía no tienes mensajes.</p>'
     }</div>`;
-    on(d, '.x', out);
+    pon();
     d.querySelectorAll('[data-w]').forEach(b => on(b, null, () => chat(b.dataset.w)));
+  };
+  // la agenda: lo que has ido sabiendo de cada cual
+  const gente = () => {
+    const G = Object.keys(CAST).filter(w => CONOCES[w]),
+      S0 = G.filter(conoce);
+    d.innerHTML = `${cab('g')}<div class="cl">${S0.map(w => `<button data-w="${w}"><img src="${FACE[w]}" alt=""><span><b>${CAST[w].name}</b><small>${esc(CAST[w].role)}</small></span></button>`).join('') || '<p style="padding:20px">Aún no conoces a nadie. Dales tiempo.</p>'}${S0.length && S0.length < G.length ? `<p class="faltan">Te faltan ${G.length - S0.length} por conocer. De momento.</p>` : ''}</div>`;
+    pon();
+    d.querySelectorAll('[data-w]').forEach(b => on(b, null, () => carta(b.dataset.w)));
+  };
+  const carta = w => {
+    const c = CAST[w];
+    d.innerHTML = `<header><button class="bk" aria-label="Volver">‹</button>${c.name}<button class="x" aria-label="Cerrar">×</button></header><div class="cl carta"><img src="${FACE[w]}" alt=""><h3>${c.name}</h3><small>${esc(c.role)}</small><dl><dt>Su cosa</dt><dd>${esc(c.hace)}</dd><dt>Dónde</dt><dd>${esc(c.vive)}</dd></dl><p>${esc(c.uno)}</p>${c.tras in save.done ? `<p>${esc(c.dos)}</p>` : ''}</div>`;
+    on(d, '.x', out);
+    on(d, '.bk', gente);
   };
   const chat = w => {
     const cs = by(w),
-      P = cs.find(c => chatSt(c) === 'new'),
-      ans = q => (q.options ? q.options[q.good] : `${fmt(q.value, q.value % 1 ? (q.value < 1 ? 2 : 1) : 0)} ${q.unit}`);
-    d.innerHTML = `<header><button class="bk" aria-label="Volver">‹</button><img src="${FACE[w]}" alt="">${CAST[w].name}<button class="x" aria-label="Cerrar">×</button></header><div class="msgs">${cs.map(c => c.text.map(t => `<div class="bb">${esc(t)}</div>`).join('') + (c === P ? '' : `<div class="bb me">${esc(ans(c.gen()))}</div><div class="bb">${esc(c.bye)}</div>`)).join('')}</div><div class="rep"></div>`;
+      P = cs.find(c => chatSt(c) === 'new');
+    d.innerHTML = `<header><button class="bk" aria-label="Volver">‹</button><img src="${FACE[w]}" alt="">${CAST[w].name}<button class="x" aria-label="Cerrar">×</button></header><div class="msgs">${cs.map(c => c.text.map(t => `<div class="bb">${esc(t)}</div>`).join('') + (c === P ? '' : (save.dicho?.[c.id] || []).map((t, i) => `<div class="bb ${i ? 'me' : ''}">${esc(t)}</div>`).join('') + `<div class="bb">${esc(c.bye)}</div>`)).join('')}</div><div class="rep"></div>`;
     const ms = d.querySelector('.msgs'),
       rp = d.querySelector('.rep');
     ms.scrollTop = 1e6;
@@ -1709,68 +1906,48 @@ function phone(who) {
       rp.innerHTML = '<span style="color:#4c463b">No hay nada pendiente.</span>';
       return;
     }
-    const q = mix(P.gen()),
-      add = (t, me) => {
+    const add = (t, me) => {
         ms.insertAdjacentHTML('beforeend', `<div class="bb ${me ? 'me' : ''}">${t}</div>`);
         ms.scrollTop = 1e6;
         snd.play.msg();
       },
       later = (f, t) => setTimeout(f, FAST ? 0 : t);
-    let bad = 0;
-    const good = () => {
-        save.chats[P.id] = 'ok';
-        if (!bad) save.first[P.id] = 1;
-        store();
-        rp.innerHTML = '<button class="btn ok2" style="width:100%">Seguir</button>';
-        on(rp, '.ok2', out);
-        later(() => add(esc(P.bye)), 700);
-      },
-      no = () => {
-        bad++;
-        later(
-          () =>
-            add(
-              bad > 1
-                ? `Le he preguntado a ${CAST[GUIA].name} y dice: «${esc(q.how)}»`
-                : 'Mmm, no me cuadra. ¿Lo miras en la libreta?',
-            ),
-          600,
-        );
-      };
-    rp.innerHTML =
-      `<div style="margin-bottom:8px;font-weight:600">${esc(q.q)}</div>` +
-      (q.options
-        ? `<div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`
-        : '<form class="in"><input inputmode="decimal" autocomplete="off" placeholder="Escribe un número" aria-label="Respuesta"><button class="btn">Enviar</button></form>') +
-      '<button class="lk">Consultar la libreta</button>';
-    ms.scrollTop = 1e6;
-    on(rp, '.lk', () => {
-      const L = LEVELS.filter(l => l.id in save.done).at(-1);
-      notebook(L ? L.id : 'caso');
-    });
-    if (q.options)
-      rp.querySelectorAll('.opt').forEach(b =>
-        on(b, null, () => {
-          add(esc(b.textContent), true);
-          if (+b.dataset.i === q.good) good();
-          else {
-            b.disabled = true;
-            b.classList.add('ko');
-            no();
+    let k = 0;
+    const pide = () => {
+      const q = elige(rng(save.seed + exN++ * 7919 + P.id.charCodeAt(2) * 131), P.ideas, save.sabe, { tipoAntes: exTipo });
+      exTipo = q.tipo;
+      rp.innerHTML = '<div class="hueco"></div><div class="pie"></div><button class="lk">Consultar la libreta</button>';
+      on(rp, '.lk', () => {
+        const L = LEVELS.filter(l => l.id in save.done).at(-1);
+        notebook(L ? L.id : 'caso');
+      });
+      pinta(
+        { esc, on, snd },
+        rp.querySelector('.hueco'),
+        q,
+        r => {
+          apunta(save.sabe, q, r.ok);
+          k++;
+          const pie = rp.querySelector('.pie');
+          if (r.ok) {
+            save.chats[P.id] = 'ok';
+            (save.dicho ||= {})[P.id] = [q.q, q.tipo === 'P' ? 'Aquí (y le mandas la foto del plano).' : buena(q)];
+            if (k === 1) save.first[P.id] = 1;
+            rp.querySelector('.lk').remove();
+            later(() => add(esc(P.bye)), 700);
+            on(el('<button class="btn ok2" style="width:100%">Seguir</button>', pie), null, out);
+          } else {
+            later(() => add('Mmm, no me cuadra. ¿Lo miras en la libreta y me dices otra cosa?'), 500);
+            on(el('<button class="btn otra" style="width:100%">Volver a intentarlo</button>', pie), null, pide);
           }
-        }),
+          store();
+          ms.scrollTop = 1e6;
+        },
+        { otra: true, foco: false },
       );
-    else
-      rp.querySelector('form').onsubmit = e => {
-        e.preventDefault();
-        const i = rp.querySelector('input'),
-          v = readNum(i.value);
-        if (isNaN(v)) return;
-        add(`${esc(i.value)} ${esc(q.unit)}`, true);
-        i.value = '';
-        if (Math.abs(v - q.value) <= q.value * q.tol + 1e-9) good();
-        else no();
-      };
+      ms.scrollTop = 1e6;
+    };
+    pide();
   };
   who ? chat(who) : list();
 }
@@ -1790,93 +1967,6 @@ function bajar(url, filename) {
     .then(data => DL.save({ filename, data }))
     .catch(() => toast('No se ha guardado. Prueba con el botón derecho sobre la imagen.', null, true, 4000));
   return true;
-}
-
-// ───── diploma ─────
-function diploma() {
-  const W = 1600,
-    H = 1130,
-    c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const x = c.getContext('2d');
-  x.fillStyle = '#f4ead6';
-  x.fillRect(0, 0, W, H);
-  x.strokeStyle = '#141c27';
-  x.lineWidth = 6;
-  x.strokeRect(40, 40, W - 80, H - 80);
-  x.lineWidth = 2;
-  x.strokeRect(56, 56, W - 112, H - 112);
-  x.fillStyle = '#c7362c';
-  x.fillRect(W / 2 - 250, 100, 500, 58);
-  x.fillStyle = '#fff';
-  x.textAlign = 'center';
-  x.font = '700 34px "Barlow Condensed"';
-  x.fillText('D I P L O M A   D E   A P R E N D I Z', W / 2, 141);
-  x.fillStyle = '#141c27';
-  x.font = '700 150px "Barlow Condensed"';
-  x.fillText(JUEGO.toUpperCase(), W / 2, 300);
-  x.font = '500 32px Barlow';
-  x.fillText('El pueblo entero certifica que', W / 2, 372);
-  x.font = '700 78px "Barlow Condensed"';
-  x.fillText(save.name || 'Aprendiz sin nombre', W / 2, 462);
-  x.font = '500 30px Barlow';
-  x.fillText('ha terminado su aprendizaje.', W / 2, 520);
-  const st = Object.values(save.done).reduce((a, b) => a + b, 0),
-    F = Object.keys(save.first),
-    se = F.filter(k => k[0] === 'p').length,
-    ch = F.filter(k => k[0] === 'm').length;
-  [
-    ['Misiones', `${Object.keys(save.done).length} / ${LEVELS.length}`],
-    ['Avisos resueltos', `${Object.keys(save.jobs).length} / ${JOBS.length}`],
-    ['Páginas a la primera', `${se} / ${LEVELS.length}`],
-    ['Mensajes a la primera', `${ch} / ${CHATS.length}`],
-  ].forEach(([a, b], i) => {
-    const X = 310 + i * 327;
-    x.font = '700 62px "Barlow Condensed"';
-    x.fillStyle = '#c7362c';
-    x.fillText(b, X, 640);
-    x.font = '600 26px Barlow';
-    x.fillStyle = '#4b4334';
-    x.fillText(a, X, 680);
-  });
-  x.textAlign = 'left';
-  x.fillStyle = '#4b4334';
-  CHAPTERS.forEach((q, i) => {
-    const X = 150 + (i % 2) * 680,
-      Y = 762 + Math.floor(i / 2) * 44,
-      ls = LEVELS.filter(l => l.ch === q.id);
-    x.font = '600 26px Barlow';
-    x.fillText(q.title, X, Y);
-    const n = ls.filter(l => save.first['p' + l.id]).length;
-    x.fillStyle = '#d6c6a5';
-    x.fillRect(X + 390, Y - 18, 200, 16);
-    x.fillStyle = '#e08a2a';
-    x.fillRect(X + 390, Y - 18, (200 * n) / ls.length, 16);
-    x.fillStyle = '#4b4334';
-  });
-  x.font = '500 22px Barlow';
-  x.fillText('Las barras indican los ejercicios de la libreta resueltos a la primera en cada tema.', 150, 958);
-  x.textAlign = 'right';
-  x.font = '600 26px Barlow';
-  x.fillText(CAST[GUIA].name + ' · ' + new Date().toLocaleDateString('es-ES'), W - 120, 1030);
-  x.textAlign = 'left';
-  x.font = '500 20px Barlow';
-  x.fillText('Diploma de un juego: no es un título oficial.', 120, 1030);
-  const m = el(
-    `<div class="modal"><div class="sheet paper" id="dip"><button class="x" aria-label="Cerrar">×</button><img alt="Diploma" src="${c.toDataURL('image/png')}"><div style="display:flex;gap:10px;margin-top:14px"><button class="btn dl">Descargar</button><span style="align-self:center;color:var(--mute);font-size:16px">Si no se descarga, pulsa la imagen con el botón derecho y guárdala.</span></div></div></div>`,
-  );
-  close(m, () => {
-    if ($('#hub')) hub();
-  });
-  on(m, '.dl', () => {
-    const u = c.toDataURL('image/png');
-    if (bajar(u, 'diploma.png')) return;
-    const a = document.createElement('a');
-    a.href = u;
-    a.download = 'diploma.png';
-    a.click();
-  });
 }
 
 // ───── arranque ─────
@@ -1957,7 +2047,27 @@ function tamano() {
   snd.setMusic(save.mus);
   FACE = portraits(R, env);
   world = new World(env, gl);
-  view = new LabView(env, gl, CB);
+  escena(world);
+  view = new Mesa(env, gl, CB);
+  PN = paneles({ el, on, esc, snd });
+  ES = estudio({
+    $,
+    el,
+    on,
+    esc,
+    close,
+    snd,
+    store,
+    save: () => save,
+    caps: () => {
+      const n = next();
+      return CAPS.map(c => c.id).filter(c => save.all || !n || c <= n.ch);
+    },
+    taller,
+    vuelve: () => {
+      if ($('#hub')) hub();
+    },
+  });
   fun = makeFun({
     $,
     el,
@@ -1987,6 +2097,7 @@ function tamano() {
       }
     },
   });
+  juegos = makeJuegos({ $, el, on, snd, world, toast, fast: () => FAST, busy: fun.setBusy, arcade: fun.arcade });
   world.cb = {
     near,
     use,
@@ -2056,7 +2167,11 @@ function tamano() {
     stage,
     notebook,
     phone,
-    diploma,
+    ES,
+    PN,
+    juegos,
+    juega,
+    store,
     missions,
     tick,
     draw,

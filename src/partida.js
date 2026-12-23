@@ -16,6 +16,11 @@ export const nueva = () => ({
   first: {},
   jobs: {},
   rides: 0,
+  mono: 0, // el monopatín
+  sabe: {}, // lo que se domina de cada idea
+  exa: {}, // mejor nota de cada examen
+  inf: {}, // informes escritos: lo que se dijo en una misión cuenta en otras
+  jg: {}, // juegos de la historia ya jugados
   sp: 0, // dinero, en bytes
   spk: [],
   cards: [],

@@ -1,16 +1,19 @@
-// Fichas de las piezas: solo datos, nada de lógica. Marcas y modelos inventados; estándares, reales.
+// Fichas de las piezas: solo datos, nada de lógica. PIEZAS REALES, con los datos del fabricante, para que se puedan buscar en internet.
+// Comprobados en fuente (docs/diseno.md, Fuentes): zócalo, formato, medidas, memoria, TDP, consumo máximo (PPT) y temperatura límite.
+// De ejemplo, y el juego lo dice: precios y «r» (grados por vatio del disipador), que ningún fabricante publica.
 //   ofrece: huecos de la pieza { nombre: tipo } · encaja: tipo de hueco que necesita · tapa: qué deja inaccesible al montarse
+// impreso: lo que se lee en la pieza · memMax: velocidad máxima oficial del procesador que lleva
 // Medidas en milímetros, potencias en vatios, velocidades de memoria en MT/s, precios en euros (de ejemplo).
 
-/** Agujeros de la bandeja, en ESQUEMA: letra = fila, número = columna. La fila M solo la usa micro-ATX y la C, solo ATX. */
+/** Agujeros de cada formato, con las letras de la norma (posiciones en planos.js). */
 export const AGUJEROS = {
-  ATX: ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'],
-  'micro-ATX': ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'M1', 'M2'],
-  'mini-ITX': ['A1', 'A2', 'B1', 'B2'],
+  ATX: ['F', 'J', 'M', 'C', 'H', 'L', 'A', 'G', 'K'],
+  'micro-ATX': ['F', 'J', 'M', 'C', 'H', 'L', 'B', 'R', 'S'],
+  'mini-ITX': ['F', 'J', 'C', 'H'],
 };
 /** Agujeros de la bandeja que quedan DEBAJO de cada formato, tenga o no la placa agujero ahí. */
 export const DEBAJO = {
-  ATX: [...AGUJEROS.ATX, 'M1', 'M2'],
+  ATX: [...AGUJEROS.ATX, 'B', 'R', 'S'],
   'micro-ATX': AGUJEROS['micro-ATX'],
   'mini-ITX': AGUJEROS['mini-ITX'],
 };
@@ -23,87 +26,159 @@ const DIMM = t => ({ A1: t, A2: t, B1: t, B2: t });
 
 export const CATALOGO = {
   // ── placas ── canales: a qué canal va cada ranura · parejas: orden que recomienda el manual
-  'placa-ribera': {
+  'placa-b550m': {
     clase: 'placa',
-    nombre: 'Ribera M4',
+    nombre: 'ASUS TUF GAMING B550M-PLUS',
+    impreso: 'TUF GAMING B550M-PLUS',
     zocalo: 'AM4',
     formato: 'micro-ATX',
     ofrece: { CPU: 'AM4', ...DIMM('DIMM-DDR4'), ATX24: 'ATX24', EPS: 'EPS8' },
     canales: { A1: 'A', A2: 'A', B1: 'B', B2: 'B' },
     parejas: ['A2', 'B2'],
     memMax: 3200,
-    manual: 12,
-    precio: 75,
+    precio: 105,
   },
-  'placa-dehesa': {
+  'placa-b550': {
     clase: 'placa',
-    nombre: 'Dehesa A4',
+    nombre: 'ASUS TUF GAMING B550-PLUS',
+    impreso: 'TUF GAMING B550-PLUS',
     zocalo: 'AM4',
     formato: 'ATX',
     ofrece: { CPU: 'AM4', ...DIMM('DIMM-DDR4'), ATX24: 'ATX24', EPS: 'EPS8' },
     canales: { A1: 'A', A2: 'A', B1: 'B', B2: 'B' },
     parejas: ['A2', 'B2'],
     memMax: 3200,
-    manual: 14,
-    precio: 95,
+    precio: 125,
   },
-  'placa-cumbre': {
+  'placa-b650m': {
     clase: 'placa',
-    nombre: 'Cumbre M5',
+    nombre: 'ASUS TUF GAMING B650M-PLUS',
+    impreso: 'TUF GAMING B650M-PLUS',
     zocalo: 'AM5',
     formato: 'micro-ATX',
     ofrece: { CPU: 'AM5', ...DIMM('DIMM-DDR5'), ATX24: 'ATX24', EPS: 'EPS8' },
     canales: { A1: 'A', A2: 'A', B1: 'B', B2: 'B' },
     parejas: ['A2', 'B2'],
-    memMax: 5600,
-    manual: 12,
-    precio: 140,
+    memMax: 5200,
+    precio: 150,
   },
   // ── procesadores ── tdp: lo que pone la caja · sostenido: lo que puede gastar de verdad con carga larga
-  'cpu-lince4': { clase: 'cpu', nombre: 'Lince 4', encaja: 'AM4', tdp: 65, sostenido: 88, precio: 90 },
-  'cpu-lince5': { clase: 'cpu', nombre: 'Lince 5', encaja: 'AM5', tdp: 65, sostenido: 88, precio: 190 },
+  'cpu-5600g': {
+    clase: 'cpu',
+    nombre: 'AMD Ryzen 5 5600G',
+    impreso: 'RYZEN 5 5600G',
+    encaja: 'AM4',
+    pines: 'cpu',
+    limite: 95,
+    tdp: 65,
+    sostenido: 88,
+    precio: 120,
+  },
+  // pines: dónde están. 'cpu' es PGA (en el procesador) y 'placa' es LGA (en el zócalo)
+  'cpu-7600': {
+    clase: 'cpu',
+    nombre: 'AMD Ryzen 5 7600',
+    impreso: 'RYZEN 5 7600',
+    encaja: 'AM5',
+    pines: 'placa',
+    limite: 95,
+    tdp: 65,
+    sostenido: 88,
+    precio: 185,
+  },
   // ── memorias ──
-  'ddr4-8': { clase: 'memoria', nombre: 'Brasa 8 GB', gen: 'DDR4', encaja: 'DIMM-DDR4', gb: 8, mts: 3200, precio: 22 },
-  'ddr4-16': { clase: 'memoria', nombre: 'Brasa 16 GB', gen: 'DDR4', encaja: 'DIMM-DDR4', gb: 16, mts: 3200, precio: 38 },
-  'ddr5-16': { clase: 'memoria', nombre: 'Brasa 5 16 GB', gen: 'DDR5', encaja: 'DIMM-DDR5', gb: 16, mts: 5600, precio: 55 },
+  'ddr4-8': {
+    clase: 'memoria',
+    nombre: 'Kingston FURY Beast 8 GB',
+    gen: 'DDR4',
+    encaja: 'DIMM-DDR4',
+    gb: 8,
+    mts: 3200,
+    precio: 22,
+  },
+  'ddr4-16': {
+    clase: 'memoria',
+    nombre: 'Kingston FURY Beast 16 GB',
+    gen: 'DDR4',
+    encaja: 'DIMM-DDR4',
+    gb: 16,
+    mts: 3200,
+    precio: 38,
+  },
+  'ddr5-16': {
+    clase: 'memoria',
+    nombre: 'Crucial DDR5-5600 16 GB',
+    gen: 'DDR5',
+    encaja: 'DIMM-DDR5',
+    gb: 16,
+    mts: 5600,
+    precio: 55,
+  },
   'so-ddr5-16': {
     clase: 'memoria',
-    nombre: 'Brasa Mini 16 GB',
+    nombre: 'Crucial DDR5-5600 SO-DIMM 16 GB',
     gen: 'DDR5',
     encaja: 'SODIMM-DDR5',
     gb: 16,
     mts: 5600,
     precio: 52,
   },
-  // ── disipadores ── alto: con el ventilador puesto
-  'disi-serie': { clase: 'disipador', nombre: 'Brisa (de serie)', zocalos: ['AM4', 'AM5'], alto: 54, precio: 15 },
-  'disi-torre': { clase: 'disipador', nombre: 'Cierzo 155', zocalos: ['AM4', 'AM5'], alto: 155, precio: 40 },
-  'disi-gigante': { clase: 'disipador', nombre: 'Galerna 168', zocalos: ['AM4', 'AM5'], alto: 168, precio: 75 },
-  // ── chasis ── rosca: la de los separadores, según el manual de ESE chasis
-  'caja-nido': {
-    clase: 'chasis',
-    nombre: 'Nido Mini',
-    formatos: ['mini-ITX'],
-    maxDisipador: 130,
-    maxGrafica: 280,
-    rosca: 'M3',
+  // ── disipadores ── el Wraith Stealth viene en la caja de esos dos procesadores: por eso no cuesta nada · alto: con el ventilador puesto · r: grados que sube por cada vatio (°C/W), sin contar el contacto
+  'disi-stealth': {
+    clase: 'disipador',
+    nombre: 'AMD Wraith Stealth',
+    impreso: 'WRAITH STEALTH',
+    zocalos: ['AM4', 'AM5'],
+    alto: 54,
+    r: 0.62,
+    precio: 0,
+  },
+  'disi-purerock': {
+    clase: 'disipador',
+    nombre: 'be quiet! Pure Rock 2',
+    impreso: 'PURE ROCK 2',
+    zocalos: ['AM4', 'AM5'],
+    alto: 155,
+    r: 0.36,
+    precio: 40,
+  },
+  'disi-darkrock': {
+    clase: 'disipador',
+    nombre: 'be quiet! Dark Rock Pro 5',
+    impreso: 'DARK ROCK PRO 5',
+    zocalos: ['AM4', 'AM5'],
+    alto: 168,
+    r: 0.3,
     precio: 80,
   },
-  'caja-pinar': {
+  // ── chasis ── rosca: la de los separadores, según el manual de ESE chasis
+  'caja-nr200': {
     clase: 'chasis',
-    nombre: 'Pinar M',
-    formatos: ['micro-ATX', 'mini-ITX'],
-    maxDisipador: 160,
-    maxGrafica: 320,
+    nombre: 'Cooler Master NR200',
+    impreso: 'NR200',
+    formatos: ['mini-ITX'],
+    maxDisipador: 155,
+    maxGrafica: 330,
     rosca: '6-32',
-    precio: 65,
+    precio: 80,
   },
-  'caja-robledal': {
+  'caja-q300l': {
     clase: 'chasis',
-    nombre: 'Robledal',
+    nombre: 'Cooler Master MasterBox Q300L',
+    impreso: 'Q300L',
+    formatos: ['micro-ATX', 'mini-ITX'],
+    maxDisipador: 159,
+    maxGrafica: 360,
+    rosca: '6-32',
+    precio: 55,
+  },
+  'caja-4000d': {
+    clase: 'chasis',
+    nombre: 'Corsair 4000D Airflow',
+    impreso: '4000D AIRFLOW',
     formatos: ['ATX', 'micro-ATX', 'mini-ITX'],
     maxDisipador: 170,
-    maxGrafica: 380,
+    maxGrafica: 360,
     rosca: '6-32',
     precio: 95,
   },

@@ -148,6 +148,47 @@ export const play = {
   ui() {
     tone(660, 0, 0.07, 0.06, 'triangle');
   },
+  /** Dos pestañas, dos clics. */
+  clic2() {
+    for (const t of [0, 0.13]) {
+      hiss(t, 0.03, 0.5, 3200, 2);
+      tone(1500, t, 0.035, 0.09, 'square');
+      tone(190, t, 0.05, 0.16, 'triangle');
+    }
+  },
+  palanca() {
+    hiss(0, 0.16, 0.16, 1500, 3);
+    tone(240, 0.15, 0.07, 0.2, 'triangle');
+    hiss(0.15, 0.03, 0.4, 2600, 2);
+  },
+  tornillo() {
+    for (let i = 0; i < 4; i++) hiss(i * 0.07, 0.05, 0.14 + i * 0.03, 1900 - i * 160, 6);
+    tone(150, 0.29, 0.06, 0.12, 'triangle');
+  },
+  giro() {
+    for (let i = 0; i < 3; i++) hiss(i * 0.08, 0.05, 0.16, 2400 + i * 200, 7);
+  },
+  pasta() {
+    hiss(0, 0.22, 0.12, 620, 2);
+    hiss(0.12, 0.12, 0.1, 380, 3);
+  },
+  peel() {
+    hiss(0, 0.34, 0.2, 4200, 1.4);
+    hiss(0.1, 0.22, 0.15, 2600, 2);
+  },
+  /** Un chasquido de emisora antes de la voz. */
+  radio() {
+    hiss(0, 0.13, 0.2, 1800, 0.8);
+    tone(1180, 0.12, 0.07, 0.07, 'square');
+    hiss(0.18, 0.2, 0.07, 2400, 0.7);
+  },
+  gallina() {
+    const n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const o = tone(560 + Math.random() * 90, i * 0.12, i === n - 1 ? 0.2 : 0.07, 0.09, 'sawtooth');
+      o?.frequency.exponentialRampToValueAtTime(i === n - 1 ? 880 : 480, now() + i * 0.12 + 0.07);
+    }
+  },
   plug() {
     hiss(0, 0.05, 0.35, 1400, 2);
     tone(190, 0, 0.09, 0.2, 'triangle');

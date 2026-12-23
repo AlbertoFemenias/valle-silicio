@@ -2,7 +2,11 @@
 
 Cómo se convierte [el diseño](diseno.md) en un juego acabado. Este documento se actualiza al cerrar cada hito.
 
-**Por dónde va:** capítulo 1, hito 1 hecho. Siguiente: hito 2. Adelantado del 8: la partida se guarda y se abre en un fichero, y la moneda ya son bytes.
+**Por dónde va:** capítulos 1 y 2 jugables de principio a fin, a falta de que los pruebe Alberto. No se sigue con el 3 hasta entonces.
+
+Hecho: nueve misiones, dos exámenes con práctica, modo estudio, agenda, informe que cambia una misión posterior, búsquedas en internet, monopatín, gallinas, bolas de nieve y recreativa, nieve y luz del refugio según la historia.
+
+Pendiente de estos capítulos: el bulto bajo la lona del taller, el camino cortado, el archivo de Reme como sitio (el modo estudio se abre desde la portada y el menú) y los interiores. La bici, la minimoto y la parcela llegan más adelante.
 
 ---
 

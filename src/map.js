@@ -248,10 +248,10 @@ function nombres(x, names) {
     const g = '#5a5348',
       w = '#2c6a80';
     T('El lago', 30, 118, 6.4, w);
-    T('Río Ohmio', -65, 40, 3.4, w, 1.4);
+    T('El río', -65, 40, 3.4, w, 1.4);
     T('Calle Mayor', 104, -10, 3.2, g, 0.18);
     T('Senda del Lago', 30, 159, 3.4, g);
-    T('Monte Watt', 14, -92, 5.4, g);
+    T('La montaña', 14, -92, 5.4, g);
     T('El Barrizal', -90, 40, 3.8, g);
     T('La Granja', 104, 45, 3.6, g);
     T('El Trigal', -86, 114, 3.8, g);

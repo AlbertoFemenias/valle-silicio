@@ -64,42 +64,70 @@ const shoe = (x, a, b, s, c) => {
 };
 /** Escaparates. Cada uno es una escena de 1024 × 360. */
 const SHOW = {
+  // la tienda: placas colgadas, cajas de pieza, manuales y un monitor viejo
   amparo(x, W, H) {
     room(x, W, H, '#e9cfa0', '#c79a62');
     x.fillStyle = 'rgba(90,55,25,.35)';
     for (let i = 0; i < 40; i++) for (let j = 0; j < 9; j++) x.fillRect(14 + i * 26, 14 + j * 22, 4, 4);
-    Lp(x, '#8a5c3a', 13, [90, 40], [90, 170]);
-    R(x, '#5d6672', 58, 30, 66, 28, 5);
-    Lp(x, '#9aa3ad', 14, [170, 60], [170, 165]);
-    O(x, '#9aa3ad', 170, 48, 22);
-    O(x, '#dcbf8c', 170, 42, 11);
+    const placa = (a, b, c) => {
+      R(x, c, a, b, 104, 128, 5);
+      R(x, '#c9ced6', a + 26, b + 22, 34, 34, 3);
+      for (let i = 0; i < 4; i++) R(x, '#14181f', a + 70 + i * 8, b + 12, 5, 62, 1);
+      R(x, '#8f98a3', a, b + 14, 12, 52, 2);
+      for (let i = 0; i < 3; i++) R(x, i ? '#14181f' : '#c9ced6', a + 14, b + 82 + i * 13, 54, 6, 1);
+      O(x, '#d9dde2', a + 84, b + 92, 8);
+      O(x, '#8a5c3a', a + 52, b - 5, 4);
+    };
+    placa(44, 34, '#1f5a3c');
+    placa(168, 34, '#2a3040');
+    placa(292, 34, '#5a2f6b');
     for (const [i, c] of [
-      ['0', '#c7362c'],
-      ['1', '#efb62c'],
-      ['2', '#33588f'],
+      [0, '#c7362c'],
+      [1, '#efb62c'],
+      [2, '#33588f'],
+      [3, '#2e8a57'],
     ]) {
-      R(x, c, 220 + i * 34, 34, 18, 54, 7);
-      Lp(x, '#8d8f94', 6, [229 + i * 34, 88], [229 + i * 34, 150]);
+      R(x, c, 430 + i * 36, 34, 18, 54, 7);
+      Lp(x, '#8d8f94', 6, [439 + i * 36, 88], [439 + i * 36, 148]);
     }
-    Pg(x, '#b9c0c8', [350, 60], [500, 84], [500, 112], [350, 126]);
-    R(x, '#8a5c3a', 330, 52, 40, 78, 12);
-    for (let i = 0; i < 4; i++) {
-      x.strokeStyle = ['#c7362c', '#2f6fbf', '#efb62c', '#2e8a57'][i];
-      x.lineWidth = 15;
-      x.beginPath();
-      x.arc(580 + i * 92, 84, 30, 0, tau);
-      x.stroke();
+    for (let i = 0; i < 3; i++) {
+      const a = 612 + i * 74;
+      R(x, '#14181f', a, 40, 62, 62, 8);
+      O(x, '#39424f', a + 31, 71, 27);
+      for (let k = 0; k < 7; k++)
+        Lp(x, '#6fdcff', 5, [a + 31, 71], [a + 31 + Math.cos(k * 0.9) * 22, 71 + Math.sin(k * 0.9) * 22]);
+      O(x, '#14181f', a + 31, 71, 8);
     }
+    R(x, '#fffaf0', 850, 32, 140, 118, 4);
+    F(x, 30);
+    x.fillStyle = '#c7362c';
+    x.fillText('NO SE TIRA', 862, 74, 118);
+    x.fillStyle = '#141c27';
+    x.fillText('SE ARREGLA', 862, 118, 118);
     shelf(x, 200, W);
-    for (let i = 0; i < 11; i++) bulb(x, 60 + i * 46, 170, 0.9, i % 3 ? '#fff0b8' : '#ffd070');
-    for (let i = 0; i < 7; i++) {
-      R(x, ['#c7362c', '#f1e9d8', '#33588f'][i % 3], 580 + i * 58, 150, 46, 50, 4);
-      F(x, 17);
-      x.fillStyle = i % 3 === 1 ? '#222' : '#fff';
-      x.fillText(['16 A', 'LED', '30 mA', '2,5'][i % 4], 586 + i * 58, 181);
+    for (let i = 0; i < 9; i++) {
+      const h = 34 + ((i * 7) % 3) * 4;
+      R(x, ['#33588f', '#c7362c', '#e8d9b5', '#2e8a57'][i % 4], 30 + i * 26, 200 - h, 22, h, 2);
+      R(x, 'rgba(255,255,255,.7)', 34 + i * 26, 208 - h, 14, 6);
+    }
+    for (const [i, s] of ['CPU', 'RAM', 'SSD', 'GPU', 'RAM', 'CPU'].entries()) {
+      R(x, ['#e8812a', '#23304a', '#c7362c'][i % 3], 300 + i * 84, 148, 70, 52, 4);
+      F(x, 26);
+      x.fillStyle = '#fff';
+      x.fillText(s, 314 + i * 84, 184);
     }
     shelf(x, 318, W);
-    for (let i = 0; i < 9; i++) R(x, i % 2 ? '#7d8691' : '#b5563f', 40 + i * 104, 262, 82, 56, 6);
+    R(x, '#d9d0ba', 40, 226, 120, 92, 9);
+    R(x, '#1d3a33', 54, 238, 92, 62, 7);
+    Lp(x, '#7dff9a', 4, [66, 256], [100, 256]);
+    Lp(x, '#7dff9a', 4, [66, 270], [122, 270]);
+    for (let i = 0; i < 5; i++) {
+      const a = 200 + i * 96;
+      R(x, i % 2 ? '#1b222c' : '#3a4454', a, 222, 74, 96, 5);
+      O(x, '#58d7ff', a + 58, 236, 4);
+      for (let k = 0; k < 5; k++) R(x, 'rgba(255,255,255,.13)', a + 10, 252 + k * 12, 54, 4);
+    }
+    for (let i = 0; i < 4; i++) R(x, i % 2 ? '#b98a56' : '#c79a64', 700 + i * 76, 262 - (i % 2) * 18, 66, 56 + (i % 2) * 18, 3);
   },
   julia(x, W, H) {
     room(x, W, H, '#ffe6b0', '#e6b877');
@@ -137,7 +165,7 @@ const SHOW = {
       F(x, 24);
       x.fillStyle = '#12122a';
       x.textAlign = 'center';
-      x.fillText(['PONG Ω', 'WATT-MAN', 'VOLTRIS', 'CHISPAS', 'TESLA 2', 'KILOVATIO'][i], a + 58, 87, 108);
+      x.fillText(['PELOTA', 'PIXEL-MAN', 'BLOQUES', 'CHISPAS', 'TURBO 286', 'MEGABYTE'][i], a + 58, 87, 108);
       x.textAlign = 'left';
       R(x, '#05050f', a + 12, 112, 92, 78, 6);
       for (let k = 0; k < 7; k++) R(x, c, a + 20 + ((k * 37) % 72), 120 + ((k * 23) % 58), 11, 11, 2);
@@ -203,14 +231,14 @@ const SHOW = {
   discos(x, W, H) {
     room(x, W, H, '#6a4a3a', '#3f2a24');
     const A = [
-      'AC sin DC',
-      'Los Amperios',
-      'Ohm Sweet Ohm',
-      'Fase y Neutra',
-      'Radio Fusible',
-      'Watts Up',
-      'Grillos a 50 Hz',
-      'Toma Tierra',
+      'Los Megabytes',
+      'Doble Canal',
+      'ROM Sweet ROM',
+      'Mucha RAM',
+      'Radio Módem',
+      'Los Cookies',
+      'Bajo Consumo',
+      'Modo Avión',
     ];
     for (let i = 0; i < 16; i++) {
       const a = 26 + (i % 8) * 124,
@@ -347,21 +375,7 @@ const SHOW = {
     R(x, '#24503f', 136, 56, 748, 178, 4);
     F(x, 92);
     x.fillStyle = 'rgba(255,255,255,.92)';
-    x.fillText('V = I × R', 170, 160);
-    Lp(
-      x,
-      'rgba(255,255,255,.85)',
-      6,
-      [600, 145],
-      [640, 145],
-      [652, 118],
-      [674, 172],
-      [696, 118],
-      [718, 172],
-      [740, 118],
-      [752, 145],
-      [800, 145],
-    );
+    x.fillText('1 KB = 1.024 B', 170, 160);
     F(x, 30, 600);
     x.fillText('para mañana: pág. 22', 590, 215);
     for (let i = 0; i < 4; i++) {
@@ -460,13 +474,13 @@ const POST = [
     x.textAlign = 'center';
     F(x, 92);
     x.fillStyle = '#fff';
-    x.fillText('SOLO EN', W / 2, 92, 400);
+    x.fillText('REGRESO', W / 2, 92, 400);
     F(x, 116);
     x.fillStyle = '#ffd257';
-    x.fillText('OHM', W / 2, 470);
+    x.fillText('AL BIOS', W / 2, 470);
     F(x, 25, 600);
     x.fillStyle = '#fff';
-    x.fillText('Se fue la familia. Se fue la luz.', W / 2, 512, 400);
+    x.fillText('Una pila. Y se borró la hora.', W / 2, 512, 400);
   },
   (x, W, H) => {
     x.fillStyle = '#20382f';
@@ -489,10 +503,10 @@ const POST = [
     x.fillText('EL SEÑOR DE LOS', W / 2, 66, 400);
     F(x, 98);
     x.fillStyle = '#ffd98a';
-    x.fillText('AMPERIOS', W / 2, 460, 400);
+    x.fillText('PÍXELES', W / 2, 460, 400);
     F(x, 25, 600);
     x.fillStyle = '#cfe0d4';
-    x.fillText('Un cable para gobernarlos a todos', W / 2, 505, 400);
+    x.fillText('Uno para encenderlos a todos', W / 2, 505, 400);
   },
 ];
 export const poster = i =>

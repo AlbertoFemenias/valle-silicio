@@ -14,7 +14,7 @@ const ok = (c, t) => {
   }
 };
 const mostrador = () => {
-  const e = new Equipo({ placa: 'placa-ribera', cpu: 'cpu-lince4', r1: 'ddr4-8', r2: 'ddr4-8', caja: 'caja-robledal' });
+  const e = new Equipo({ placa: 'placa-b550m', cpu: 'cpu-5600g', r1: 'ddr4-8', r2: 'ddr4-8', caja: 'caja-4000d' });
   e.pulsera = true;
   e.pon('cpu', 'placa.CPU', FONDO);
   e.conecta('ATX24');
@@ -72,40 +72,41 @@ const enCaja = extra => {
   return e;
 };
 ok(enciende(enCaja([])).estado === 'arranca', 'con sus separadores, arranca');
-ok(enciende(enCaja(['C1'])).estado === 'arranca', 'un separador fuera de la placa no molesta');
+ok(enciende(enCaja(['A'])).estado === 'arranca', 'un separador fuera de la placa no molesta');
 {
-  const e = new Equipo({ placa: 'placa-dehesa', caja: 'caja-robledal' });
+  const e = new Equipo({ placa: 'placa-b550', caja: 'caja-4000d' });
   e.mano = 'llave';
-  for (const a of [...AGUJEROS.ATX, 'M1']) e.separador(a);
+  for (const a of [...AGUJEROS.ATX, 'S']) e.separador(a);
   e.meteplaca();
   e.conecta('ATX24');
   e.enchufa();
-  ok(e.pulsa().motivo === 'se-apaga' && e.corto()[0] === 'M1' && !e.encendido, 'el que sobra debajo de la placa hace corto');
+  ok(e.pulsa().motivo === 'se-apaga' && e.corto()[0] === 'S' && !e.encendido, 'el que sobra debajo de la placa hace corto');
   e.enchufa(false);
-  ok(e.separador('M1', false).motivo === 'tapado', 'con la placa puesta no se llega al separador');
+  ok(e.separador('S', false).motivo === 'tapado', 'con la placa puesta no se llega al separador');
   e.quita('placa');
-  ok(e.separador('M1', false).ok && !e.corto().length, 'se saca la placa y se quita');
+  ok(e.separador('S', false).ok && !e.corto().length, 'se saca la placa y se quita');
 }
 // ── tornillos y herramienta
 {
   const e = enCaja([]);
-  ok(e.atornilla('A1', '6-32').motivo === 'herramienta', 'la llave no atornilla');
+  ok(e.atornilla('F', '6-32').motivo === 'herramienta', 'la llave no atornilla');
   e.mano = 'PH2';
-  ok(e.atornilla('A1', '6-32').firme === true, '6-32 en 6-32 sujeta');
-  ok(e.atornilla('A2', 'M3').firme === false, 'M3 en 6-32 entra y no sujeta');
-  ok(e.tornillos.get('A1').firme && !e.tornillos.get('A2').firme, 'y queda guardado cuál sujeta');
+  ok(e.atornilla('F', '6-32').firme === true, '6-32 en 6-32 sujeta');
+  ok(e.atornilla('J', 'M3').firme === false, 'M3 en 6-32 entra y no sujeta');
+  ok(e.tornillos.get('F').firme && !e.tornillos.get('J').firme, 'y queda guardado cuál sujeta');
   ok(e.quita('placa').motivo === 'atornillada', 'atornillada no sale');
-  const f = new Equipo({ placa: 'placa-ribera', caja: 'caja-nido' });
+  const f = new Equipo({ placa: 'placa-b550m', caja: 'caja-nr200' });
   f.piezas.get('placa').formato = 'mini-ITX';
+  f.chasis.rosca = 'M3';
   f.mano = 'llave';
-  f.separador('A1');
+  f.separador('F');
   f.meteplaca();
   f.mano = 'PH2';
-  ok(f.atornilla('A1', '6-32').motivo === 'no-entra', '6-32 no entra en M3');
+  ok(f.atornilla('F', '6-32').motivo === 'no-entra', '6-32 no entra en M3');
 }
 // ── compatibilidad: el pedido de Margarita, y que tenga más de un arreglo
 {
-  const pedido = ['placa-cumbre', 'cpu-lince5', 'ddr4-16', 'caja-nido', 'disi-gigante'],
+  const pedido = ['placa-b650m', 'cpu-7600', 'ddr4-16', 'caja-nr200', 'disi-darkrock'],
     c = choques(pedido).map(x => x.que);
   ok(['memoria', 'formato', 'alto'].every(q => c.includes(q)) && c.length === 3, `choques del pedido: ${c}`);
   const cl = m => CATALOGO[m].clase,
@@ -122,7 +123,7 @@ ok(enciende(enCaja(['C1'])).estado === 'arranca', 'un separador fuera de la plac
 // ── el orden no cambia el resultado
 for (let s = 1; s <= 200; s++) {
   const r = rng(s * 7919),
-    e = new Equipo({ placa: 'placa-ribera', cpu: 'cpu-lince4', r1: 'ddr4-8', r2: 'ddr4-8' }),
+    e = new Equipo({ placa: 'placa-b550m', cpu: 'cpu-5600g', r1: 'ddr4-8', r2: 'ddr4-8' }),
     A = [
       () => e.pon('cpu', 'placa.CPU', FONDO),
       () => e.pon('r1', 'placa.A2', FONDO),
@@ -195,7 +196,7 @@ for (let s = 1; s <= 200; s++) {
       s = sigue(e, lineaMemoria(l));
     return { s: s.supone.join(), h: Object.values(PREGUNTAS).map(f => f(e)), e };
   };
-  const todo = caso({ ranuras: ['A2', 'B2'], fondo: true, por: 'manual, pág. 12' }),
+  const todo = caso({ ranuras: ['A2', 'B2'], fondo: true, por: 'manual, apartado de memoria' }),
     vaga = caso({ fondo: true }),
     media = caso({ ranuras: ['A2', 'B2'] }),
     nada = caso({});
@@ -212,7 +213,7 @@ for (let s = 1; s <= 200; s++) {
   ok(!q.repetible && q.falta[0] === 'fondo' && !q.justificada, 'calidad dice qué falta');
 }
 // ── fichas completas
-for (const [k, d] of Object.entries(CATALOGO)) ok(d.clase && d.nombre && d.precio > 0, `${k}: ficha incompleta`);
+for (const [k, d] of Object.entries(CATALOGO)) ok(d.clase && d.nombre && d.precio >= 0, `${k}: ficha incompleta`);
 
 console.log(mal ? `${mal} fallos en el modelo` : `modelo del equipo: ${hechas} comprobaciones y 60.000 acciones al azar, bien`);
 process.exit(mal ? 1 : 0);

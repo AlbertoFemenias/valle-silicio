@@ -21,6 +21,7 @@ import {
   building,
   bike,
   moto,
+  monopatin,
   bench,
 } from './build3d.js';
 import { showcase, roadSign, warn } from './drawn.js';
@@ -745,7 +746,7 @@ export class World {
     }
     const h = (this.hero = hero());
     S.add(h);
-    this.rides = { bici: bike(), moto: moto() };
+    this.rides = { mono: monopatin(), bici: bike(), moto: moto() };
     for (const q of Object.values(this.rides)) {
       for (const w of q.w) {
         fuse(w.spin, true);
@@ -878,7 +879,7 @@ export class World {
   hats() {
     const P = this.hero.parts,
       k = !!this.me.ride;
-    P.helmet.visible = this.me.ride === 'bici';
+    P.helmet.visible = this.me.ride === 'bici' || this.me.ride === 'mono';
     P.jet.visible = this.me.ride === 'moto';
     P.tl.visible = !k;
     P.cap.visible = !k && !P.xhat;
@@ -1007,7 +1008,7 @@ export class World {
       this.nearTick(on);
       return;
     }
-    const top = m.ride === 'moto' ? 15.5 : m.ride === 'bici' ? 9.5 : 4;
+    const top = { mono: 7.8, bici: 10.5, moto: 15.5 }[m.ride] || 4;
     let fx = 0,
       fz = 0;
     if (on) {
@@ -1159,11 +1160,21 @@ export class World {
     if (m.ride) {
       const r = this.rides[m.ride];
       P.body.position.set(...r.seat);
-      P.body.rotation.x = 0.22;
-      P.A.rotation.x = P.B.rotation.x = -1.15;
-      const c = m.ride === 'bici' ? Math.sin(m.ph) * 0.45 : 0;
-      P.L.rotation.x = -1.1 + c;
-      P.R.rotation.x = -1.1 - c;
+      if (m.ride === 'mono') {
+        // de pie; al arrancar, un pie empuja
+        const e = clamp(1.4 - m.v / 4) * Math.min(1, m.v * 2);
+        P.body.rotation.x = 0.1;
+        P.A.rotation.x = -0.5;
+        P.B.rotation.x = 0.45;
+        P.L.rotation.x = 0.22;
+        P.R.rotation.x = -0.25 + Math.sin(m.ph * 1.6) * 0.8 * e;
+      } else {
+        P.body.rotation.x = 0.22;
+        P.A.rotation.x = P.B.rotation.x = -1.15;
+        const c = m.ride === 'bici' ? Math.sin(m.ph) * 0.45 : 0;
+        P.L.rotation.x = -1.1 + c;
+        P.R.rotation.x = -1.1 - c;
+      }
       for (const w of r.w) w.spin.rotation.z -= ((m.v < 0 ? -1 : 1) * mv) / r.r;
       if (r.crank) r.crank.rotation.x += mv * 1.6;
       if (r.beam) r.beam.emissiveIntensity = this.night * 6;
@@ -1646,6 +1657,7 @@ export class World {
     const N = this.night;
     this.life.update(dt, t, N);
     this.gui.tick(dt, t, N);
+    this.escenaTick?.(dt);
     this.walkTick(dt);
     this.beacon.visible = !!this.target && this.walk && !this.mode && !this.photo;
     if (this.target) {

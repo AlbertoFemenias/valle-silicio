@@ -1372,7 +1372,8 @@ export function landmarks(W) {
   // letras de la colina y dibujo en el trigo
   {
     W.hill = [];
-    'WATTVILLE'.split('').forEach((t, i) => {
+    // letras del monte: ya no llevan nombre. El del pueblo se decide al final (docs/diseno.md)
+    ''.split('').forEach((t, i) => {
       const x = 0 + i * 4.6,
         z = -70 + Math.sin(i * 0.5) * 0.6,
         g = letter(t, 5.4, '#f4f0e4');

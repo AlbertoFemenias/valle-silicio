@@ -578,15 +578,13 @@ export function building(b, W, W2 = W) {
     T(D(), 3.6, 2.45, -d - 0.13, Math.PI);
   }
   if (b.id === 'amparo')
+    // cajas de cartón y un monitor de tubo que espera turno
     add(
-      cyl(0.42, 0.36, 0.9, C.wood, w / 2 - 0.6, 0, 1, 14),
-      [0, 1, 2].map(i => {
-        const t = cyl(0.03, 0.03, 1.5, i ? C.wood : C.metal, w / 2 - 0.7 + i * 0.13, 0.5, 1, 6);
-        t.rotation.z = -0.12 + i * 0.12;
-        return t;
-      }),
-      torus(0.36, 0.09, col('#2e8a57'), -w / 2 + 0.6, 0.1, 1.1),
-      torus(0.36, 0.09, col('#efb62c'), -w / 2 + 0.6, 0.27, 1.1),
+      rbox(0.8, 0.62, 0.62, mat('#b98a56', 0.95), w / 2 - 0.75, 0, 0.85, 0.03),
+      rbox(0.6, 0.45, 0.5, mat('#c79a64', 0.95), w / 2 - 0.7, 0.62, 0.85, 0.03),
+      rbox(0.74, 0.62, 0.5, mat('#d9d0ba', 0.8), -w / 2 + 0.75, 0, 1, 0.06),
+      rbox(0.46, 0.4, 0.4, mat('#cfc5ac', 0.8), -w / 2 + 0.75, 0.1, 0.62, 0.06),
+      rbox(0.58, 0.44, 0.02, C.dark, -w / 2 + 0.75, 0.1, 1.25, 0.05),
     );
   if (b.id === 'julia')
     add(
@@ -657,6 +655,36 @@ export function bike() {
   g.crank = cr;
   g.r = 0.43;
   g.seat = [0, 0.52, -0.22];
+  g.paint = c;
+  return g;
+}
+/** Monopatín viejo, con pegatinas. */
+export function monopatin() {
+  const c = Object.assign(mat('#c7362c', 0.5), { userData: { own: true } }),
+    R = 0.06,
+    eje = z =>
+      [-1, 1].map(s => {
+        const w = wheel(R, 0.022, z);
+        w.position.set(s * 0.13, R + 0.022, z);
+        return w;
+      }),
+    W = [...eje(0.27), ...eje(-0.27)],
+    g = group(
+      ...W,
+      rbox(0.26, 0.03, 0.66, c, 0, 0.13, 0, 0.014),
+      rbox(0.24, 0.008, 0.62, C.dark, 0, 0.158, 0, 0.004),
+      [1, -1].map(s => {
+        const p = rbox(0.25, 0.03, 0.2, c, 0, 0, 0, 0.014);
+        p.position.set(0, 0.165, s * 0.41);
+        p.rotation.x = -s * 0.38;
+        return p;
+      }),
+      [0.27, -0.27].map(z => rbox(0.2, 0.05, 0.07, C.metal, 0, 0.08, z, 0.01)),
+      rbox(0.09, 0.004, 0.09, C.white, 0.02, 0.127, 0.1, 0.002),
+    );
+  g.w = W;
+  g.r = R + 0.022;
+  g.seat = [0, 0.16, 0];
   g.paint = c;
   return g;
 }

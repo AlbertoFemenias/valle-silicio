@@ -6,6 +6,13 @@ import { CATALOGO, AGUJEROS, DEBAJO } from './catalogo.js';
 export const SUELTA = 0,
   MEDIAS = 0.5,
   FONDO = 1;
+/** Lo que añade el contacto entre procesador y disipador, en °C por vatio. De más ensucia, pero apenas cambia la temperatura. */
+export const PASTA = { nada: 0.3, poca: 0.14, justa: 0.06, mucha: 0.06 };
+const PLASTICO = 0.75, // la pegatina de la base, sin quitar
+  TORCIDO = 0.12, // apretado por un lado antes que por el otro
+  LENTO = 1.25, // ventilador en un conector de caja: gira, pero no acelera con el calor
+  PARADO = 2.8, // disipador sin aire
+  AIRE = 0.02; // lo que calienta la caja cada vatio que se queda dentro
 const si = (d = {}) => ({ ok: true, ...d }),
   no = (motivo, d = {}) => ({ ok: false, motivo, ...d });
 
@@ -21,11 +28,22 @@ export class Equipo {
     this.tornillos = new Map(); // agujero → { rosca, firme }
     this.cables = { ATX24: SUELTA, EPS: SUELTA };
     this.notas = []; // lo que acabará en el informe sin que nadie lo pida
+    // Procesador y disipador en detalle. Donde no hace falta (capítulo 1), se dan por bien montados.
+    this.detalle = false;
+    this.palanca = false; // abierta
+    this.tapa = true; // la tapa protectora del zócalo
+    this.pasta = 'nada';
+    this.plastico = true;
+    this.apretados = []; // tornillos del disipador en el orden en que se han apretado: 0-1 / 3-2, como las agujas del reloj
+    this.ventilador = null; // 'CPU_FAN' | 'CHA_FAN'
+    this.rozado = false; // un cable no deja girar las aspas
+    this.doblados = new Set(); // pines torcidos (PGA)
+    this.sala = 21;
     for (const [id, modelo] of Object.entries(piezas)) this.trae(id, modelo);
   }
   trae(id, modelo) {
     if (!CATALOGO[modelo]) throw new Error('Modelo desconocido: ' + modelo);
-    this.piezas.set(id, { id, modelo, ...CATALOGO[modelo], en: null, asiento: SUELTA });
+    this.piezas.set(id, { id, modelo, ...CATALOGO[modelo], en: null, asiento: SUELTA, giro: 0 });
     return this;
   }
   pieza(id) {
@@ -66,6 +84,7 @@ export class Equipo {
     if (!this.enchufado) return 'sin-corriente';
     if (this.cables.ATX24 < FONDO) return 'no-hace-nada';
     if (this.corto().length) return 'se-apaga';
+    if (this.detalle && this.cpu?.en && !this.disipador?.en) return 'sin-disipador';
     return 'bien';
   }
   /** Separadores que tocan la placa por detrás donde no hay agujero. */
@@ -94,6 +113,12 @@ export class Equipo {
     if (p.en) return no('ya-puesta');
     if (this.ocupa(hueco)) return no('ocupado');
     if (p.encaja !== d.ofrece[k]) return no('no-encaja', { pide: p.encaja, hay: d.ofrece[k] });
+    if (this.detalle && p.clase === 'cpu') {
+      if (!this.palanca) return no('palanca-cerrada');
+      if (p.giro) return no('girada');
+      if (this.doblados.size) return no('pin-doblado');
+      asiento = MEDIAS; // hasta que se baja la palanca
+    }
     p.en = hueco;
     p.asiento = asiento;
     return si();
@@ -113,6 +138,10 @@ export class Equipo {
     const t = this.toca();
     if (t) return t;
     if (p.clase === 'placa' && this.tornillos.size) return no('atornillada');
+    if (this.detalle && p.clase === 'cpu') {
+      if (this.disipador?.en) return no('tapado', { por: this.disipador.id });
+      if (!this.palanca) return no('palanca-cerrada');
+    }
     p.en = null;
     p.asiento = SUELTA;
     return si();
@@ -122,6 +151,124 @@ export class Equipo {
     const t = this.toca();
     if (t) return t;
     this.cables[cable] = asiento;
+    return si();
+  }
+
+  // ───── procesador y disipador ─────
+  get cpu() {
+    return this.clase('cpu')[0];
+  }
+  get disipador() {
+    return this.clase('disipador')[0];
+  }
+  /** Abre o cierra la palanca del zócalo. Al cerrarla con el procesador dentro, salta la tapa protectora. */
+  muevepalanca(abrir = !this.palanca) {
+    const t = this.toca();
+    if (t) return t;
+    if (this.disipador?.en) return no('tapado', { por: this.disipador.id });
+    if (this.palanca === abrir) return no('ya-esta');
+    this.palanca = abrir;
+    const c = this.cpu;
+    if (c?.en) {
+      c.asiento = abrir ? MEDIAS : FONDO;
+      if (!abrir) this.tapa = false;
+    }
+    return si();
+  }
+  gira(id = this.cpu?.id) {
+    const p = this.pieza(id);
+    if (!p || p.en) return no('ya-puesta');
+    const t = this.toca();
+    if (t) return t;
+    p.giro = (p.giro + 1) % 4;
+    return si();
+  }
+  endereza(i) {
+    const t = this.toca();
+    if (t) return t;
+    return this.doblados.delete(i) ? si() : no('pin-bien');
+  }
+  /** cantidad: poca | justa | mucha. Con pasta vieja debajo hay que limpiar antes. */
+  ponpasta(cantidad) {
+    const t = this.toca();
+    if (t) return t;
+    if (!this.cpu?.en) return no('falta-cpu');
+    if (this.disipador?.en) return no('tapado', { por: this.disipador.id });
+    if (this.pasta !== 'nada') return no('hay-pasta');
+    if (!(cantidad in PASTA) || cantidad === 'nada') return no('no-existe');
+    this.pasta = cantidad;
+    return si();
+  }
+  limpiapasta() {
+    const t = this.toca();
+    if (t) return t;
+    if (this.disipador?.en) return no('tapado', { por: this.disipador.id });
+    if (this.pasta === 'nada') return no('ya-esta');
+    this.pasta = 'nada';
+    return si();
+  }
+  quitaplastico() {
+    const t = this.toca();
+    if (t) return t;
+    if (this.disipador?.en) return no('tapado', { por: this.disipador.id });
+    if (!this.plastico) return no('ya-esta');
+    this.plastico = false;
+    return si();
+  }
+  montadisipador() {
+    const t = this.toca(),
+      d = this.disipador,
+      c = this.cpu;
+    if (t) return t;
+    if (!d) return no('no-existe');
+    if (d.en) return no('ya-puesta');
+    if (!c?.en || c.asiento < FONDO) return no('falta-cpu');
+    if (!d.zocalos.includes(c.encaja)) return no('no-encaja', { pide: c.encaja, hay: d.zocalos });
+    d.en = 'cpu';
+    d.asiento = MEDIAS;
+    this.apretados = [];
+    return si();
+  }
+  aprieta(i) {
+    const t = this.toca(),
+      d = this.disipador;
+    if (t) return t;
+    if (!d?.en) return no('no-esta-puesta');
+    if (!(i >= 0 && i < 4) || this.apretados.includes(i)) return no('ya-esta');
+    this.apretados.push(i);
+    if (this.apretados.length === 4) d.asiento = FONDO;
+    return si();
+  }
+  /** En cruz: el segundo tornillo es el opuesto al primero, y el cuarto, el opuesto al tercero. */
+  get encruz() {
+    const [a, b, c, d] = this.apretados;
+    return this.apretados.length === 4 && Math.abs(a - b) === 2 && Math.abs(c - d) === 2;
+  }
+  desmontadisipador() {
+    const t = this.toca(),
+      d = this.disipador;
+    if (t) return t;
+    if (!d?.en) return no('no-esta-puesta');
+    d.en = null;
+    d.asiento = SUELTA;
+    this.apretados = [];
+    this.ventilador = null;
+    return si();
+  }
+  enchufaventilador(donde) {
+    const t = this.toca();
+    if (t) return t;
+    if (!this.disipador?.en) return no('no-esta-puesta');
+    if (donde !== null && !['CPU_FAN', 'CHA_FAN'].includes(donde)) return no('no-existe');
+    if (this.ventilador === donde) return no('ya-esta');
+    this.ventilador = donde;
+    return si();
+  }
+  aparta() {
+    const t = this.toca();
+    if (t) return t;
+    if (!this.rozado) return no('ya-esta');
+    this.rozado = false;
     return si();
   }
 
@@ -183,6 +330,30 @@ export class Equipo {
     if (!m.length || m.some(p => p.asiento < FONDO)) return 'DRAM';
     return null;
   }
+  /** Procesador a tope. Si llegaría al límite, baja su potencia hasta quedarse ahí, y rinde menos. */
+  termica() {
+    const c = this.cpu,
+      d = this.disipador;
+    if (!c?.en || !d?.en) return null;
+    const contacto =
+        PASTA[this.pasta] + (this.plastico ? PLASTICO : 0) + (this.apretados.length < 4 ? 0.35 : this.encruz ? 0 : TORCIDO),
+      gira = !!this.ventilador && !this.rozado,
+      aire = !gira ? PARADO : this.ventilador === 'CPU_FAN' ? 1 : LENTO,
+      R = d.r * aire + contacto + AIRE,
+      libre = this.sala + c.sostenido * R,
+      frena = libre > c.limite,
+      vatios = frena ? (c.limite - this.sala) / R : c.sostenido,
+      temp = frena ? c.limite : libre;
+    return {
+      temp: Math.round(temp),
+      subida: Math.round(temp) - this.sala,
+      vatios: Math.round(vatios),
+      rend: Math.round(100 * (vatios / c.sostenido) ** 0.4),
+      frena,
+      gira,
+      porvatio: Math.round(((Math.round(temp) - this.sala) / Math.round(vatios)) * 100) / 100,
+    };
+  }
   memorias() {
     return this.clase('memoria').filter(p => p.en);
   }
@@ -199,7 +370,13 @@ export class Equipo {
   lecturas() {
     if (!this.encendido) return { estado: this.enchufado ? 'apagado' : 'sin-corriente' };
     const luz = this.aviso();
-    return luz ? { estado: 'no-arranca', luz } : { estado: 'arranca', memoria: this.memoria() };
+    if (luz) return { estado: 'no-arranca', luz };
+    const r = { estado: 'arranca', memoria: this.memoria() };
+    if (this.detalle && this.disipador) {
+      r.calor = this.termica();
+      if (this.ventilador !== 'CPU_FAN') r.aviso = 'CPU Fan Error';
+    }
+    return r;
   }
   /** Foto del montaje, para comparar y para deshacer. */
   foto() {
@@ -208,6 +385,14 @@ export class Equipo {
       [...this.separadores].sort(),
       [...this.tornillos].sort(),
       this.cables,
+      this.palanca,
+      this.pasta,
+      this.plastico,
+      this.apretados,
+      this.ventilador,
+      this.rozado,
+      [...this.doblados],
+      this.cpu?.giro,
     ]);
   }
 }

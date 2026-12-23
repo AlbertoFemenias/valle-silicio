@@ -57,7 +57,7 @@ export const SHOP = [
       ['vaquero', 'Sombrero vaquero', 1536],
       ['chistera', 'Chistera', 2304],
       ['bombilla', 'Diadema bombilla', 2816],
-      ['corona', 'Corona del voltio', 5632],
+      ['corona', 'Corona del bit', 5632],
     ],
   ],
   [
@@ -104,7 +104,7 @@ export const SHOP = [
 ];
 export const ACH = {
   luz: ['Primeros pasos', 'Termina la primera misión'],
-  caso: ['Hasta el final', 'Termina la historia'],
+  caso: ['Hasta el final', 'Termina los capítulos 1 y 2'],
   avisos: ['Manos de confianza', 'Resuelve todos los avisos del pueblo'],
   perdido: ['Objetos perdidos', 'Pesca una bota y una llave, y devuélvelas a sus dueños'],
   ovni: ['Luces en el trigal', 'Vigila el trigal del oeste en noche cerrada'],
@@ -128,7 +128,7 @@ export const ACH = {
   vuelta: ['La vuelta al valle', 'Da una vuelta entera en tren'],
   noria: ['Vistas de altura', 'Da una vuelta completa en la noria'],
   isla: ['Tierra a la vista', 'Llega a la isla del faro'],
-  arcade: ['Récord de la casa', 'Supera a Omar en la recreativa'],
+  arcade: ['Récord de la casa', 'Supera a Lino en la recreativa'],
   manzana: ['Eureka', 'Descubre cómo cae una manzana'],
   gato: ['El gato te tolera', 'Saluda cinco veces al gato que duerme en el cuadro de la plaza'],
   estreno: ['Estreno', 'Compra algo en el bazar'],
@@ -171,8 +171,8 @@ export const RACES = {
   },
 };
 const QUIPS = [
-  'El tiempo: atardecer. Mañana, más atardecer. Aquí son muy bonitos.',
-  'Se busca bota del 42, perdida cerca del lago. Preguntad por Walter.',
+  'El tiempo lo da Nerea, desde arriba. Si no dice nada, miren por la ventana.',
+  'Las gallinas de Tino están en su sitio. Repito: están en su sitio.',
   'Se recuerda a quien haya visto un enanito: nosotros tampoco sabemos nada.',
 ];
 
@@ -290,7 +290,7 @@ export function makeFun(X) {
     F.ach('cromo1');
     if (s.cards.length >= CARDS.length) F.ach('cromos');
     const m = el(
-      `<div class="modal"><div class="cromo paper"><span class="dymo b">Cromo ${i + 1} de ${CARDS.length}</span>${portrait(i)}<h2>${esc(c.n)}</h2><small>${c.y}</small><p>${esc(c.t)}</p><button class="btn x2">Al álbum (+5 ${bolt})</button></div></div>`,
+      `<div class="modal"><div class="cromo paper"><span class="dymo b">Cromo ${i + 1} de ${CARDS.length}</span>${portrait(i)}<h2>${esc(c.n)}</h2><small>${c.y}</small><p>${esc(c.t)}</p><button class="btn x2">Al álbum (+512 B)</button></div></div>`,
     );
     const g = () => {
       m.remove();
@@ -590,7 +590,8 @@ export function makeFun(X) {
     requestAnimationFrame(step);
   };
   // ── recreativa
-  F.arcade = () => {
+  F.setBusy = v => (busy = v);
+  F.arcade = despues => {
     if (busy) return;
     busy = 'arcade';
     W.frozen = true;
@@ -600,6 +601,7 @@ export function makeFun(X) {
       c = m.querySelector('canvas'),
       x = c.getContext('2d');
     let on2 = true,
+      mejor = 0,
       st = 'menu',
       ln = 1,
       px = 120,
@@ -613,9 +615,9 @@ export function makeFun(X) {
     const LX = [60, 120, 180],
       hi = () =>
         [
-          ['OMAR', 400],
-          ['WALTER', 260],
-          ['VOLTIO', 90],
+          ['LINO', 400],
+          ['TINO', 260],
+          ['EL GATO', 90],
           [(S().name || 'TÚ').toUpperCase().slice(0, 9), S().arc || 0],
         ].sort((a, b) => b[1] - a[1]);
     const go = d => {
@@ -650,11 +652,13 @@ export function makeFun(X) {
     const quit = () => {
       fin?.();
       on2 = false;
+      const hecho = despues && st !== 'menu';
       busy = null;
       W.frozen = false;
       removeEventListener('keydown', kd, true);
       m.remove();
       X.refresh();
+      despues?.(hecho ? Math.max(1, mejor) : null);
     };
     m.close = quit;
     on(m, '.x', quit);
@@ -677,6 +681,7 @@ export function makeFun(X) {
       snd.play.trip();
       const s = S(),
         n = Math.floor(sc);
+      mejor = Math.max(mejor, n);
       if (n > (s.arc || 0)) {
         s.arc = n;
         const g = Math.min(20, Math.floor(n / 40)) * 64;
@@ -802,7 +807,7 @@ export function makeFun(X) {
         x.fillRect(14, 50, 212, 176);
         T(st === 'over' ? 'SIN CORRIENTE' : 'ELECTRÓN', 120, 82, 30, '#ffc06a');
         hi().forEach(([n, q], i) => {
-          const me = n !== 'OMAR' && n !== 'WALTER' && n !== 'VOLTIO';
+          const me = n !== 'LINO' && n !== 'TINO' && n !== 'EL GATO';
           T(`${i + 1}. ${n}`, 44, 110 + i * 21, 17, me ? '#6fdcff' : '#e6d8bd', 'left');
           T(q, 196, 110 + i * 21, 17, me ? '#6fdcff' : '#e6d8bd', 'right');
         });
@@ -817,6 +822,8 @@ export function makeFun(X) {
   };
   // ── carreras
   F.race = k => {
+    if (!S().bici && !S().all && !(S().rides > 1))
+      return toast('Aquí se corre en bici o en minimoto. En monopatín, mejor que no.', null, false, 5000);
     const r = RACES[k],
       s = S(),
       v = W.me.ride;
@@ -1059,13 +1066,13 @@ export function makeFun(X) {
       await say(
         cyc('cabina', [
           [
-            '«Compañía eléctrica. Si no tiene luz, pulse uno.»',
-            '«Si no ve los números porque no tiene luz… espere a que amanezca.»',
+            '«Servicio técnico. Si su ordenador no enciende, pulse uno.»',
+            '«Si ya ha pulsado uno, pruebe a apagar y volver a encender.»',
           ],
-          ['«¿Sí? ¿Quién es?» Es Amparo. Está a veinte metros. Os saludáis por la ventana.'],
+          ['«¿Sí? ¿Quién es?» Es Reme. Está a veinte metros. Os saludáis por la ventana.'],
           ['«Le habla el servicio de la hora. Son las… en punto.»', 'Miras el reloj de la estación. No dice lo mismo.'],
           ['Comunica. Luego comunica más deprisa. Luego suena un «miau» y cuelgan.'],
-          ['«Ha llamado al contestador de Walter. Si es por la bota, deje mensaje.»'],
+          ['«Ha llamado al contestador de Tino. Si es por las gallinas, ya lo sé.»'],
         ]),
       );
     },
@@ -1101,7 +1108,7 @@ export function makeFun(X) {
           ['Un enanito de jardín con casco de obra. No parpadea.', 'Tú tampoco.'],
           ['¿Este no estaba en otro sitio?', 'Lleva un destornillador. Eso no lo recordabas.'],
           ['Te das la vuelta. Te vuelves a dar la vuelta. Sigue ahí. De momento.'],
-          ['En la peana pone: «Electricista de guardia. No molestar».'],
+          ['En la peana pone: «Soporte técnico. Pruebe a reiniciar».'],
         ]),
       );
       if (s.gn >= 3) F.ach('gnomo');
@@ -1172,12 +1179,12 @@ export function makeFun(X) {
       'Da una vuelta cada once segundos. Así los barcos saben qué faro es sin preguntar.',
     ],
     granja: [
-      'Muuu. La valla no está electrificada: aquí las vacas son de confianza.',
-      'Desde arriba, el trigo del oeste dibuja algo raro. ¿Una serpiente? ¿Una… resistencia?',
+      'Muuu. La valla no lleva alarma: aquí las vacas son de confianza.',
+      'Desde arriba, el trigo del oeste dibuja algo raro. ¿Una serpiente?',
     ],
     camping: [
-      'El fuego calienta sin enchufe. Un radiador hace lo mismo con corriente: la hace pasar por una resistencia.',
-      'Se oyen grillos, el río y, muy a lo lejos, un zumbido de 50 hercios.',
+      'El fuego calienta sin ventilador. Un procesador a tope también, y ese sí lo necesita.',
+      'Se oyen grillos, el río y, muy a lo lejos, un ventilador.',
     ],
   };
   F.use = async id => {
@@ -1198,7 +1205,7 @@ export function makeFun(X) {
     }
     if (id === 'noria' || id === 'cisne') {
       if (W.dark) {
-        toast('Sin luz no hay feria. Primero, el cuadro.', null, false, 3500);
+        toast('Está cerrado.', null, false, 3500);
         return;
       }
       W.life.board(id);
@@ -1238,7 +1245,7 @@ export function makeFun(X) {
       );
       await X.talk([
         ['narr', '¡Toc! Justo en la cabeza.'],
-        ['narr', 'Se te ocurre algo sobre por qué las cosas caen… pero de eso ya se encargó Newton. Lo tuyo son los voltios.'],
+        ['narr', 'Se te ocurre algo sobre por qué las cosas caen… pero de eso ya se encargó Newton. Lo tuyo son los tornillos.'],
       ]);
       W.frozen = false;
       F.ach('manzana');
@@ -1304,22 +1311,22 @@ export function makeFun(X) {
 }
 /** Retrato de cromo: silueta de época dibujada con cuatro formas. */
 const LK2 = [
-  ['#d9b48c', '#e9e4d8', 1, '#c9a04a', 'toga'],
-  ['#e8c4a0', '#b9b2a6', 0, '#6b4a2e', 'gafas'],
-  ['#e0b48c', '#d8d4cc', 0, '#4a5f7f', ''],
-  ['#e8c4a0', '#5a4636', 0, '#7f3b3b', ''],
-  ['#e0b48c', '#8a7a68', 0, '#3b4f6b', ''],
-  ['#eac8a8', '#6b5238', 0, '#2f4a3f', ''],
-  ['#e0b48c', '#4a3526', 0, '#5a3b5f', ''],
-  ['#e8c4a0', '#7a6248', 0, '#3a3f4c', ''],
-  ['#e8c4a0', '#8f8a82', 0, '#2f3a4f', ''],
-  ['#e0b48c', '#c9c4ba', 0, '#5f3b2a', ''],
-  ['#e8c4a0', '#4f3a2a', 1, '#33453f', ''],
-  ['#eac8a8', '#3a2a1f', 2, '#2b3342', ''],
-  ['#eac8a8', '#2f221a', 3, '#7a3b4f', ''],
-  ['#e4bd98', '#17120f', 2, '#22262e', ''],
-  ['#8f5d3c', '#1d1714', 2, '#3a4a5f', ''],
-  ['#eac8a8', '#5a4030', 3, '#33588f', 'gafas'],
+  ['#f0cbb0', '#6b5a4a', 0, '#2b2f3f', ''],
+  ['#f0c3a0', '#3a2418', 3, '#7a3f6b', ''],
+  ['#e6b796', '#4a4340', 3, '#5a6f4a', 'gafas'],
+  ['#f0cbb0', '#8a8a86', 3, '#22314f', 'gafas'],
+  ['#e8b48c', '#2a1c18', 4, '#5a4a38', ''],
+  ['#f0cbb0', '#1a1a1d', 3, '#8d2f4a', ''],
+  ['#e8b48c', '#5a4a3a', 4, '#3a4458', ''],
+  ['#e8b996', '#8a8a86', 4, '#33415a', 'gafas'],
+  ['#e8b996', '#b9b4ac', 4, '#2f6fbf', 'gafas'],
+  ['#e8b48c', '#6b4a2e', 3, '#c9702e', 'gafas'],
+  ['#d9a47c', '#4a4340', 4, '#23304a', 'gafas'],
+  ['#f0cbb0', '#c79a4a', 3, '#3aa6a0', ''],
+  ['#f0cbb0', '#8a8a86', 3, '#7a4fb5', 'gafas'],
+  ['#f0cbb0', '#b98a4a', 3, '#2e8a57', ''],
+  ['#e8b48c', '#c9b48a', 4, '#33415a', ''],
+  ['#e8b48c', '#8a6a3a', 4, '#4a8f8a', 'gafas'],
 ];
 const portrait = i => {
   const [sk, h, b, c, x] = LK2[i];

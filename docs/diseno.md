@@ -812,7 +812,7 @@ Sin navegador, para cada equipo del juego:
 - Todo informe que se pueda escribir, bueno o malo, lleva a un final sin bloqueo.
 
 ### 13.9 El equipo gemelo
-Marcas inventadas, estándares reales: zócalo AM5, placa micro-ATX, DDR5 2×16 GB con perfil EXPO a 6000, CPU de 65 W de TDP, disipador de torre, M.2 PCIe 4.0 de 1 TB, gráfica mediana con conector PCIe de 8 pines y fuente de 650 W. El del mostrador, más viejo, es DDR4.
+Piezas reales, para que se puedan buscar en internet: ASUS TUF GAMING B650M-PLUS, AMD Ryzen 5 7600, 2 × 16 GB Crucial DDR5-5600 y be quiet! Pure Rock 2. En la mesa la memoria trabaja a 5200, lo que admite de serie ese procesador; el perfil rápido se enseña en el capítulo 5. El del mostrador, el viejo de Nerea y el de Jaime: ASUS TUF GAMING B550M-PLUS con Ryzen 5 5600G (tiene gráfica integrada; un 5600 o un 3600 no la tienen). Precios y °C por vatio son de ejemplo.
 
 ---
 
@@ -913,6 +913,9 @@ El TDP tampoco es el consumo máximo: una CPU puede gastar más de forma sosteni
 
 ---
 
+### Buscar en internet
+Idea de Alberto: el juego, en algunos momentos, no da el dato y manda a buscarlo. Dice qué escribir, de qué web fiarse y cómo se llama la línea en la ficha. Sale en la 1.3 (altura del Dark Rock Pro 5) y en la 2.4 (temperatura máxima del Ryzen 5 7600), y hay doce búsquedas en el modo estudio. Sin internet se pide la ficha de cartón de Reme, que cuenta como pista. Cada misión acaba además con algo que buscar.
+
 ## 17. Fuentes
 
 - Tornillos y separadores: [Computer case screws](https://www.wikiwand.com/en/articles/Jackposts), [CGDirector](https://www.cgdirector.com/motherboard-standoffs-guide)
@@ -931,3 +934,5 @@ El TDP tampoco es el consumo máximo: una CPU puede gastar más de forma sosteni
 - Condensación: [IBM](https://www.ibm.com/docs/P9ESS/p9ebe/p9ebe_acclimation.htm)
 
 **Por contrastar antes de escribir su misión:** velocidades de disco y perfiles de memoria del catálogo, luces de aviso y su orden, polaridad del panel frontal, conector de la bomba, requisitos de TPM y arranque seguro, margen recomendado de la fuente, y los valores SMART que se enseñen.
+
+Fichas de las piezas (consultadas el 23/12/2026): [manual de la ASUS TUF GAMING B650M-PLUS](https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/TUF_GAMING_B650M-PLUS/E20198_TUF_GAMING_B650M-PLUS_UM_WEB.pdf) y fichas de asus.com, amd.com, bequiet.com, coolermaster.com y corsair.com de cada modelo.
