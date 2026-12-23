@@ -113,7 +113,7 @@ export function aFichero(save, hoy = new Date()) {
         .normalize('NFD')
         .replace(/[^a-zA-Z0-9]+/g, '')
         .toLowerCase() || 'aprendiz'
-    }-${hoy.toISOString().slice(0, 10)}.json`,
+    }-${hoy.toLocaleDateString('sv-SE')}.json`,
     texto: JSON.stringify({ juego: CLAVE, version: VERSION, guardada: hoy.toISOString(), suma: suma(partida), partida }, null, 1),
   };
 }

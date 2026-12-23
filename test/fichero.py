@@ -19,6 +19,7 @@ async def main():
         await b.close()
         b, pg = await abre(p, errores=errores)
         async def elige(ruta):
+            await pg.wait_for_timeout(400)  # dos clics seguidos en el mismo botón cuentan como uno
             async with pg.expect_file_chooser() as c: await pg.click('#title .abre')
             await (await c.value).set_files(str(ruta))
         malo = tmp / 'malo.json'; malo.write_text(f.read_text()[:150])

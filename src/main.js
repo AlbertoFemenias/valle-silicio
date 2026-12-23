@@ -46,11 +46,23 @@ const el = (html, parent = ui) => {
   parent.append(n);
   return n;
 };
+let ultimo = null,
+  cuando = 0;
 const on = (n, sel, f) => {
   const q = sel ? n.querySelector(sel) : n;
   q?.addEventListener('click', e => {
     e.stopPropagation();
-    if (fading) return;
+    // con el ratón, el botón no se queda el foco: si no, Espacio lo volvería a pulsar en vez de saltar
+    if (e.detail) q.blur();
+    // un doble clic cuenta como uno: el segundo no repite, ni pulsa lo que acaba de aparecer debajo
+    if (
+      fading ||
+      !q.isConnected ||
+      ((q === ultimo || e.detail > 1) && !q.closest('.pho,.mg,.race') && e.timeStamp - cuando < 320)
+    )
+      return;
+    ultimo = q;
+    cuando = e.timeStamp;
     snd.start();
     snd.play.ui();
     f(e);
@@ -622,6 +634,7 @@ let mini,
   miniT = 0,
   wp = null;
 function hub(at) {
+  document.body.classList.remove('perdida');
   clearUi();
   show('world');
   world.look(null);
@@ -1172,9 +1185,11 @@ const close = (m, f) => {
     m.remove();
     f?.();
   };
+  const t0 = performance.now();
   on(m, '.x', g);
+  // pulsar fuera cierra, salvo que sea el segundo clic del doble clic que la ha abierto
   m.addEventListener('pointerdown', e => {
-    if (e.target === m) g();
+    if (e.target === m && performance.now() - t0 > 400) g();
   });
   m.close = g;
 };
@@ -1355,6 +1370,7 @@ function benchUi(vis) {
     }),
   );
   on(t, '.out', () => {
+    if (B?.done) return; // ya está hecha: falta un momento para la libreta
     run++;
     B = null;
     fade(() => hub(l.at || GUIA));
@@ -1486,6 +1502,7 @@ function askBox(box, q) {
       box.querySelector('.hueco'),
       q,
       v => {
+        if (!B?.ready) return;
         const ok = B.answer(v);
         if (!ok) {
           snd.play.no();
@@ -1493,7 +1510,7 @@ function askBox(box, q) {
         }
         return ok;
       },
-      () => B.act(['ficha']),
+      () => B?.act(['ficha']),
     );
   } else if (q.options) {
     box.innerHTML = `<div>${esc(q.q)}</div><div class="opts">${mezcla(q.options)
@@ -1514,6 +1531,7 @@ function askBox(box, q) {
     box.innerHTML = `<div>${esc(q.q)}</div><form class="in"><input inputmode="decimal" autocomplete="off" aria-label="Respuesta en ${esc(q.unit)}"><b>${esc(q.unit)}</b><button class="btn pap">OK</button></form><div class="fb"></div>`;
     box.querySelector('form').onsubmit = e => {
       e.preventDefault();
+      if (!B?.ready) return;
       const i = box.querySelector('input'),
         n = readNum(i.value),
         g = typeof q.value === 'function' ? q.value(B) : q.value;
@@ -1571,7 +1589,7 @@ async function stage(me) {
         );
       p.querySelectorAll('.opt').forEach(b =>
         on(b, null, () => {
-          B.predict(+b.dataset.i);
+          B?.predict(+b.dataset.i);
           p.remove();
           toast('Apostado. Ahora compruébalo.', null, false, 2600);
           r();
@@ -1657,6 +1675,7 @@ async function event(type, d) {
       );
     work(true);
     await wait(500);
+    if (me !== run || !B) return; // ha salido en ese medio segundo
     // al repetir una misión perdida, lo ya oído no se repite
     if (!(visto[B.level.id] > i)) await talk(st.say || []);
     if (me !== run) return;
@@ -2033,8 +2052,9 @@ function phone(who) {
       m.remove();
       if ($('#hub')) hub();
     };
+  const t0 = performance.now();
   m.addEventListener('pointerdown', e => {
-    if (e.target === m) out();
+    if (e.target === m && performance.now() - t0 > 400) out();
   });
   m.close = out;
   const by = w => CHATS.filter(c => c.who === w && chatSt(c)),
@@ -2158,15 +2178,20 @@ function bajar(url, filename) {
 
 // ───── arranque ─────
 addEventListener('keydown', e => {
+  // Ctrl+R, Ctrl+P y compañía son del navegador
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.tagName === 'INPUT' || fading || fun?.busy() === 'arcade') return;
   const k = e.key;
+  if (e.repeat && k !== 'Enter' && k !== ' ') return;
   if ((k === ' ' || k === 'Enter') && dlg && !e.target.closest?.('button')) {
     e.preventDefault();
     dlg.go?.();
   } else if (k === 'Escape') {
     const m = $('.modal');
-    if (m && m.querySelector('.x')) m.querySelector('.x').click();
+    // con una ventana abierta, Escape es para ella: nunca para lo que hay detrás
+    if (m) (m.querySelector('.x') || m.querySelector('.n') || m.querySelector('.sal'))?.click();
     else if (pop) closePop();
+    else if (world?.mode?.can?.()) world.mode.exit();
     else $('#tools .out')?.click();
   } else if (/^[mqc]$/i.test(k) && $('.modal') && $('#hub') && !dlg) $('.modal .x')?.click();
   else if ($('#hub') && !$('.modal') && !dlg && !world.frozen && !fun.busy() && /^[etnbmqcrph]$/i.test(k)) {

@@ -1,8 +1,9 @@
 """Un trasto con ratón: pulsa cualquier cosa en cualquier momento, desde partidas en puntos distintos. Busca errores, pantallas sin salida y botones que no caben.
-   python3 test/trasto.py [semillas] [pasos]"""
+   python3 test/trasto.py [semillas] [pasos] [semilla inicial] [doble]   (doble: hace doble clic en todo)"""
 import asyncio, random, sys
 from nav import abre, async_playwright, fin
 errores = []
+DOBLE = 'doble' in sys.argv
 N, PASOS = int((sys.argv + ['6'])[1]), int((sys.argv + ['6', '220'])[2] if len(sys.argv) > 2 else 220)
 MIRA = r'''() => { const v = [...document.querySelectorAll('#ui button, #ui a.btn, #ui input')].filter(b => { const r = b.getBoundingClientRect(), s = getComputedStyle(b); return r.width && s.visibility !== 'hidden' && !b.disabled && b.closest('#ui'); });
   const M = [...document.querySelectorAll('.modal')].at(-1), L = v.filter(b => !M || M.contains(b));
@@ -25,7 +26,7 @@ async def uno(p, sem):
         if nada > 25: await E('__cdw.draw()'); await pg.screenshot(path=f'/tmp/trasto{sem}.png'); mios.append(f'pantalla sin nada que hacer tras {traza[-6:]}'); break
         d = r.random()
         if d < .55 and s['n']:
-            t = await E(r'''k => { const M = [...document.querySelectorAll('.modal')].at(-1), L = [...document.querySelectorAll('#ui button, #ui a.btn')].filter(b => b.getBoundingClientRect().width && !b.disabled && (!M || M.contains(b)) && b.tagName !== 'A' && !/ju2|abre|\bab\b/.test(b.className)); const b = L[Math.floor(k * L.length)]; if (!b) return ''; const t = b.className + '|' + b.textContent.trim().slice(0, 40); b.click(); return t; }''', r.random())
+            t = await E(r'''([k, doble]) => { const M = [...document.querySelectorAll('.modal')].at(-1), L = [...document.querySelectorAll('#ui button, #ui a.btn')].filter(b => b.getBoundingClientRect().width && !b.disabled && (!M || M.contains(b)) && b.tagName !== 'A' && !/ju2|abre|\bab\b/.test(b.className)); const b = L[Math.floor(k * L.length)]; if (!b) return ''; const t = b.className + '|' + b.textContent.trim().slice(0, 40); b.click(); if (doble === 1) b.click(); if (doble === 2) setTimeout(() => b.click(), 60); return t; }''', [r.random(), r.randrange(3) if DOBLE else 0])
             traza.append(t)
         elif d < .68: k = r.choice(['Escape', 'Enter', 'e', 'm', 't', 'n', 'q', 'c', 'b', 'p', 'r', ' ', 'h', 'x']); traza.append('tecla ' + k); await pg.keyboard.press(k)
         elif d < .84: x, y = r.randrange(ancho[0]), r.randrange(ancho[1]); traza.append(f'clic {x},{y}'); await pg.mouse.click(x, y)
@@ -33,6 +34,8 @@ async def uno(p, sem):
         elif d < .95: await E("() => { const i = document.querySelector('#ui form input'); if (i) { i.value = ['12', '51,2', 'hola', '', '-3', '1e99', '<b>x</b>'][Math.floor(Math.random() * 7)]; i.form.requestSubmit(); } }"); traza.append('formulario')
         else: await pg.keyboard.down('w'); await E('s => H.T(s)', r.random() * 2); await pg.keyboard.up('w')
         await E('s => H.T(s)', r.random() * .4); await pg.wait_for_timeout(r.randrange(0, 90))
+        m = await E("() => { const s = __cdw.save, o = []; if (!(s.sp >= 0) || !Number.isInteger(s.sp)) o.push('dinero raro: ' + s.sp); for (const k of ['cards', 'own', 'spk']) if (new Set(s[k]).size !== s[k].length) o.push(k + ' repetido: ' + s[k]); if (document.querySelectorAll('.modal').length > 1) o.push('dos ventanas a la vez: ' + [...document.querySelectorAll('.modal')].map(m => m.innerText.slice(0, 40)).join(' / ')); if (document.querySelectorAll('#work').length > 1 || document.querySelectorAll('#hub').length > 1 || document.querySelectorAll('#dlg').length > 1) o.push('interfaz repetida'); return o; }")
+        for x in m: mios.append(f'{x} tras {traza[-2:]}')
         if any('ERR' in m or 'annot' in m or 'undefined' in m or 'not a' in m for m in mios): mios.append(f'  semilla {sem}, paso {i}, venía de {traza[-8:]}'); break
     u = [*dict.fromkeys(mios)]; print(f'  semilla {sem} {ancho}: {i + 1} pasos, {len(u)} cosas', flush=True); errores.extend(u[:8]); await b.close()
 async def main():

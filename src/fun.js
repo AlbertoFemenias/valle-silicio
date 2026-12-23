@@ -984,6 +984,7 @@ export function makeFun(X) {
       fl.classList.remove('go');
       void fl.offsetWidth;
       fl.classList.add('go');
+      document.querySelector('#dip')?.closest('.modal').remove();
       const u = c.toDataURL('image/jpeg', 0.92),
         m = el(
           `<div class="modal"><div class="sheet paper" id="dip"><button class="x" aria-label="Cerrar">×</button><img alt="Tu foto" src="${u}"><div style="display:flex;gap:10px;margin-top:14px;align-items:center"><button class="btn dl">Descargar</button><span style="color:var(--mute);font-size:16px">Si no se descarga, pulsa la imagen con el botón derecho y guárdala.</span></div></div></div>`,
@@ -1146,8 +1147,9 @@ export function makeFun(X) {
     };
     m.close = g;
     on(m, '.x', g);
+    const t0 = performance.now();
     m.addEventListener('pointerdown', e => {
-      if (e.target === m) g();
+      if (e.target === m && performance.now() - t0 > 400) g();
     });
     let ok = false;
     m.querySelectorAll('.opt').forEach(b =>

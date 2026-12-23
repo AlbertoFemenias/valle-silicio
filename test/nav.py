@@ -11,7 +11,7 @@ AYUDA = r'''() => { const G = __cdw, W = G.world, m = W.me; window.H = {
 async def abre(p, ancho=1280, alto=720, errores=None):
     b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = await b.new_page(viewport={'width': ancho, 'height': alto})
-    pg.on('pageerror', lambda e: (errores if errores is not None else []).append(str(e)) or print('ERROR', e))
+    pg.on('pageerror', lambda e: print(getattr(e,'stack','')[:700]) or (errores if errores is not None else []).append(str(e)) or print('ERROR', e))
     await pg.add_init_script('window.__hold=true;window.__cdwtest=true')
     await pg.goto('file://' + str(RAIZ / 'dist/index.html'))
     await pg.wait_for_selector('body[data-ready]', timeout=90000)
