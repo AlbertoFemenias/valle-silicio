@@ -12,7 +12,9 @@ Llegas en el último tren de la tarde para pasar un mes a prueba en **Se Arregla
 
 Esa noche la nieve corta el camino del puerto; el tren, por abajo, sigue pasando. Arriba, en el refugio, se queda **Nerea**, que hace el parte del tiempo del valle. Su ordenador está en las últimas. Antes de la nevada, Reme le subió una caja con piezas para uno nuevo y se quedó otra **igual** en la tienda. Pero se equivocó al repartir: **las piezas están arriba y los manuales, abajo**. Os une la radio, y una cosa más: la vía pasa por debajo del refugio, así que Nerea puede dejar caer una saca al tren. **Las cosas bajan, pero no suben.**
 
-Mientras tanto, **TodoListo** ofrece al pueblo ordenadores cerrados, iguales para todos y con un precinto que no se puede abrir. En la fiesta del pueblo se vota quién equipa el aula de la escuela.
+**Es un pueblo de aficionados.** Aquí todo el mundo tiene un proyecto con el ordenador: quien juega, quien dibuja, quien mide estrellas. Saben muchísimo **de lo suyo** y muy poco de lo que hay dentro de la caja. Una vez al año, en **la Muestra**, cada cual enseña lo que ha hecho.
+
+Mientras tanto, **TodoListo** ofrece al pueblo ordenadores cerrados, con un precinto que no se puede abrir e **iguales para todos**, justo donde no hay dos personas que hagan lo mismo. En la Muestra se vota quién equipa el aula de la escuela.
 
 ### Los dos hilos
 
@@ -58,6 +60,35 @@ Propongo cambiar los nombres heredados de Wattville, que eran guiños a la elect
 | **Radia** | Gasolinera | Se sabe todas las rutas | Radia Perlman | Becky |
 | **Simón** | Bazar | Todo lo que vende es «universal» | — | se queda |
 | **Bruno** | Furgoneta de TodoListo | Simpático y convencido. No sabe qué hay dentro | — | nuevo |
+
+### Lo que hace cada cual, y lo que pide su equipo
+
+Cada afición necesita algo distinto. Así se aprende a **elegir**: no existe el mejor ordenador, existe el mejor para alguien.
+
+| Quién | Su afición | Lo que le preocupa | Lo que pide a su equipo | Misiones |
+| --- | --- | --- | --- | --- |
+| **Nerea** | Ciencia: un modelo propio para predecir la nieve | Acertar cuando importa | Núcleos y memoria | la radio |
+| **Lino** | Juegos y directos | Que por fin le vea alguien más que su madre | Gráfica | 4.3, 4.5, 7.2 |
+| **Ada** | Restaura películas del pueblo | Que no se pierdan con las cintas | Discos rápidos y grandes | 3.2, 4.6 |
+| **Hedy** | Graba los sonidos del valle | El ruido que nadie oye menos ella | Silencio | 5.4 |
+| **Margarita** | Dibuja a píxeles, y luego lo hornea | Creer que lo suyo es arte | Memoria y buen color | 1.3, 3.3 |
+| **Radia** | Mapas en 3D con fotos de su dron | Los caminos que ya nadie anda | Memoria y procesador | 3.5, 5.2 |
+| **Gracia** | Fotografía el cielo de noche | Dormir, a veces | Procesador y espacio | 5.3, 7.4 |
+| **Ángela** | Programa juegos con su clase | Que nadie se quede sin silla | Que dure y se repare | 3.4, 8.1 |
+| **Claudio** | Modela peinados en 3D | Que se los pidan de verdad | Gráfica modesta y buena red | 4.4 |
+| **Tino** | Robots caseros. El del gallinero tiene opiniones | Terminar algo | Que aguante a Tino | 1.4, 4.6 |
+| **Simón** | Música con consolas viejas | Que vuelvan los clientes | Conectores raros | sin misión propia |
+| **Jaime** | Ninguna. Los ordenadores no le gustan | Que le dejen en paz | Que cobre cafés | 2.3 |
+| **Reme** | Guarda los manuales de todo el valle | A quién dejárselos | Nada: papel | la guía |
+| **Bruno** | Dice que no tiene. Descubre que es montar | No saber qué vende | — | 6.1, 7.5 |
+
+**Jaime** hace falta: si a todos les gustase, sonaría falso. En la Muestra resulta que lleva treinta años apuntando a mano el tiempo de cada mañana, y el modelo de Nerea acierta gracias a eso.
+
+**Cada historia tiene tres momentos:** lo que quiere hacer y no puede, el arreglo, y lo que hace con ello. El tercero se ve en el pueblo: el dibujo en las galletas, el mapa en la gasolinera, la canción en la radio.
+
+**Sin atosigar.** Todos tienen preguntas, pero llegan de una en una: nunca hay más de un mensaje pendiente. Quien quiera más, se para a hablar, y ahí hay historia, no materia escondida.
+
+**Sin tópicos.** Ni edad ni género dicen a qué se dedica nadie.
 
 **Cuidado con Nerea.** Nunca es torpe. Hace justo lo que pone el informe y, cuando algo falta, lo dice: «Aquí no ponía nada, así que he usado las dos primeras». Falla el papel, no ella. Y a veces es ella quien da con la causa.
 
@@ -142,7 +173,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Error:** montar primero y mirar después.
 
 **1.4 Uno de más** · Lupa · CA2.3
-- **Pasa:** Tino ha montado un equipo y se apaga nada más encender. «Le puse un tornillo de más, por si acaso».
+- **Pasa:** Tino ha montado el equipo que mueve su robot del gallinero y se apaga nada más encender. «Le puse un tornillo de más, por si acaso».
 - **Descubre:** los separadores van solo donde la placa tiene agujero. Uno de más toca por detrás y hace cortocircuito.
 - **Reto:** sacar la placa, comparar sus agujeros con la bandeja, quitar el que sobra y usar el tornillo que dice el manual del chasis.
 - **Error:** «por si acaso» en una placa base. Forzar un tornillo de otra rosca.
@@ -198,13 +229,13 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Se ve la película:** una Reme joven subiendo el primer ordenador al refugio con la madre de Nerea.
 
 **3.3 El disco que hace ruido** · Medir · CA2.5, 2.7
-- **Pasa:** el ordenador de Margarita suena a grillo. Dentro están las recetas de su abuela.
+- **Pasa:** el ordenador de Margarita suena a grillo. Dentro están sus dibujos y las recetas de su abuela.
 - **Descubre:** un disco avisa antes de morir (SMART). Lo primero es copiar, y cuánto se tarda se puede calcular.
 - **Reto:** leer el aviso, montar el disco nuevo de 3,5" con sus tornillos y sus dos cables, y elegir por dónde copiar para acabar antes de que cierre la panadería.
 - **Error:** repararlo antes de copiar. Conectar datos y olvidar la corriente.
 
 **3.4 Diez tornillos** · Tornillos · CA2.3, 2.5, 2.7
-- **Pasa:** el portátil de Ángela da el mismo aviso que el de Margarita. Esta vez lo reconoces tú. Dentro están las notas de todo el curso.
+- **Pasa:** el portátil de Ángela da el mismo aviso que el de Margarita. Esta vez lo reconoces tú. Dentro está el juego que su clase lleva todo el curso programando.
 - **Descubre:** un portátil no se abre a la fuerza: si no cede, queda un tornillo.
 - **Reto:** copiar primero. Dibujar el mapa de tornillos al sacarlos, encontrar los que están bajo las gomas, **desconectar la batería**, cambiar disco y memoria (SO-DIMM) y devolver cada tornillo a su sitio.
 - **Error:** hacer palanca, mezclar tornillos largos y cortos, abrir antes de copiar.
@@ -337,7 +368,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Error:** arreglar una cosa y romper otra sin medir.
 
 **7.3 Por carta** · Medir · CA2.7, 2.8
-- **Pasa:** un observatorio de otro valle manda una hoja con números y una foto. No hay teléfono. Lo resuelves en el vagón de correo, mientras el tren da la vuelta al valle.
+- **Pasa:** un observatorio de otro valle, con el que Gracia se escribe, manda una hoja con números y una foto. No hay teléfono. Lo resuelves en el vagón de correo, mientras el tren da la vuelta al valle.
 - **Pone a prueba:** leer medidas sin tocar el equipo. **Hay tres fallos a la vez**, y uno tapa a otro.
 - **Reto:** decir qué está mal, qué número lo demuestra y en qué orden arreglarlo. Se contesta con un informe, y al volver el tren trae las medidas nuevas.
 - **Error:** quedarse con el primer fallo.
@@ -370,7 +401,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Error:** los tuyos. El juego recuerda en qué fallaste antes y te lo pregunta.
 
 **8.3 ¿Y cómo lo sabes?** · Mostrador · CA2.8
-- **Pasa:** la fiesta. Cada vecino hace una pregunta sobre lo suyo. Sale la película de Ada.
+- **Pasa:** la Muestra. Cada cual enseña su proyecto, hecho con el equipo que le arreglaste, y te pregunta por el aula desde lo suyo: Hedy, si hará ruido; Ada, si cabrá todo; Jaime, cuánto cuesta. Se proyecta la película.
 - **Descubre:** que tienes las respuestas escritas.
 - **Reto:** contestar señalando la línea o la medida **de tu informe** que lo demuestra.
 - **Error:** «porque sí». Se descarga el informe.
