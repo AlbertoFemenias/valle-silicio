@@ -98,7 +98,7 @@ En el móvil hay una pestaña **Gente**. Al conocer a alguien aparece su ficha: 
 | **Reme** | Abrió la tienda con un destornillador prestado. Aún lo guarda y aún no lo ha devuelto. Apunta todo en fichas de cartón. | Se jubila para viajar en tren. Nunca ha pasado de la segunda parada. |
 | **Nerea** | Subió al refugio para un invierno y lleva cuatro. Habla con la estufa. Dice que la estufa empezó. | Su madre subió el primer ordenador, con Reme, en 1998. Ella salía en la película: era el bulto con gorro. |
 | **Hedy** | Conoce a la gente por cómo anda. A ti te oyó llegar antes de verte. | Guarda una cinta con el silencio del valle antes de que hubiera frigoríficos. |
-| **Tino** | Tiene once inventos empezados. El robot del gallinero es el número siete. | Ha terminado uno. No sabe qué hacer ahora y está un poco raro. |
+| **Tino** | Tiene once inventos empezados. El robot del gallinero es el número siete. | Ha terminado uno: tu minimoto. No sabe qué hacer ahora y está un poco raro. |
 | **Ada** | El cine era de su abuelo. Proyecta aunque solo venga una persona. | Buscaba en las cintas a su abuelo. No sale nunca: era quien grababa. |
 | **Lino** | Tiene 23 seguidores y se sabe el nombre de todos. | Una de los 23 era su madre, con otro nombre. Lleva dos años animándole. |
 | **Gracia** | Trabaja de noche para ver el cielo entre paciente y paciente. | Ha puesto nombre a una mancha de sus fotos. Era polvo del objetivo. Le ha dejado el nombre. |
@@ -163,6 +163,22 @@ La base ya tiene un tren que da la vuelta al valle, con tres paradas, y en el qu
 - **No todo viene en tren.** Unos seis paquetes en todo el juego, cada uno con su sorpresa (1.3, 3.3, 3.6, 4.3, 7.2 y 8.2). El resto está en la tienda o en casa del vecino. Si cada pieza fuese un viaje, sería un recado.
 - **Para jugar, sin obligación:** tocar el silbato, dar la vuelta entera, saludar a Nerea al pasar.
 
+### Cómo te mueves
+Los vehículos no se compran: **te los da alguien, y cada uno llega cuando el valle se te queda grande**.
+
+| | Cuándo | Cómo llega | Velocidad |
+| --- | --- | --- | --- |
+| **Andando** | Desde el principio | Es cuando se conoce el pueblo y se ven los detalles | 4 |
+| **Monopatín viejo** | Tras la fuga de gallinas (1.4) | Regalo de Tino por ayudarle. Una rueda chirría y tiene pegatinas de un grupo que ya no existe. La siguiente subida a la radio, en 1.5, ya se hace con él. **La bajada es el premio** | 6,5 |
+| **Bici de reparto** | Al acabar 3.3 | Trato con Margarita: «Tú me salvas los dibujos y la bici es tuya. Yo ya no subo cuestas». Se estrena repartiendo su pan | 9,5 |
+| **Minimoto** | Al acabar el capítulo 5 | El invento que Tino **por fin termina**. La ves crecer: un bulto bajo una lona en el 1, ruedas en el 3, motor en el 4. No avanzaba porque nunca sabía por dónde iba. Empieza a apuntar los pasos, como tú, y la acaba. Te la regala porque «la mitad es tuya» | 15,5 |
+
+- **La primera media hora a pie no puede cansar.** Los sitios del capítulo 1 están cerca de la tienda; el más lejano es la radio, a unos 180 metros, menos de un minuto en llano. Se sube dos veces, y la segunda en monopatín.
+- **Cada uno se conduce distinto.** El monopatín vuela cuesta abajo y casi no sube; la bici sube; la minimoto salta. Ninguno deja obsoleto al anterior: hay rampas y sitios donde el monopatín es más divertido.
+- **Se cambia cuando quieras** entre los que tengas. Con tornillos sueltos se compran pinturas, ruedas y bocinas, nunca vehículos.
+- **Las carreras del mapa** se abren al tener con qué correrlas.
+- **Siempre con casco.**
+
 ### Entre misión y misión, jugar
 Cada dos o tres misiones la historia trae un **juego que no enseña nada**. Es para respirar, y está ahí porque alguien del pueblo lo necesita o le apetece.
 
@@ -226,6 +242,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Descubre:** los separadores van solo donde la placa tiene agujero. Uno de más toca por detrás y hace cortocircuito.
 - **Reto:** sacar la placa, comparar sus agujeros con la bandeja, quitar el que sobra y usar el tornillo que dice el manual del chasis.
 - **Error:** «por si acaso» en una placa base. Forzar un tornillo de otra rosca.
+- **Te llevas:** tras las gallinas, un monopatín viejo.
 
 **1.5 Dos ranuras y un informe** · Medir + Radio · CA2.2, 2.5, 2.8
 - **Pasa:** el ordenador viejo de Nerea es igual que el del mostrador. Lo limpió, sacó las memorias y no recuerda dónde iban. Va lentísimo.
@@ -282,6 +299,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Descubre:** un disco avisa antes de morir (SMART). Lo primero es copiar, y cuánto se tarda se puede calcular.
 - **Reto:** leer el aviso, montar el disco nuevo de 3,5" con sus tornillos y sus dos cables, y elegir por dónde copiar para acabar antes de que cierre la panadería.
 - **Error:** repararlo antes de copiar. Conectar datos y olvidar la corriente.
+- **Te llevas:** su bici de reparto.
 
 **3.4 Diez tornillos** · Tornillos · CA2.3, 2.5, 2.7
 - **Pasa:** el portátil de Ángela da el mismo aviso que el de Margarita. Esta vez lo reconoces tú. Dentro está el juego que su clase lleva todo el curso programando.
@@ -378,6 +396,7 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Descubre:** de frío a caliente se forma agua. Hay que esperar antes de encender.
 - **Reto:** elegir qué preguntar. Unas preguntas parten el problema en dos y otras no dicen nada.
 - **Error:** gastar preguntas en lo que ya sabes.
+- **Te llevas:** la minimoto. Tino ha terminado algo.
 
 ### Capítulo 6 · Mide antes de opinar
 *Diagnóstico, y el temporal.*
@@ -504,7 +523,7 @@ Lo que hace que alguien quiera seguir, aparte de aprender:
 - **La montaña contesta.** La luz de Nerea se ve desde casi todas partes. Quien le haga señales de noche con la linterna verá que responde.
 - **Ritmo.** Después de cada laboratorio se sale a la calle, y cada dos o tres misiones se juega. A una misión larga le sigue una corta o una graciosa. Ningún encargo obliga a cruzar el mapa dos veces seguidas.
 - **Bromas que vuelven.** El café que se debe Reme, los «por si acaso» de Tino, lo «universal» de Simón, los partes del tiempo a ojo mientras no hay ordenador.
-- **Explorar tiene premio, pero es otro.** Tornillos escondidos, cromos, logros, carreras y rincones dan ropa, vehículos y risas. Nunca dan ventaja ni esconden materia.
+- **Explorar tiene premio, pero es otro.** Tornillos escondidos, cromos, logros, carreras y rincones dan ropa, adornos para los vehículos y risas. Nunca dan ventaja ni esconden materia.
 
 ---
 
@@ -735,7 +754,7 @@ Cada capítulo trae **su** parte del pueblo terminada: no se deja para el final.
 | 4 | 7 y 8 | Averías combinadas, varias mesas a la vez, catálogo, presupuesto, informe descargable |
 | 5 y 6 | — | Repaso de rincones, bromas, radio y logros, y pulido |
 
-Cada capítulo trae además su parte del pueblo, sus fichas de la agenda y sus juegos. En el **1**: la tienda, la luz y el refugio visto de lejos, el camino cortado, el andén con paquetes, la panadería, el gallinero con su fuga, la subida a la radio y seis fichas (Reme, Nerea, Hedy, Tino, Margarita y Radia).
+Cada capítulo trae además su parte del pueblo, sus fichas de la agenda y sus juegos. En el **1**: la tienda, la luz y el refugio visto de lejos, el camino cortado, el andén con paquetes, la panadería, el gallinero con su fuga, el monopatín, el bulto bajo la lona, la subida a la radio y seis fichas (Reme, Nerea, Hedy, Tino, Margarita y Radia).
 
 Dentro de cada fase, capítulo a capítulo, y me paro en cada uno para que lo juegues.
 
