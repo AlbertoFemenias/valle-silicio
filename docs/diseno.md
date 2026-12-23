@@ -28,9 +28,9 @@ Cada capítulo empieza abajo y acaba en la radio. Lo que apuntas en el informe e
 
 ### Cómo acaba
 
-**El temporal.** La víspera de la votación llega lo peor. Los equipos cerrados fallan y nadie sabe qué llevan dentro. La radio se corta. Arriba, Nerea termina el montaje **solo con tu informe**. Todo el pueblo mira la montaña a oscuras, hasta que se enciende la baliza y llega el parte. La votación se aplaza.
+**El temporal.** La víspera de la votación llega lo peor. Los equipos cerrados fallan y nadie sabe qué llevan dentro. La radio se corta. Arriba, Nerea termina el montaje **solo con tu informe**. El pueblo entero apaga las luces para que se vea el faro, la única forma de contestarle. Se enciende la baliza y llega el parte. La votación se aplaza.
 
-**La fama.** Hedy lo ha contado en antena y la señal se ha oído en tres valles. Se abre el puerto, Nerea baja y os conocéis: trae **su** informe del montaje y ha corregido una cosa del tuyo. Se queda a ayudar. Al día siguiente hay cola en la puerta, y cada encargo es más difícil que el anterior. Hasta Bruno viene a pedir ayuda.
+**La fama.** Hedy lo ha contado en antena y la señal se ha oído en tres valles. Se abre el camino y subes al refugio. Conoces a Nerea, que es más alta de lo que imaginabas. Tiene **su** informe del montaje y ha corregido una cosa del tuyo. Baja contigo a ayudar. En la puerta de la tienda hay cola, y cada encargo es más difícil que el anterior. Hasta Bruno viene a pedir ayuda.
 
 **El encargo.** El último es el aula. Lo eliges, lo montas y lo defiendes delante de todos. Reme deja las llaves en el mostrador y el rótulo de la tienda cambia: ahora lleva también tu nombre.
 
@@ -90,6 +90,26 @@ Cada afición necesita algo distinto. Así se aprende a **elegir**: no existe el
 
 **Sin tópicos.** Ni edad ni género dicen a qué se dedica nadie.
 
+### La agenda
+En el móvil hay una pestaña **Gente**. Al conocer a alguien aparece su ficha: retrato, afición, dónde encontrarle y unas líneas escritas **como si las hubieras apuntado tú**. Quien aún no conoces sale en silueta. La ficha crece después de ayudarle. No es materia y nadie pregunta por ella: es para que te acuerdes y les cojas cariño.
+
+| Quién | Al conocerle | Después |
+| --- | --- | --- |
+| **Reme** | Abrió la tienda con un destornillador prestado. Aún lo guarda y aún no lo ha devuelto. Apunta todo en fichas de cartón. | Se jubila para viajar en tren. Nunca ha pasado de la segunda parada. |
+| **Nerea** | Subió al refugio para un invierno y lleva cuatro. Habla con la estufa. Dice que la estufa empezó. | Su madre subió el primer ordenador, con Reme, en 1998. Ella salía en la película: era el bulto con gorro. |
+| **Hedy** | Conoce a la gente por cómo anda. A ti te oyó llegar antes de verte. | Guarda una cinta con el silencio del valle antes de que hubiera frigoríficos. |
+| **Tino** | Tiene once inventos empezados. El robot del gallinero es el número siete. | Ha terminado uno. No sabe qué hacer ahora y está un poco raro. |
+| **Ada** | El cine era de su abuelo. Proyecta aunque solo venga una persona. | Buscaba en las cintas a su abuelo. No sale nunca: era quien grababa. |
+| **Lino** | Tiene 23 seguidores y se sabe el nombre de todos. | Una de los 23 era su madre, con otro nombre. Lleva dos años animándole. |
+| **Gracia** | Trabaja de noche para ver el cielo entre paciente y paciente. | Ha puesto nombre a una mancha de sus fotos. Era polvo del objetivo. Le ha dejado el nombre. |
+| **Ángela** | Dio clase a medio pueblo. Todavía corrige los carteles. | Lleva quince años pidiendo un aula. Guarda las cartas de respuesta, corregidas. |
+| **Margarita** | Dibuja a las cinco, mientras sube el pan. No se lo enseña a nadie. | Ha colgado un cuadro. Sin firmar. Todo el mundo sabe de quién es. |
+| **Radia** | Repartía cartas por caminos que ya no salen en los mapas. | Está dibujando el último. Lleva a la casa donde nació. |
+| **Claudio** | Habla sin parar porque de pequeño le cortaron el pelo en silencio y le dio miedo. | Se ha quedado callado un minuto entero. Dice que ha sido precioso. |
+| **Simón** | Todo lo que vende lo ha usado antes. No siempre lo dice. | Toca en la Muestra con cuatro consolas y una báscula. |
+| **Jaime** | No le gustan los ordenadores y le gusta que se lo pregunten. | Treinta años de mañanas en libretas. Nunca pensó que sirvieran para algo. |
+| **Bruno** | Vende ordenadores. En la furgoneta duerme con uno sin abrir. | Lo ha abierto. |
+
 **Cuidado con Nerea.** Nunca es torpe. Hace justo lo que pone el informe y, cuando algo falta, lo dice: «Aquí no ponía nada, así que he usado las dos primeras». Falla el papel, no ella. Y a veces es ella quien da con la causa.
 
 ---
@@ -129,7 +149,8 @@ Obligatorios y variados. Entre los formatos: ordenar pasos, marcar en un plano, 
 
 ### Obligatorio y opcional
 - **Todo lo que enseña algo es obligatorio** y está en la historia. Nada del temario depende de que alguien se desvíe a mirar.
-- **Lo opcional es solo jugar:** logros, rincones, cromos, carreras, pesca, ropa. Nunca hace falta y nunca esconde materia.
+- **Los juegos entre misiones se juegan una vez**, pero ganar da igual.
+- **Lo demás es opcional:** logros, rincones, cromos, repetir juegos, ropa. Nunca hace falta y nunca esconde materia.
 - **Encaja con lo aprendido:** ninguna misión pide algo que no haya salido antes, y cada una usa al menos una cosa de las anteriores.
 
 ### El tren
@@ -141,6 +162,34 @@ La base ya tiene un tren que da la vuelta al valle, con tres paradas, y en el qu
 - **Nunca se espera de brazos cruzados.** El tren del paquete llega cuando llegas tú al andén.
 - **No todo viene en tren.** Unos seis paquetes en todo el juego, cada uno con su sorpresa (1.3, 3.3, 3.6, 4.3, 7.2 y 8.2). El resto está en la tienda o en casa del vecino. Si cada pieza fuese un viaje, sería un recado.
 - **Para jugar, sin obligación:** tocar el silbato, dar la vuelta entera, saludar a Nerea al pasar.
+
+### Entre misión y misión, jugar
+Cada dos o tres misiones la historia trae un **juego que no enseña nada**. Es para respirar, y está ahí porque alguien del pueblo lo necesita o le apetece.
+
+- **Hay que jugarlo, no ganarlo.** Una partida y la historia sigue, salga como salga. Solo cambia lo que te dicen.
+- **Es un reto si quieres.** Cada uno tiene la marca de un vecino, y las hay difíciles. Se repite cuando quieras desde el mapa.
+- **Dura entre uno y tres minutos**, y hay un «Lo dejo aquí» siempre a la vista desde el principio.
+- **No lleva materia disfrazada.** Si algo enseña, es una misión.
+- **Teclado y ratón**, sin exigir reflejos imposibles. Lo que se oye también se ve.
+
+| | Juego | De qué va | Quién tiene la marca | Va detrás de |
+| --- | --- | --- | --- | --- |
+| 1 | **Fuga de gallinas** | El robot de Tino ha abierto el gallinero. Hay que meterlas rodeándolas | Tino, y es malísima | 1.4 |
+| 2 | **Bolas de nieve** | Guerra en la plaza contra la clase de Ángela. Coberturas, puntería y traiciones | Ángela | 2.2 |
+| 3 | **La recreativa** | Lino te reta en su salón | Lino | 2.4 |
+| 4 | **Pan caliente** | Reparto en bici por el pueblo antes de que se enfríe | Radia | 3.3 |
+| 5 | **El dron** | Volar por el valle pasando por los aros. El mapa de Radia se completa con tu vuelo | Radia | 3.5 |
+| 6 | **Galletas a píxeles** | Decorar una galleta en una cuadrícula. No hay marca: la tuya se queda en el escaparate | — | 4.2 |
+| 7 | **Corte libre** | Claudio te deja las tijeras. Tino pone la cabeza y la lleva así el resto del juego | Claudio | 4.5 |
+| 8 | **Cazar sonidos** | Seguir con el micrófono de Hedy un pato, un tren y algo que no es ninguna de las dos cosas | Hedy | 5.1 |
+| 9 | **El cometa** | Desde la noria, seguir con el telescopio de Gracia algo que se mueve | Gracia | 5.4 |
+| 10 | **Mañana de pesca** | La calma antes del temporal, con Jaime, que no habla | Jaime | 6.1 |
+| 11 | **El trineo** | Bajar del refugio al lago con Nerea detrás gritando medidas | Nerea | 6.3 |
+| 12 | **La carrera del valle** | La final que retransmite Lino con el equipo que le has montado. Corres tú | Lino | 7.2 |
+| 13 | **Veinte cajas** | Descargar del tren los TodoListo de Bruno y apilarlos sin que se caigan | Bruno | 7.4 |
+| 14 | **Orquesta de cacharros** | Tocar con Simón en la Muestra: ritmo con consolas, una báscula y una disquetera | Simón | 8.2 |
+
+Cinco parten de lo que ya hay en la base: recreativa, reparto y carrera del valle (carreras), trineo (descenso) y pesca. El de las gallinas aprovecha los animales que ya se mueven. Los demás son nuevos y cada uno se hace con su capítulo. Prefiero quitar uno antes que dejarlo soso: **si no apetece repetirlo, no entra.**
 
 ### Equivocarse
 Siempre se puede deshacer y siempre hay pista. Las consecuencias son las reales: una pieza que no entra, un equipo que no arranca, una temperatura alta. Lo que en la realidad es un riesgo y no una certeza, como la electricidad estática, queda **anotado en el informe** y el juego no finge que siempre rompe algo.
@@ -346,17 +395,17 @@ Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, 
 - **Error:** probar piezas al azar. Fiarse de un papel bonito.
 
 **6.3 El temporal** · Radio · CA2.7, 2.8
-- **Pasa:** la radio se corta. Nerea tiene tu informe y nada más.
-- **Descubre:** si has explicado bien.
-- **Reto:** antes del corte, repasar el informe con lo que ya sabes de cómo lo lee Nerea. Luego, mirar la montaña. Si falta algo, llega una ráfaga de radio diciendo **qué**, y puedes mandar la corrección. Nadie se queda sin final.
+- **Pasa:** la radio se corta. Nerea tiene tu informe y nada más. Queda una forma de hablarle: **el faro**. Pero con el pueblo encendido, desde arriba no se distingue.
+- **Descubre:** si has explicado bien. Y que se puede decir mucho con muy poco.
+- **Reto:** antes del corte, repasar el informe con lo que ya sabes de cómo lo lee ella. Después, cruzar al faro. **Una a una, todas las ventanas del pueblo se apagan** para que se vea. Si falta algo, su luz responde qué línea no entiende, y se manda corregida, corta. Nadie se queda sin final.
 - **Error:** el paso que «se da por hecho».
-- **Cierre:** baja Nerea. Es más alta de lo que imaginabas.
+- **Cierre:** la montaña a oscuras. Cuenta hasta diez. La baliza.
 
 ### Capítulo 7 · Se corre la voz
 *La tienda se hace famosa. **Aquí no hay nada nuevo que aprender**: se mezcla todo lo anterior, cada vez con más piezas y menos ayuda. Reme se sienta más lejos en cada encargo.*
 
 **7.1 La cola** · Lupa · CA2.1, 2.3, 2.4, 2.5
-- **Pasa:** cuatro personas de fuera, cuatro equipos y una mañana. Cada una lo cuenta a su manera: «hace como que piensa y se arrepiente».
+- **Pasa:** Nerea y tú llegáis del refugio con nieve hasta en los bolsillos. En la puerta esperan cuatro personas de fuera, con cuatro equipos y una mañana. Cada una lo cuenta a su manera: «hace como que piensa y se arrepiente».
 - **Pone a prueba:** traducir lo que dice la gente a síntomas, y los fallos de los capítulos 1 a 4.
 - **Reto:** atender en el orden que tú decidas. Son cuatro averías distintas, elegidas entre las que **más te costaron**.
 - **Error:** oír «no va» y empezar a desmontar.
@@ -453,7 +502,7 @@ Lo que hace que alguien quiera seguir, aparte de aprender:
 - **Lo que arreglas cambia el pueblo.** El cine vuelve a proyectar, el surtidor se enciende, la radio deja de zumbar, la barbería pone música. Al final paseas por un sitio que has arreglado tú.
 - **La tienda crece contigo.** De un local con polvo a uno con cola en la puerta. Cada vecino deja un recuerdo en la estantería: una barra de pan barnizada, una entrada de cine, una foto.
 - **La montaña contesta.** La luz de Nerea se ve desde casi todas partes. Quien le haga señales de noche con la linterna verá que responde.
-- **Ritmo.** Después de cada laboratorio se sale a la calle. A una misión larga le sigue una corta o una graciosa. Ningún encargo obliga a cruzar el mapa dos veces seguidas.
+- **Ritmo.** Después de cada laboratorio se sale a la calle, y cada dos o tres misiones se juega. A una misión larga le sigue una corta o una graciosa. Ningún encargo obliga a cruzar el mapa dos veces seguidas.
 - **Bromas que vuelven.** El café que se debe Reme, los «por si acaso» de Tino, lo «universal» de Simón, los partes del tiempo a ojo mientras no hay ordenador.
 - **Explorar tiene premio, pero es otro.** Tornillos escondidos, cromos, logros, carreras y rincones dan ropa, vehículos y risas. Nunca dan ventaja ni esconden materia.
 
@@ -603,6 +652,7 @@ Sin navegador, para cada equipo del juego:
 - **Toda avería se puede distinguir** de las demás con las preguntas disponibles. Si dos dan las mismas lecturas, la misión no vale.
 - Ninguna misión da por sabido algo que no haya salido antes, el capítulo 7 no trae ideas nuevas y toda la materia está en la historia obligatoria.
 - Cada fórmula vuelve en tantas misiones como dice la tabla del punto 5, en al menos tres formatos.
+- Los juegos dejan seguir con cualquier resultado, también con cero puntos y al abandonarlos.
 - El repaso siempre termina, aunque se falle todo.
 - Todo informe que se pueda escribir, bueno o malo, lleva a un final sin bloqueo.
 
@@ -611,29 +661,67 @@ Marcas inventadas, estándares reales: zócalo AM5, placa micro-ATX, DDR5 2×16 
 
 ---
 
-## 9. El pueblo
+## 9. El pueblo es la historia
 
-**El refugio.** Una casita con antena en la montaña del norte, visible desde la plaza. Su luz cuenta la historia: tiembla, se apaga al acabar el capítulo 1, vuelve poco a poco y acaba en la baliza. Se puede subir cuando abren el puerto, en el capítulo 7.
+La regla: **quien pasee sin leer un solo diálogo tiene que poder adivinar qué está pasando**. Cada edificio es de alguien, enseña lo que esa persona hace y cambia cuando cambia su historia.
 
-**El invierno avanza.** Más nieve en tejados y bordes en cada capítulo, y noche con ventisca en el 6. Si la nieve afecta a la fluidez, se simplifica.
+### El valle, de arriba abajo
 
-**TodoListo llega.** Un cartel en el capítulo 1, la furgoneta en el 2, el puesto en la plaza en el 6, y la furgoneta aparcada en la tienda, para aprender, en el 7.
-
-**La fama se nota.** En el capítulo 7 se derrite la nieve, el tren trae gente nueva y hay cola en la puerta.
-
-| De la lista de herencia | Propuesta |
+| Lugar | Qué papel tiene |
 | --- | --- |
-| Vecinos | Los del punto 2. Se cambian al aparecer |
-| Ferretería | Tienda «Se Arregla», con escaparate de piezas |
-| Letras «WATTVILLE» de la ladera, Monte Watt, Río Ohmio | Fuera. Los nombres nuevos, cuando haya nombre del juego |
-| Rayos que se recogen | Tornillos sueltos: «que no sobre ninguno» |
-| Cromos | Historia de la informática |
-| Fuente de la plaza, PC abierto del taller | Se quedan |
-| Tren y estación | Se quedan. Se añaden vagón de correo, andén con paquetes y la saca del refugio |
-| Presa, molinos, faro | Se quedan. Son el paisaje, y la presa explica los parpadeos |
-| Radio, logros, recreativa, bromas | Fase 5. Los logros, solo de explorar y divertirse |
+| **El refugio** (nuevo) | En la cima sobre el embalse, a unos 65 m. He comprobado sobre el terreno que desde ahí hay línea de visión con la plaza, la tienda, la estación, la radio, el muelle, el faro, la escuela y la cafetería (falta ver qué tapan árboles y tejados). Su luz es el corazón del juego |
+| **La vía**, debajo | Pasa por el embalse, al pie del refugio. Ahí cae la saca |
+| **El camino del puerto** (nuevo) | Sube desde la presa. Cortado con una valla y nieve hasta el capítulo 7. La valla se ve desde el primer día |
+| **La radio** | En lo alto del este, mirando a la montaña. Se sube cada vez que hay que hablar con Nerea, y el paisaje de esa subida cuenta cómo va el invierno |
+| **La calle Mayor** | Los vecinos y sus aficiones, puerta con puerta |
+| **La plaza** | Donde el pueblo decide: el cartel de la Muestra, el puesto de TodoListo, las bolas de nieve, la votación |
+| **La estación** | Por donde entra todo: tú, los paquetes, la fama |
+| **El faro** | La otra luz. Al principio es una excursión bonita. En el temporal es la única voz |
 
-En la fase 1 solo se toca lo que se ve en el capítulo 1. El resto sigue con su aspecto actual hasta que le toque.
+**Dos luces, una arriba y otra abajo.** La primera vez que miras al norte de noche ves una ventana. En el capítulo 2, Nerea apaga y enciende para saludar y aprendéis a contestaros. En el 6 eso es lo que salva la noche.
+
+### Cada casa enseña a su dueño
+
+| Edificio | Hoy en la base | Lo que se ve |
+| --- | --- | --- |
+| **Se Arregla** | Ferretería | Escaparate con placas y una bombilla. **Tu cuarto, arriba**, con ventana a la montaña y los recuerdos que te van dando |
+| **Panadería** | Igual | Galletas con dibujos a píxeles, sin firma. Nadie dice de quién son |
+| **Cine** | Igual | La marquesina cambia de película, y siempre viene a cuento |
+| **Recreativos** | Igual | Un contador de seguidores en la ventana. Empieza en 23 |
+| **Clínica** | Igual | Un telescopio en el tejado |
+| **Radio** | Igual | Micrófonos con capucha repartidos por el valle. Se encuentran paseando |
+| **Taller y gallinero** | Taller | El robot número siete patrullando. Gallinas donde no deben |
+| **Gasolinera** | Igual | Un mapa enorme con trozos en blanco, y una pista de dron en el techo |
+| **Barbería** | Igual | Cabezas en 3D con peinados imposibles |
+| **Bazar y Discos** | Dos locales | Los dos de Simón. Cada consola suena distinta al pasar |
+| **Cafetería** | Igual | Una pizarra con el tiempo de hoy, a tiza. **Acierta siempre**. Nadie se fija hasta el capítulo 6 |
+| **Escuela** | Igual | Un aula vacía con las sillas subidas, que se ve desde la calle |
+| **Banco** | Sin uso | Cerrado. En el capítulo 2 lo ocupa TodoListo; en el 7 es donde Bruno monta |
+| **Zapatería y casas** | Sin dueño | Una es de Nerea, con el buzón a rebosar. Las demás, de los vecinos: con nombre y con algo suyo en la puerta |
+
+### Cómo cambia
+
+| Capítulo | El tiempo | El pueblo |
+| --- | --- | --- |
+| 1 | Primera nevada, tarde | Tienda con polvo, luz del refugio que tiembla. Al final se apaga |
+| 2 | Nieve en tejados | Una vela en el refugio. TodoListo abre en el banco |
+| 3 | Frío y sol | Vuelve el cine. El mapa de Radia empieza a llenarse |
+| 4 | Niebla baja | La radio deja de zumbar. La cabeza de Tino |
+| 5 | Noches claras | La luz del pueblo parpadea. Primer resplandor nuevo arriba |
+| 6 | Ventisca y noche | Calles vacías, el tren no viene. Todo a oscuras. La baliza |
+| 7 | Deshielo | Se abre el camino. Cola en la tienda, gente del tren, banderines |
+| 8 | Tarde de fiesta | La Muestra en la plaza: cada proyecto, en marcha. Nuevo rótulo |
+
+**La mesa también es un sitio.** Cada laboratorio ocurre donde está el equipo: harina en la panadería, entradas en el cine, una gallina asomada en el taller.
+
+### Lo que hay que construir
+- **Nuevo:** refugio y camino, gallinero, vagón de correo, tu cuarto (visto desde fuera y en una escena), nieve por capítulos y la Muestra.
+- **Cambia de aspecto:** escaparates, tejados, banco, zapatería y casas.
+- **Se queda igual:** calles, río, lago, muelle, noria, camping, granja, presa y molinos.
+- **Se quita:** letras «WATTVILLE», Monte Watt, Río Ohmio, armario eléctrico y caseta de la compañía, salvo el gato, que se muda al escaparate de la tienda. Los nombres nuevos, cuando haya nombre del juego.
+- **Se convierte:** los rayos que se recogen pasan a ser tornillos sueltos, y los cromos, historia de la informática.
+
+Cada capítulo trae **su** parte del pueblo terminada: no se deja para el final. Si la nieve o el refugio afectan a la fluidez, se simplifican antes que nada.
 
 ---
 
@@ -645,11 +733,13 @@ En la fase 1 solo se toca lo que se ve en el capítulo 1. El resto sigue con su 
 | 2 | 2, 3 y 4 | Calor, discos, líneas compartidas, orden y acceso, cables, aire |
 | 3 | 5 y 6 | UEFI, estabilidad, montaje mínimo |
 | 4 | 7 y 8 | Averías combinadas, varias mesas a la vez, catálogo, presupuesto, informe descargable |
-| 5 y 6 | — | Lo que quede del pueblo, y pulido |
+| 5 y 6 | — | Repaso de rincones, bromas, radio y logros, y pulido |
+
+Cada capítulo trae además su parte del pueblo, sus fichas de la agenda y sus juegos. En el **1**: la tienda, la luz y el refugio visto de lejos, el camino cortado, el andén con paquetes, la panadería, el gallinero con su fuga, la subida a la radio y seis fichas (Reme, Nerea, Hedy, Tino, Margarita y Radia).
 
 Dentro de cada fase, capítulo a capítulo, y me paro en cada uno para que lo juegues.
 
-**La fase 1 está hecha cuando** alguien que no sabe nada juega el capítulo 1 sin ayuda; se puede hacer mal de todas las formas que se nos ocurran sin quedarse atascado; y las cinco misiones se han mirado en fotos al empezar y al acabar, a 1280×720.
+**La fase 1 está hecha cuando** alguien que no sabe nada juega el capítulo 1 sin ayuda; se puede hacer mal de todas las formas que se nos ocurran sin quedarse atascado; y las cinco misiones y la fuga de gallinas se han mirado en fotos al empezar y al acabar, a 1280×720.
 
 ---
 
