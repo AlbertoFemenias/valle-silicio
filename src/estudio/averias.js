@@ -33,7 +33,7 @@ const memorias = [
   },
 ];
 const seguro = [['off'], ['enchufa', false], ['pulsera', true]];
-const base = { ch: 0, at: 'amparo', who: 'amparo', taller: true, intro: [], hints: [], learn: null };
+const base = { intentos: true, ch: 0, at: 'amparo', who: 'amparo', taller: true, intro: [], hints: [], learn: null };
 
 function deMemoria(r) {
   const a = de(r, memorias);

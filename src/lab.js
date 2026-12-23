@@ -157,6 +157,23 @@ export const ACC = {
   a: { f: (l, x) => ({ ok: l.answer(typeof x === 'function' ? x(l) : x) }), h: l => l.answers['a' + l.stage] === true },
 };
 
+/** Fallos que se perdonan en una misión. Al tercero, se pierde y se vuelve a empezar. */
+export const MARGEN = 3;
+/** Qué se rotula al perder y qué idea hay que repasar, según la causa. */
+const CAUSA = {
+  'con-corriente': ['CHISPAZO', 'seguridad'],
+  'sin-disipador': ['RECALENTADO', null],
+  'se-apaga': ['CORTOCIRCUITO', 'separadores'],
+  'no-encaja': ['A LA FUERZA, NO', 'asentar'],
+  girada: ['A LA FUERZA, NO', 'orientar'],
+  'no-entra': ['A LA FUERZA, NO', 'roscas'],
+  baila: ['A LA FUERZA, NO', 'roscas'],
+  tuntun: ['AL TUNTÚN, NO', null],
+};
+const CUENTAN = ['con-corriente', 'no-encaja', 'otra', 'no-entra', 'mal', 'girada', 'sin-disipador'];
+/** Probar a encender no es tocar. Lo demás, sí. */
+const NO_TOCA = ['on', 'off', 'enchufa', 'pulsera', 'mano', 'rosca'];
+
 export class Lab {
   /** antes: lo que se escribió en informes de misiones anteriores. */
   constructor(level, antes = {}) {
@@ -171,6 +188,8 @@ export class Lab {
     this.hist = [];
     this.answers = {};
     this.fails = 0;
+    this.casis = 0;
+    this.perdida = null; // { titulo, texto, idea } cuando la misión se ha perdido
     this.hints = 0;
     this.d = {};
     this.linea = {};
@@ -200,6 +219,18 @@ export class Lab {
     return this.eq.lecturas();
   }
 
+  /** Un fallo de verdad. grave: se pierde la misión en el acto. */
+  fallo(motivo, texto, grave = false) {
+    if (this.perdida) return;
+    this.fails++;
+    const [titulo, idea] = CAUSA[motivo] || CAUSA.tuntun;
+    if (grave || this.fails >= MARGEN) {
+      this.perdida = { titulo, texto, idea: idea || this.cur?.idea || this.level.ideas?.[0] || 'seguridad' };
+      this.ready = false;
+      this.emit('perdida', this.perdida);
+    } else this.emit('marca', { quedan: MARGEN - this.fails });
+  }
+
   // ───── acciones ─────
   accion(k) {
     return this.level.acc?.[k] || ACC[k];
@@ -208,18 +239,34 @@ export class Lab {
     const [k, ...x] = a,
       A = this.accion(k);
     if (!A) throw new Error('Acción desconocida: ' + k);
+    if (this.perdida) return false;
     if (k === 'p' || k === 'a') return A.f(this, ...x).ok;
     const r = A.f(this, ...x) || { ok: true };
     if (r.ok) {
       this.mira();
       this.emit('hecho', { a, r });
+      if (r.mal) this.fallo('tuntun', r.mal);
+      if (k === 'atornilla' && !this.eq.tornillos.get(x[0])?.firme)
+        this.fallo('baila', 'Ese tornillo baila: es más fino que la rosca. Cuál toca lo dice el manual de la caja.');
+      // averías: encender para ver si ha habido suerte no es diagnosticar
+      if (this.level.intentos) {
+        if (!NO_TOCA.includes(k)) this.d.tocado = true;
+        else if (k === 'on' && this.d.tocado) {
+          this.d.tocado = false;
+          if (!this.cur?.test(this))
+            this.fallo('tuntun', 'Has cambiado algo y sigue sin ir. Piensa qué te dicen las medidas antes de volver a probar.');
+        }
+      }
     } else {
       const tapa = r.por && this.eq.pieza(r.por)?.clase,
         m = r.texto || MOTIVOS[r.motivo],
         text = typeof m === 'function' ? m({ ...r, clase: tapa }) : m;
       // Tocar con corriente o forzar algo cuenta como fallo. Que algo esté tapado o ya puesto, no.
-      if (['con-corriente', 'no-encaja', 'otra', 'no-entra', 'mal'].includes(r.motivo)) this.fails++;
       this.emit(r.motivo === 'con-corriente' ? 'peligro' : 'no', { a, r, text });
+      // En la primera misión se avisa. Después ya se sabe: tocar con corriente es perder.
+      if (CUENTAN.includes(r.motivo)) this.fallo(r.motivo, text, r.motivo === 'con-corriente' && this.level.id !== '1.1');
+      else if (r.motivo === 'se-apaga' && this.stage > 0)
+        this.fallo('se-apaga', 'Lo has vuelto a encender con el cortocircuito dentro. Antes de dar corriente, se comprueba.');
     }
     return r.ok;
   }
@@ -267,8 +314,22 @@ export class Lab {
       ok = q.options ? x === q.good : Math.abs(n - g) <= Math.abs(g) * (q.tol ?? 0.02) + 1e-9;
     if (ok) this.answers['a' + this.stage] = true;
     else {
-      this.fails++;
       this.emit('wrong');
+      // un despiste con la unidad o por muy poco no cuenta, dos veces como mucho
+      const cerca = !q.options && [1000, 0.001].some(k => Math.abs(n * k - g) < Math.abs(g) * 0.05);
+      // la misma pregunta mal dos veces es ir por descarte
+      const otra = q.options && this.mal === this.stage;
+      this.mal = this.stage;
+      if (!(cerca && this.casis++ < 2))
+        this.fallo(
+          'tuntun',
+          q.options
+            ? otra
+              ? 'Dos veces mal la misma pregunta: ibas por descarte.'
+              : 'Has respondido sin tenerlo claro. Fallar es normal; probar suerte, no.'
+            : 'Ese número no sale de las medidas. Se calcula, no se tantea.',
+          otra,
+        );
     }
     return ok;
   }

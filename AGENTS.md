@@ -22,6 +22,7 @@ Pruebas de navegador (`pip install playwright && playwright install chromium`), 
 ```bash
 python3 test/partida.py --fotos      # la partida entera con ratón y teclado; deja fotos en fotos/
 python3 test/partida.py 2.2          # solo esa misión
+python3 test/perder.py               # juega mal a propósito: se pierde y se vuelve
 python3 test/fichero.py              # la partida pasa de un navegador a otro en un fichero
 python3 test/pueblo.py               # se llega andando a todos los sitios
 python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, para mirarlas
@@ -74,8 +75,15 @@ Salen de muchas rondas de pruebas con Wattville. Saltárselas es la forma más r
 2. Un concepto nuevo cada vez, y cada misión se apoya en la anterior. Se empieza de cero.
 3. Cada misión existe porque la historia la necesita, y se entiende para qué.
 4. Libreta y móvil son obligatorios y variados. Si solo sirven para preguntar cuentas, aburren.
-5. Nadie se queda bloqueado: siempre hay pista, y la última lo enseña.
+5. Nadie se queda bloqueado: siempre hay pista, y la última lo enseña. Si es la respuesta a una pregunta, cuesta un fallo.
 6. Los datos técnicos se comprueban en una fuente fiable antes de escribirlos.
+
+**Que no se pase sin aprender** (pedido por Alberto tras conocer a su alumnado)
+- Las opciones de una pregunta miden parecido y todas son creíbles: cada falsa sale de un error que alguien comete de verdad. Ni la más larga ni la más corta suelen ser la buena, y nunca hay solo dos. Lo vigila `test/estudio.mjs`.
+- No se pide redactar: el informe se compone eligiendo.
+- Una misión **se puede perder**. Tres fallos, dos veces mal la misma pregunta o tocar con corriente (menos en la 1.1, que avisa). Se vuelve contestando bien algo sobre ese fallo, y desde el principio. Medir y experimentar no cuenta como fallo: probar suerte, sí. Las causas están en `CAUSA`, en `lab.js`; `test/perder.py` juega mal a propósito.
+- Nada se da por bueno solo: lo que se elige (un pedido) se presenta cuando se cree que está bien, y el juego no avisa antes.
+- Una página de la libreta se sella con dos respuestas buenas seguidas.
 
 **Acabado**
 7. Minimalista, pero nunca cutre. Un objeto a medias se nota más que uno que falta.

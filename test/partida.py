@@ -45,6 +45,7 @@ async def main():
             elif k == 'pasta': await click('#herr [data-h="pasta"]'); await click(f'#pop [data-c="{x[0]}"]')
             elif k == 'limpia': await click('#herr [data-h="alcohol"]')
             elif k == 'choca': await click(f'#panel [data-m="{x[0]}"]'); await click(f'#panel [data-m="{x[1]}"]')
+            elif k == 'presenta': await click('#panel .pre')
             elif k == 'cambia': await click(f'#panel [data-m="{x[1]}"]')
             elif k == 'prueba': await click(f'#panel [data-c="{x[0]}"]')
             elif k == 'linea':
@@ -119,6 +120,8 @@ async def main():
                         await pg.wait_for_timeout(50); await T(0.2)
                     print('  examen', ex, 'aprobado'); continue
                 await hasta('#res .hueco'); await foto(f'{n}-libreta'); await responde('#res .ex', '')
+                if await E("!document.querySelector('#res .btn.go').disabled"): await mal('la página se sella con una sola respuesta')
+                await pg.wait_for_timeout(50); await click('#res .otra'); await responde('#res .ex', '')
                 await pg.wait_for_timeout(50); await click('#res .btn.go'); print('  ', n, 'hecha', flush=True)
                 await hasta('#hub')
                 continue

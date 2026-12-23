@@ -113,6 +113,34 @@ for (let i = 0; i < 150; i++) for (const c of [[1], [2], [1, 2]]) resuelve(averi
       n++;
     }
 }
+// quien prueba suerte no pasa: contestar por descarte hace perder la misión antes de dar con la buena más de una vez de cada tantas
+{
+  const r = rng(3);
+  let pasa = 0,
+    v = 0;
+  for (const l of LEVELS.filter(l => l.stages.some(s => s.ask)))
+    for (let k = 0; k < 60; k++) {
+      const L = new Lab(l, inf);
+      l.stages[0].setup?.(L);
+      while (!L.done && !L.perdida) {
+        const s = L.cur,
+          e = L.stage;
+        if (s.predict) L.predict(0);
+        if (s.ask) {
+          const quedan = s.ask.options?.map((_, i) => i);
+          while (L.stage === e && !L.perdida && L.answers['a' + e] !== true)
+            L.answer(quedan ? quedan.splice(Math.floor(r() * quedan.length), 1)[0] : Math.round(r() * 200));
+        } else for (const a of s.sol) if (!L.hecha(a)) L.act(a);
+        for (let i = 0; i < 90 && L.stage === e && !L.perdida; i++) L.step(1 / 30);
+      }
+      v++;
+      if (L.done) pasa++;
+    }
+  ok(pasa / v < 0.4, `contestando al azar se pasa el ${Math.round((100 * pasa) / v)} % de las misiones con preguntas`);
+  console.log(
+    `  contestando al azar (y montando bien) se superan ${Math.round((100 * pasa) / v)} de cada 100 misiones con preguntas`,
+  );
+}
 // mensajes, vecinos y juegos
 for (const c of CHATS) {
   ok(CAST[c.who] && LEVELS.some(l => l.id === c.before) && c.bye && c.text.length, `mensaje ${c.id}`);

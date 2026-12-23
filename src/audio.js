@@ -148,6 +148,18 @@ export const play = {
   ui() {
     tone(660, 0, 0.07, 0.06, 'triangle');
   },
+  /** Se ha perdido la misión: golpe seco y todo se viene abajo. */
+  perdida() {
+    hiss(0, 0.5, 0.5, 240, 0.7);
+    for (const [f, t] of [
+      [196, 0],
+      [147, 0.18],
+      [98, 0.42],
+    ]) {
+      const o = tone(f, t, 1.5, 0.2, 'sawtooth');
+      o?.frequency.exponentialRampToValueAtTime(f * 0.6, now() + t + 1.4);
+    }
+  },
   /** Dos pestañas, dos clics. */
   clic2() {
     for (const t of [0, 0.13]) {

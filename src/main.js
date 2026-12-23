@@ -6,14 +6,14 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Lab } from './lab.js';
+import { Lab, MARGEN } from './lab.js';
 import { Mesa } from './mesa.js';
 import { World } from './world.js';
 import { escena } from './escena.js';
 import { portraits } from './bust.js';
 import { LEVELS, CHAPTERS, CAPS, PRONTO, JUEGOS, CAST, CONOCES } from './levels.js';
 import { CHATS } from './extras.js';
-import { rng, elige, apunta, buena } from './estudio/motor.js';
+import { rng, elige, apunta, buena, IDEAS } from './estudio/motor.js';
 import { averia } from './estudio/averias.js';
 import { enlace } from './estudio/busca.js';
 import { dibujo } from './planos.js';
@@ -1406,6 +1406,9 @@ function safe() {
     b: dlg ? 190 : B.level.herr?.length ? 112 : 30,
   });
 }
+/** Los fallos que quedan, siempre a la vista. */
+const margen = () =>
+  `<span class="mar" title="Te quedan ${MARGEN - B.fails} fallos. Al gastarlos se pierde la misión">${Array.from({ length: MARGEN }, (_, i) => `<i class="${i < MARGEN - B.fails ? 'on' : ''}"></i>`).join('')}</span>`;
 function work(talking) {
   const w = $('#work');
   if (!w || !B) return;
@@ -1415,13 +1418,18 @@ function work(talking) {
     .slice(0, B.stage)
     .map(q => `<li>${esc(q.goal)}</li>`)
     .join('');
-  w.innerHTML = `<span class="dymo">${esc(l.title)}</span>${old ? `<ul class="old">${old}</ul>` : ''}${s ? `<p class="g">${esc(s.goal)}</p>` : ''}${!old && l.why ? `<p class="why">${esc(l.why)}</p>` : ''}<div class="rows"></div>${s?.ask ? '<div class="askbox"></div>' : ''}`;
+  w.innerHTML = `<span class="dymo">${esc(l.title)}</span>${margen()}${old ? `<ul class="old">${old}</ul>` : ''}${s ? `<p class="g">${esc(s.goal)}</p>` : ''}${!old && l.why ? `<p class="why">${esc(l.why)}</p>` : ''}<div class="rows"></div>${s?.ask ? '<div class="askbox"></div>' : ''}`;
   rowsKey = '';
   if (s?.ask) askBox(w.querySelector('.askbox'), s.ask);
   if (s) PN.abre(B);
   else if (!s?.radio) PN.quita();
   safe();
 }
+/** Opciones en otro orden cada vez, con su número de verdad: no vale acordarse de «era la segunda». */
+const mezcla = L =>
+  L.map((o, i) => [Math.random(), o, i])
+    .sort((a, b) => a[0] - b[0])
+    .map(([, o, i]) => [o, i]);
 function askBox(box, q) {
   if (q.busca) {
     box.innerHTML = `<div>${esc(q.q)}</div><div class="hueco"></div><div class="fb"></div>`;
@@ -1440,9 +1448,12 @@ function askBox(box, q) {
       () => B.act(['ficha']),
     );
   } else if (q.options) {
-    box.innerHTML = `<div>${esc(q.q)}</div><div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    box.innerHTML = `<div>${esc(q.q)}</div><div class="opts">${mezcla(q.options)
+      .map(([o, i]) => `<button class="opt" data-i="${i}">${esc(o)}</button>`)
+      .join('')}</div>`;
     box.querySelectorAll('.opt').forEach(b =>
       on(b, null, () => {
+        if (!B.ready) return;
         const ok = B.answer(+b.dataset.i);
         b.classList.add(ok ? 'ok' : 'ko');
         if (!ok) {
@@ -1504,7 +1515,11 @@ async function stage(me) {
     await new Promise(r => {
       const q = s.predict,
         p = el(
-          `<div id="pred" class="paper"><span class="dymo b">¿Qué crees que pasará?</span><h3>${esc(q.q)}</h3><div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>`,
+          `<div id="pred" class="paper"><span class="dymo b">¿Qué crees que pasará?</span><h3>${esc(q.q)}</h3><div class="opts">${mezcla(
+            q.options,
+          )
+            .map(([o, i]) => `<button class="opt" data-i="${i}">${esc(o)}</button>`)
+            .join('')}</div></div>`,
         );
       p.querySelectorAll('.opt').forEach(b =>
         on(b, null, () => {
@@ -1562,6 +1577,16 @@ async function event(type, d) {
     P.no();
     if (d.r.motivo === 'se-apaga') view.shake = 0.08;
     if (d.text) toast(d.text, d.r.motivo === 'se-apaga' ? null : GUIA, false, 5000);
+  } else if (type === 'marca') {
+    const m = $('#work .mar');
+    if (m) {
+      m.outerHTML = margen();
+      $('#work .mar').classList.add('pum');
+    }
+    if (d.quedan === 1 && !dlg)
+      setTimeout(() => B?.ready && toast('Un fallo más y toca empezar de nuevo. Para y piensa.', GUIA, true, 5000), 1800);
+  } else if (type === 'perdida') {
+    perdida(d);
   } else if (type === 'peligro') {
     P.no();
     view.shake = 0.12;
@@ -1584,8 +1609,10 @@ async function event(type, d) {
       );
     work(true);
     await wait(500);
-    await talk(st.say || []);
+    // al repetir una misión perdida, lo ya oído no se repite
+    if (!(visto[B.level.id] > i)) await talk(st.say || []);
     if (me !== run) return;
+    visto[B.level.id] = Math.max(visto[B.level.id] || 0, i + 1);
     if (d.last) finish();
     else stage(me);
   }
@@ -1603,10 +1630,15 @@ function hint() {
     toast('Lo tienes casi. Si te has liado, reinicia la misión.', GUIA);
     return;
   }
+  if (a[0] === 'a') {
+    // la respuesta se da, pero cuesta; con un solo fallo de margen, no
+    if (B.fails >= MARGEN - 1) return toast('Esta te toca a ti. ' + s.hints.at(-1), GUIA, false, 12000);
+    B.fallo('tuntun', '');
+  }
   view.ghost(a);
   toast(
     a[0] === 'a'
-      ? `Es esta: «${s.ask.options ? s.ask.options[s.ask.good] : num(typeof s.ask.value === 'function' ? s.ask.value(B) : s.ask.value) + ' ' + s.ask.unit}».`
+      ? `Es esta, pero te cuesta un fallo: «${s.ask.options ? s.ask.options[s.ask.good] : num(typeof s.ask.value === 'function' ? s.ask.value(B) : s.ask.value) + ' ' + s.ask.unit}».`
       : B.accion(a[0]).t(B, ...a.slice(1)),
     GUIA,
     false,
@@ -1624,6 +1656,78 @@ async function finish() {
   await epilogue(l);
   if (me === run) done(l, st, f, h);
 }
+/** Hasta qué etapa se ha llegado ya en cada misión. */
+const visto = {};
+/** Misión perdida: rótulo, qué ha pasado, lo que hay que saber y una pregunta. Sin contestarla bien no se vuelve a la mesa. */
+async function perdida({ titulo, texto, idea }) {
+  const me = ++run,
+    l = B.level,
+    multa = Math.min(64, save.sp);
+  save.sp -= multa;
+  store();
+  view.shake = 0.35;
+  view.ghost();
+  PN.quita();
+  closePop();
+  $('#toast')?.remove();
+  $('#pred')?.remove();
+  snd.play.perdida();
+  document.body.classList.add('perdida');
+  const c = el(`<div id="perd"><b>${esc(titulo)}</b></div>`);
+  await wait(2300);
+  c.remove();
+  if (me !== run) return document.body.classList.remove('perdida');
+  const I = IDEAS[idea],
+    m = el(
+      `<div class="modal"><div class="sheet paper perd"><span class="dymo">Misión perdida</span><h2>${esc(texto)}</h2><div class="two"><div><h3 class="h3">Lo que hay que saber</h3><b>${esc(I.t)}</b><div>${I.html}</div><div class="ojo"><b>OJO</b> ${esc(I.ojo)}</div></div><div><h3 class="h3">Para volver a la mesa</h3><div class="hueco"></div><div class="pie"></div>${multa ? `<p class="nota">Reme te descuenta ${bytes(multa)} por el susto.</p>` : ''}<button class="lk sal">Dejarlo por ahora</button></div></div></div></div>`,
+    ),
+    fuera = () => {
+      m.remove();
+      document.body.classList.remove('perdida');
+    },
+    pide = () => {
+      const q = elige(rng(save.seed + exN++ * 7919 + Object.keys(save.sabe).length), [idea], save.sabe, { tipoAntes: exTipo }),
+        pie = m.querySelector('.pie');
+      exTipo = q.tipo;
+      pie.innerHTML = '';
+      pinta({ esc, on, snd }, m.querySelector('.hueco'), q, r => {
+        apunta(save.sabe, q, r.ok);
+        store();
+        on(
+          el(
+            `<button class="btn ${r.ok ? 'rein' : 'pap otra'}">${r.ok ? 'Empezar la misión de nuevo' : 'Otra pregunta'}</button>`,
+            pie,
+          ),
+          null,
+          () => {
+            if (!r.ok) return pide();
+            if (l.taller) {
+              fuera();
+              return taller(l.practica ? [l.practica.ch] : CAPS.map(c => c.id).filter(c => ideasAbiertas(c)), l.practica);
+            }
+            const yo = ++run;
+            fade(() => {
+              fuera();
+              clearUi();
+              paused = false;
+              startBench(l);
+              stage(yo);
+            });
+          },
+        );
+      });
+    };
+  on(m, '.sal', () => {
+    run++;
+    B = null;
+    fade(() => {
+      fuera();
+      hub(l.at || GUIA);
+    });
+  });
+  pide();
+}
+const ideasAbiertas = c => save.all || !next() || c <= next().ch;
 /** Taller libre y práctica del examen: una avería sola, sin historia. */
 function taller(caps, prac) {
   const l = averia(rng(save.seed + performance.now()), caps);
@@ -1811,28 +1915,37 @@ function casePage(pg) {
 }
 let exN = 0,
   exTipo = '';
-/** Ejercicio de la libreta: una pregunta nueva sobre lo de esa misión. La primera que aciertes sella la página. */
-function exercise(box, id, done) {
+/** Ejercicio de la libreta. Para sellar la página hacen falta dos bien seguidas: con una se puede acertar por suerte. */
+const SEGUIDAS = 2;
+function exercise(box, id, done, racha = 0) {
   const q = elige(rng(save.seed + exN++ * 7919 + id.charCodeAt(0) * 131 + id.charCodeAt(2) * 17), level(id).ideas, save.sabe, {
       tipoAntes: exTipo,
     }),
-    seal = () => (save.seals[id] ? '<span class="seal">SELLADA</span>' : '');
+    seal = () => (save.seals[id] ? '<span class="seal">SELLADA</span>' : ''),
+    puntos = n =>
+      `<span class="puntos">${Array.from({ length: SEGUIDAS }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
   exTipo = q.tipo;
-  box.innerHTML = `${seal()}<b>${save.seals[id] ? 'Página sellada. Otro más, si quieres' : 'Resuélvelo para sellar la página'}</b><div class="hueco"></div><div class="pie"></div>`;
+  box.innerHTML = `${seal()}<b>${save.seals[id] ? 'Página sellada. Otro más, si quieres' : 'Dos bien seguidas sellan la página'}</b>${save.seals[id] ? '' : puntos(racha)}<div class="hueco"></div><div class="pie"></div>`;
   pinta(
     { esc, on, snd },
     box.querySelector('.hueco'),
     q,
     r => {
       apunta(save.sabe, q, r.ok);
-      if (r.ok && !save.seals[id]) {
+      racha = r.ok ? racha + 1 : 0;
+      const p = box.querySelector('.puntos');
+      if (p) p.outerHTML = puntos(racha);
+      if (racha >= SEGUIDAS && !save.seals[id]) {
         save.seals[id] = 1;
         box.insertAdjacentHTML('afterbegin', seal());
       }
       store();
-      if (r.ok) done?.();
-      const b = el(`<button class="btn pap">${r.ok ? 'Otro' : 'Probar con otra'}</button>`, box.querySelector('.pie'));
-      on(b, null, () => exercise(box, id, done));
+      if (save.seals[id]) done?.();
+      const b = el(
+        `<button class="btn pap otra">${save.seals[id] ? 'Otra' : r.ok ? 'La segunda' : 'Volver a empezar la racha'}</button>`,
+        box.querySelector('.pie'),
+      );
+      on(b, null, () => exercise(box, id, done, racha));
     },
     { otra: true, foco: false },
   );
@@ -1912,7 +2025,8 @@ function phone(who) {
         snd.play.msg();
       },
       later = (f, t) => setTimeout(f, FAST ? 0 : t);
-    let k = 0;
+    let k = 0,
+      faltan = 1;
     const pide = () => {
       const q = elige(rng(save.seed + exN++ * 7919 + P.id.charCodeAt(2) * 131), P.ideas, save.sabe, { tipoAntes: exTipo });
       exTipo = q.tipo;
@@ -1929,7 +2043,11 @@ function phone(who) {
           apunta(save.sabe, q, r.ok);
           k++;
           const pie = rp.querySelector('.pie');
-          if (r.ok) {
+          faltan = r.ok ? faltan - 1 : 2;
+          if (r.ok && faltan > 0) {
+            later(() => add('Ahora sí. Dime otra, que la de antes me ha dejado con dudas.'), 500);
+            on(el('<button class="btn otra" style="width:100%">Contestar otra</button>', pie), null, pide);
+          } else if (r.ok) {
             save.chats[P.id] = 'ok';
             (save.dicho ||= {})[P.id] = [q.q, q.tipo === 'P' ? 'Aquí (y le mandas la foto del plano).' : buena(q)];
             if (k === 1) save.first[P.id] = 1;

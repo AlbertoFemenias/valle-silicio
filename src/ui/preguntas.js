@@ -23,7 +23,7 @@ export function pinta(U, box, q, fin, opc = {}) {
       return fin({ ...r, x });
     }
     snd.play[r.ok ? 'ok' : 'no']();
-    if (!r.ok && opc.otra && !fallos++ && ['N', 'W', 'S', 'V'].includes(q.tipo)) {
+    if (!r.ok && opc.otra && !fallos++ && ['N', 'W'].includes(q.tipo)) {
       fb.className = 'fb';
       fb.textContent =
         q.tipo === 'N' && q.unit && [1000, 0.001].some(k => Math.abs(readNum(x) * k - q.value) < Math.abs(q.value) * 0.05)

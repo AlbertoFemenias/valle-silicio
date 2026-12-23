@@ -512,7 +512,7 @@ export class Mesa {
     const d = P3.disipador('disi-darkrock');
     d.scale.setScalar(0.62);
     d.position.set(4, 0, 0.2);
-    const cj = group(box(2, 1.7, 2.2, mat('#d9d4c8', 0.5)), box(1.7, 1.3, 0.04, mat('#2a2f38', 0.4), 0, 0.2, 1.1));
+    const cj = group(box(2, 1.7, 2.2, mat('#5a606a', 0.7)), box(1.7, 1.3, 0.04, mat('#2a2f38', 0.4), 0, 0.2, 1.1));
     cj.position.set(0.2, 0, -0.6);
     g.add(pl, m, c, d, cj);
     this.root.add(g);

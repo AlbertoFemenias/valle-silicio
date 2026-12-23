@@ -54,6 +54,36 @@ for (const p of PLANTILLAS)
       );
     else ok(false, `${d} → tipo desconocido`);
   }
+// que no se pueda acertar mirando el tamaño: ni la más larga ni la más corta suelen ser la buena, y todas miden parecido
+{
+  const { LEVELS } = await import('../src/levels.js'),
+    Q = [];
+  for (const p of PLANTILLAS)
+    for (let s = 1; s <= 12; s++) {
+      const q = haz(p.id, rng(s * 101));
+      if (q.tipo === 'O') Q.push([p.id, q.options, q.good, 1 / 12]);
+    }
+  for (const l of LEVELS)
+    for (const s of l.stages) for (const k of ['ask', 'predict']) if (s[k]?.options) Q.push([l.id, s[k].options, s[k].good, 1]);
+  let larga = 0,
+    corta = 0,
+    todas = 0;
+  for (const [id, o, g, peso] of Q) {
+    const l = o.map(x => x.length),
+      r = l.filter((_, i) => i !== g);
+    if (Math.max(...l) < 16) continue;
+    todas += peso;
+    if (l[g] > Math.max(...r)) larga += peso;
+    if (l[g] < Math.min(...r)) corta += peso;
+    if (!/^(plano|ingles|compatibilidad\.1)/.test(id))
+      ok(Math.max(...l) <= Math.min(...l) * 1.95, `${id}: opciones de tamaño muy distinto: ${o.join(' / ')}`);
+    ok(o.length >= 3, `${id}: con dos opciones se acierta a cara o cruz`);
+  }
+  const pc = x => Math.round((100 * x) / todas);
+  ok(pc(larga) <= 30 && pc(larga) >= 8, `la buena es la más larga en el ${pc(larga)} %`);
+  ok(pc(corta) <= 30, `la buena es la más corta en el ${pc(corta)} %`);
+  console.log(`  la buena es la más larga en el ${pc(larga)} % y la más corta en el ${pc(corta)} % (al azar, 26 %)`);
+}
 // cada idea: teoría completa, cuatro plantillas o más y tres formatos como mínimo
 for (const [k, i] of Object.entries(IDEAS)) {
   const L = PLANTILLAS.filter(p => p.idea === k),

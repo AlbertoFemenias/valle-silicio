@@ -56,7 +56,6 @@ const seguro = [['off'], ['enchufa', false], ['pulsera', true]];
 // ───── el pedido de Margarita ─────
 export const PEDIDO = ['placa-b650m', 'cpu-7600', 'ddr4-16', 'caja-nr200', 'disi-darkrock'];
 export const TOPE = 545;
-const bien = l => !choques(l.d.lista).length;
 
 export const NIVELES1 = [
   {
@@ -79,9 +78,10 @@ export const NIVELES1 = [
     manual: MANUAL_M4,
     herr: ['pulsera'],
     vista: { tipo: 'mostrador' },
-    nombres: { r1: 'la memoria de la izquierda', r2: 'la memoria de la derecha' },
+    nombres: { r1: 'la memoria', r2: 'la memoria que está más alta' },
     monta: l => {
-      l.eq = mostrador(MEDIAS);
+      // cada vez falla una distinta: no vale acordarse de cuál era
+      l.eq = mostrador(MEDIAS, Math.random() < 0.5 ? ['A2', 'B2'] : ['B2', 'A2']);
       l.eq.enchufa(true);
     },
     stages: [
@@ -262,9 +262,10 @@ export const NIVELES1 = [
         ask: {
           q: 'El manual dice «Keep the protective cap in place until the CPU is installed». ¿Qué hago con la tapa negra?',
           options: [
-            'Quitarla ya, para que respire',
-            'Dejarla puesta hasta que entre el procesador',
-            'Tirarla: solo es para el transporte',
+            'Quitarla justo antes de montar el procesador',
+            'Dejarla puesta hasta montar el procesador',
+            'Quitarla ya, para ver los contactos de dentro',
+            'Tirarla: solo protege durante el viaje',
           ],
           good: 1,
         },
@@ -326,8 +327,31 @@ export const NIVELES1 = [
         h: (l, a, b) => l.d.vistos.includes(choques(PEDIDO).find(x => [x.a, x.b].includes(a) && [x.a, x.b].includes(b))?.que),
         t: (l, a, b) => `Compara ${CATALOGO[a].nombre} con ${CATALOGO[b].nombre}.`,
       },
+      presenta: {
+        f: l => {
+          const c = choques(l.d.lista).length,
+            falta = !l.d.lista.includes('cpu-7600')
+              ? 'Has cambiado el procesador, y Reme dijo que ese no se toca.'
+              : c
+                ? `${c === 1 ? 'Queda una pareja' : `Quedan ${c} parejas`} de piezas que no pueden ir juntas.`
+                : CATALOGO[l.d.lista[2]].gb < 16
+                  ? 'Margarita necesita 16 GB por lo menos.'
+                  : coste(l.d.lista) > TOPE
+                    ? `Cuesta ${coste(l.d.lista)} €, y Margarita puede llegar a ${TOPE}.`
+                    : null;
+          if (falta) {
+            l.d.revisado = true;
+            return { ok: false, motivo: 'mal', texto: falta };
+          }
+          l.d.presentado = true;
+          return { ok: true };
+        },
+        h: l => !!l.d.presentado,
+        t: () => 'Repasa la lista entera y pulsa «Presentar el pedido».',
+      },
       cambia: {
         f: (l, de, a) => {
+          l.d.revisado = false;
           const i = l.d.lista.findIndex(m => CATALOGO[m].clase === CATALOGO[a].clase);
           l.d.lista[i] = a;
           return { ok: true };
@@ -388,16 +412,13 @@ export const NIVELES1 = [
       {
         goal: `Cambia lo que haga falta: que todo encaje, con el Ryzen 5 7600, 16 GB y sin pasar de ${TOPE} €.`,
         panel: 'cambios',
-        test: l => bien(l) && l.d.lista.includes('cpu-7600') && CATALOGO[l.d.lista[2]].gb >= 16 && coste(l.d.lista) <= TOPE,
-        hold: 0.9,
+        test: l => !!l.d.presentado,
+        hold: 0.3,
         hud: l => [
-          ['Choques', String(choques(l.d.lista).length)],
           ['Memoria', CATALOGO[l.d.lista[2]].gb + ' GB'],
           ['Total', coste(l.d.lista) + ' €'],
           ['Queda', TOPE - coste(l.d.lista) + ' €'],
         ],
-        tip: l =>
-          bien(l) && coste(l.d.lista) > TOPE ? 'Encaja todo, pero se pasa de precio. ¿Hace falta el disipador más grande?' : '',
         hints: [
           'Arregla primero la memoria: tiene que ser del tipo que admite la placa.',
           'La caja tiene que admitir micro-ATX. Mira después qué altura de disipador permite.',
@@ -407,6 +428,7 @@ export const NIVELES1 = [
           ['cambia', 'ddr4-16', 'ddr5-16'],
           ['cambia', 'caja-nr200', 'caja-q300l'],
           ['cambia', 'disi-darkrock', 'disi-purerock'],
+          ['presenta'],
         ],
         say: [['amparo', 'Había más de una forma. Lo importante es que sabes por qué has elegido esta.']],
       },
@@ -484,7 +506,7 @@ export const NIVELES1 = [
         goal: 'Enciéndelo y mira qué hace.',
         predict: {
           q: 'Tino ha puesto un separador de más debajo de la placa. ¿Qué crees que pasa?',
-          options: ['Nada: así queda más firme', 'La placa toca metal donde no debe', 'Se enciende, pero va más lento'],
+          options: ['Que la placa queda más firme', 'Que toca la placa por detrás', 'Que arranca, pero va más lento'],
           good: 1,
         },
         hud: l => [['Equipo', l.d.intento ? 'Se apaga solo' : 'Apagado']],
@@ -625,7 +647,17 @@ export const NIVELES1 = [
           );
           l.d.dicho = D;
           l.d.veces = (l.d.veces || 0) + 1;
-          return { ok: true, D, bien: L.memoria?.canales === 2 };
+          const bien = L.memoria?.canales === 2;
+          // la primera vez se aprende; a partir de la segunda, ya es probar suerte
+          return {
+            ok: true,
+            D,
+            bien,
+            mal:
+              !bien && l.d.veces > 1
+                ? 'Nerea ha seguido tu informe y sigue igual. Antes de transmitir, léelo como si no supieras nada.'
+                : null,
+          };
         },
         h: l => l.ne.lecturas().memoria?.canales === 2,
         t: () => 'Transmite el informe a Nerea.',
@@ -649,7 +681,7 @@ export const NIVELES1 = [
         hud: estado,
         predict: {
           q: 'Las dos memorias están en A2 y B2. ¿Qué lo pondría a la mitad?',
-          options: ['Juntarlas en ranuras de la misma letra', 'Cambiarlas de sitio entre ellas', 'Dejar una a medio poner'],
+          options: ['Juntarlas en la misma letra', 'Cambiarlas de sitio entre ellas', 'Dejar una a medio poner'],
           good: 0,
         },
         test: l => l.lecturas.estado === 'arranca' && l.lecturas.memoria.canales === 1 && l.eq.memorias().length === 2,

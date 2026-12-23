@@ -132,7 +132,7 @@ export const NIVELES2 = [
         goal: 'Coloca el procesador en el zócalo.',
         predict: {
           q: 'El procesador es cuadrado. ¿De cuántas formas entra?',
-          options: ['De cuatro: es cuadrado', 'De una', 'De dos'],
+          options: ['De cuatro, porque es cuadrado', 'De una sola, la del triángulo', 'De dos, porque es simétrico'],
           good: 1,
         },
         test: l => !!l.eq.cpu.en,
@@ -284,7 +284,7 @@ export const NIVELES2 = [
         panel: 'pasta',
         predict: {
           q: '¿Qué crees que pasa si pones pasta de más?',
-          options: ['Se calienta muchísimo', 'Casi no cambia la temperatura, pero ensucia', 'Se enfría más'],
+          options: ['Que se calienta muchísimo más', 'Que la temperatura casi no cambia', 'Que enfría bastante más que la justa'],
           good: 1,
         },
         setup: l => {
@@ -448,9 +448,10 @@ export const NIVELES2 = [
         ask: {
           q: '¿Cómo se quita un disipador que lleva años puesto?',
           options: [
-            'Tirando fuerte hacia arriba, en frío',
-            'Encendiéndolo unos minutos, apagando, desenchufando y girando un poco antes de levantar',
-            'Con un destornillador, haciendo palanca',
+            'En frío, tirando recto y fuerte hacia arriba',
+            'Se templa, se apaga y se gira antes de levantar',
+            'En frío, con un destornillador y haciendo palanca',
+            'Con el equipo encendido, girándolo poco a poco',
           ],
           good: 1,
         },
@@ -530,8 +531,11 @@ export const NIVELES2 = [
       manivela: {
         f: l => {
           l.d.bateria = 5;
-          l.fails++;
-          return { ok: true, D: ['(Ruido de manivela.) Hedy resopla: «Ya. Cinco más».'] };
+          return {
+            ok: true,
+            mal: 'Has gastado la batería de la radio. Pregunta lo que parta el problema en dos, no todo.',
+            D: ['(Ruido de manivela.) Hedy resopla: «Ya. Cinco más».'],
+          };
         },
         h: () => true,
       },
@@ -540,8 +544,12 @@ export const NIVELES2 = [
           const A = ARREGLOS[k],
             e = l.ne;
           if (!A.mal(e)) {
-            l.fails++;
-            return { ok: true, q: A.q + '.', D: ['Eso ya estaba bien. Lo he mirado dos veces.'] };
+            return {
+              ok: true,
+              q: A.q + '.',
+              D: ['Eso ya estaba bien. Lo he mirado dos veces.'],
+              mal: 'Le has pedido cambiar algo que estaba bien. Primero pregunta; luego, pide.',
+            };
           }
           arregla(e, k);
           const c = e.lecturas().calor;
@@ -602,9 +610,10 @@ export const NIVELES2 = [
         ask: {
           q: 'Marca nueve grados menos. ¿Por qué?',
           options: [
-            'Está mejor montado',
-            'Los dos suben lo mismo: su cocina está más fría',
-            'Su procesador es peor y se calienta menos',
+            'Porque está mejor montado que el tuyo',
+            'Porque en su cocina hace más frío',
+            'Porque gasta menos vatios que el tuyo',
+            'Porque lleva más pasta que el tuyo',
           ],
           good: 1,
         },

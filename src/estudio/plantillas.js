@@ -55,7 +55,12 @@ pon(
   () =>
     O(
       'El equipo está apagado pero enchufado. ¿Se puede sacar una memoria?',
-      ['No: a la placa le sigue llegando corriente', 'Sí: apagado es apagado', 'Sí, si se hace deprisa'],
+      [
+        'No: a la placa le sigue llegando corriente',
+        'Sí: apagado, por la placa no pasa corriente',
+        'Sí, siempre que lleves puesta la pulsera',
+        'No: al sacarla se borraría el sistema operativo',
+      ],
       'Apagado no es desenchufado. La fuente mantiene una parte de la placa alimentada.',
     ),
   () =>
@@ -74,7 +79,12 @@ pon(
   () =>
     O(
       'Has tocado una memoria sin pulsera y funciona. ¿Qué significa?',
-      ['Que esta vez no ha pasado nada', 'Que la pulsera no sirve', 'Que esa memoria es a prueba de estática'],
+      [
+        'Que esta vez ha habido suerte, nada más',
+        'Que la estática no afecta a las memorias',
+        'Que ya te habías descargado al tocar la mesa',
+        'Que si funciona, no puede tener ningún daño',
+      ],
       'Es un riesgo, no una certeza. Por eso se evita siempre.',
     ),
 );
@@ -85,16 +95,22 @@ pon(
     O(
       'El equipo se enciende, los ventiladores giran y no hay imagen. Ayer limpiaste las memorias. ¿Qué miras primero?',
       [
-        'Si las dos memorias tienen las pestañas cerradas',
-        'Si el monitor es compatible con la memoria',
-        'Si la pasta térmica está seca',
+        'Si las memorias tienen cerradas las pestañas',
+        'Si la pasta térmica se ha secado con el polvo',
+        'Si el disco de arranque sigue bien conectado',
+        'Si la fuente da vatios de sobra para el equipo',
       ],
       'Lo último que se tocó es lo primero que se mira.',
     ),
   () =>
     O(
       'Una memoria no entra en la ranura. ¿Qué haces?',
-      ['Sacarla y comprobar la muesca y el tipo', 'Apretar más fuerte', 'Limar un poco la muesca'],
+      [
+        'Sacarla y comparar la muesca y el tipo de las dos',
+        'Apretar más fuerte, primero por un lado',
+        'Probarla en otra ranura con más fuerza',
+        'Darle la vuelta y apretar hasta que entre',
+      ],
       'La muesca está para que no entre lo que no debe.',
     ),
   () =>
@@ -112,16 +128,21 @@ pon(
     const a = de(r, ['izquierda', 'derecha', 'de arriba', 'de abajo']);
     return O(
       `En una memoria, la pestaña ${a} no ha cerrado. ¿Cómo está?`,
-      ['Mal: a medias no hace buen contacto', 'Bien: con una sobra', 'Bien, si el equipo está tumbado'],
+      [
+        'Mal: a medias no hace buen contacto',
+        'Bien: con una cerrada ya queda sujeta',
+        'Bien, mientras el equipo dé imagen',
+        'Mal: esa ranura está rota y no se usa',
+      ],
       'Si falta un clic, falta asentar.',
     );
   },
 );
 const LUZ = {
   CPU: ['el procesador o su cable de corriente', 'el procesador'],
-  DRAM: ['la memoria', 'la memoria'],
+  DRAM: ['la memoria y sus pestañas', 'la memoria'],
   VGA: ['la gráfica o la salida de imagen', 'la gráfica'],
-  BOOT: ['el disco de arranque', 'el arranque'],
+  BOOT: ['el disco donde está el sistema', 'el arranque'],
 };
 pon(
   'luces',
@@ -145,7 +166,12 @@ pon(
       i = 1 + Math.floor(r() * 3);
     return O(
       `La luz que se queda encendida es ${ks[i]}. ¿Qué sabes de ${ks[i - 1]}?`,
-      ['Que esa parte la ha pasado bien', 'Que también está mal', 'Nada: el orden es al azar'],
+      [
+        'Que esa parte ya la ha pasado bien',
+        'Que también falla, pero no se enciende',
+        'Nada: el orden cambia en cada arranque',
+        'Que todavía no la ha comprobado',
+      ],
       `Comprueba en orden: si se para en ${ks[i]}, ${ks[i - 1]} ya estaba bien.`,
     );
   },
@@ -158,7 +184,12 @@ pon(
   () =>
     O(
       'Tu placa enseña un código de dos cifras que no conoces. ¿Qué haces?',
-      ['Buscarlo en el manual de esa placa', 'Memorizar la lista completa', 'Cambiar la fuente por si acaso'],
+      [
+        'Buscarlo en el manual de esa placa',
+        'Buscarlo en el manual del procesador',
+        'Apagar y encender hasta que cambie',
+        'Usar la lista de otra placa parecida',
+      ],
       'Los códigos se consultan. Cambian de una marca a otra.',
     ),
 );
@@ -250,28 +281,38 @@ pon(
     const [f, b, ...m] = de(r, [
       [
         'Keep the protective cap in place until the CPU is installed.',
-        'Dejar la tapa puesta hasta que el procesador esté montado',
-        'Quitar la tapa antes de montar el procesador',
-        'Poner la tapa encima del procesador',
+        'No quitar la tapa hasta montar el procesador',
+        'Quitar la tapa justo antes de montar el procesador',
+        'Poner la tapa otra vez al montar el procesador',
+        'Montar el procesador por encima de la tapa',
       ],
-      ['Do not force the module.', 'No forzar el módulo', 'Apretar el módulo con fuerza', 'No usar ese módulo'],
+      [
+        'Do not force the module.',
+        'No hacer fuerza con el módulo',
+        'No tocar el módulo al montarlo',
+        'Hacer fuerza solo en el centro',
+        'No usar ese módulo en esta placa',
+      ],
       [
         'Remove the protective film before installation.',
         'Quitar la lámina antes de montar',
-        'Poner la lámina antes de montar',
         'Quitar la lámina después de montar',
+        'Poner la lámina antes de montar',
+        'Montar sin tocar nunca la lámina',
       ],
       [
         'Install a standoff only where the board has a hole.',
         'Poner separador solo donde la placa tenga agujero',
         'Poner separador en todos los agujeros de la caja',
-        'Hacer un agujero donde haya separador',
+        'Poner separador donde la placa no tenga agujero',
+        'Hacer un agujero donde falte un separador',
       ],
       [
         'With two modules, install them in A2 and B2.',
         'Con dos módulos, ponerlos en A2 y B2',
+        'Con dos módulos, dejar libres A2 y B2',
         'Poner dos módulos en A2 y dos en B2',
-        'No usar A2 y B2 a la vez',
+        'Llenar A2 y B2 y luego poner dos más',
       ],
     ]);
     return O(`El manual dice: «${f}». ¿Qué hay que hacer?`, [b, ...m], b + '.');
@@ -303,17 +344,29 @@ const QUE = {
 pon(
   'compatibilidad',
   r => {
-    const m = de(r, por('memoria')),
-      p = de(r, por('placa')),
-      ok = !choques([m, p]).length;
+    // solo un motivo cada vez: o el tipo, o el tamaño
+    let m, p, corto, tipo;
+    do {
+      m = de(r, por('memoria'));
+      p = de(r, por('placa'));
+      corto = C[m].encaja.startsWith('SO');
+      tipo = !C[p].ofrece.A1.endsWith(C[m].gen);
+    } while (corto && tipo);
+    const op = [
+        'Sí: coinciden el tipo y el tamaño',
+        'No: el tipo de memoria no coincide',
+        'No: ese módulo es de portátil',
+        'Sí: por fuera todas son iguales',
+      ],
+      b = corto ? 2 : tipo ? 1 : 0;
     return O(
-      `Placa con ranuras ${C[p].ofrece.A1.replace('DIMM-', '')} (DIMM). Módulo ${m.startsWith('so') ? 'SO-DIMM' : 'DIMM'} ${C[m].gen}. ¿Va?`,
-      ok ? ['Sí', 'No'] : ['No', 'Sí'],
-      ok
-        ? 'Mismo tipo y mismo tamaño.'
-        : C[m].encaja.startsWith('SO')
-          ? 'SO-DIMM es el módulo corto, de portátil. No entra.'
-          : `${C[m].gen} no entra en una ranura de otro tipo: la muesca está en otro sitio.`,
+      `Placa con ranuras ${C[p].ofrece.A1.replace('DIMM-', '')} (DIMM). Módulo ${corto ? 'SO-DIMM' : 'DIMM'} ${C[m].gen}. ¿Va?`,
+      [op[b], ...op.filter((_, i) => i !== b)],
+      [
+        'Mismo tipo y mismo tamaño.',
+        `${C[m].gen} no entra en una ranura de otro tipo: la muesca está en otro sitio.`,
+        'SO-DIMM es el módulo corto, de portátil. No entra.',
+      ][b],
     );
   },
   r => {
@@ -342,7 +395,12 @@ pon(
       z = C[c].encaja;
     return O(
       `Un procesador ${z}. ¿Qué placa necesita?`,
-      [`Una con zócalo ${z}`, `Cualquiera ATX`, `Una con zócalo ${z === 'AM4' ? 'AM5' : 'AM4'}`],
+      [
+        `Una con zócalo ${z}`,
+        `Una con zócalo ${z === 'AM4' ? 'AM5' : 'AM4'}`,
+        'Una con zócalo LGA1700',
+        'Cualquiera que sea ATX',
+      ],
       `Procesador y placa llevan el mismo zócalo: ${z}.`,
     );
   },
@@ -357,9 +415,10 @@ pon(
     O(
       'DDR4 y DDR5 tienen 288 contactos las dos. ¿Son intercambiables?',
       [
-        'No: la muesca está en otro sitio y trabajan con otra tensión',
+        'No: la muesca está en otro sitio',
         'Sí: tienen los mismos contactos',
-        'Sí, pero más despacio',
+        'Sí, pero la DDR5 iría más despacio',
+        'No: la DDR5 es un módulo más corto',
       ],
       'Tener los mismos contactos no significa encajar.',
     ),
@@ -372,7 +431,13 @@ pon(
       ok = C[k].formatos.includes(f);
     return O(
       `Caja para ${C[k].formatos.join(', ')}. Placa ${f}. ¿Cabe?`,
-      ok ? ['Sí', 'No'] : ['No', 'Sí'],
+      [
+        ...(ok
+          ? [`Sí: ${f} está en su lista`, `No: ${f} no está en su lista`]
+          : [`No: ${f} no está en su lista`, `Sí: ${f} está en su lista`]),
+        'Sí: el formato solo cambia el precio',
+        'Depende de los vatios de la fuente',
+      ],
       ok ? `${f} está en la lista de la caja.` : `${f} no está en la lista: es más grande que lo que admite.`,
     );
   },
@@ -388,7 +453,12 @@ pon(
   () =>
     O(
       '¿Dónde se mira si una placa cabe en una caja?',
-      ['En la lista de formatos que admite la caja', 'En el peso de la placa', 'En los vatios de la fuente'],
+      [
+        'En los formatos que admite la caja',
+        'En el zócalo que lleva la placa',
+        'En el número de ranuras de la placa',
+        'En los vatios que da la fuente',
+      ],
       'La ficha de la caja dice los formatos admitidos.',
     ),
   () => W('¿Qué formato de placa mide 170 × 170 mm?', ['mini-itx', 'mini itx', 'miniitx', 'itx'], 'mini-ITX.'),
@@ -411,7 +481,7 @@ pon(
       ok = g <= h;
     return O(
       `Hueco para gráfica: ${h} mm. La gráfica mide ${g}. ¿Cabe?`,
-      ok ? [`Sí, sobran ${h - g} mm`, `No, faltan ${h - g} mm`] : [`No, faltan ${g - h} mm`, `Sí, sobran ${g - h} mm`],
+      [ok, !ok].flatMap(s => [0, 10].map(m => `${s ? 'Sí, sobran' : 'No, faltan'} ${Math.abs(h - g) + m} mm`)),
       `${h} − ${g} = ${h - g}. ${ok ? 'Positivo: cabe.' : 'Negativo: no cabe.'}`.replace('-', '−'),
     );
   },
@@ -433,7 +503,7 @@ pon(
     if (!caben.length || !no.length)
       return O(
         'La holgura sale negativa. ¿Qué significa?',
-        ['Que no cabe', 'Que sobra sitio', 'Que hay que girar la pieza'],
+        ['Que la pieza no cabe', 'Que sobra ese sitio', 'Que la pieza va girada', 'Que se ha medido mal'],
         'Negativa: la pieza es más grande que el hueco.',
       );
     return V(
@@ -474,7 +544,12 @@ pon(
   () =>
     O(
       'Dos disipadores caben y aguantan ese procesador. Uno cuesta 40 € y el otro 75. El presupuesto va justo. ¿Cuál justificas mejor?',
-      ['El de 40: cumple lo que se pide', 'El de 75: lo caro siempre rinde', 'Ninguno: mejor sin disipador'],
+      [
+        'El de 40: cumple lo que se pide',
+        'El de 75: lo caro dura más años',
+        'El de 75: si sobra, es que es mejor',
+        'El de 40: lo barato siempre basta',
+      ],
       'Se justifica lo que cumple, no lo que cuesta.',
     ),
 );
@@ -483,7 +558,12 @@ pon(
   () =>
     O(
       'Un equipo recién montado hace «clac» y se apaga al instante. ¿Qué sospechas?',
-      ['Un separador donde la placa no tiene agujero', 'La memoria en canal simple', 'Falta el sistema operativo'],
+      [
+        'Un separador que toca la placa por detrás',
+        'Las dos memorias en el mismo canal',
+        'Un disco que todavía no tiene sistema',
+        'Un ventilador enchufado en el conector de la caja',
+      ],
       'Es la protección de la fuente ante un cortocircuito.',
     ),
   r => {
@@ -504,7 +584,12 @@ pon(
   () =>
     O(
       'Tienes un separador que no cae en ningún agujero de la placa. ¿Qué haces?',
-      ['Quitarlo', 'Dejarlo por si acaso', 'Doblarlo para que no toque'],
+      [
+        'Quitarlo antes de poner la placa',
+        'Dejarlo: así la placa queda más firme',
+        'Dejarlo, pero sin ponerle tornillo',
+        'Taparlo con cinta y poner la placa',
+      ],
       'El «por si acaso» es justo el problema.',
     ),
   () =>
@@ -524,8 +609,13 @@ pon(
   () =>
     O(
       'Un tornillo entra en el separador, pero baila. ¿Qué pasa?',
-      ['Es M3 y la rosca es 6-32', 'Falta apretarlo más', 'Es normal en las placas'],
-      'M3 es más fino: entra y no sujeta.',
+      [
+        'El tornillo es más fino que la rosca',
+        'Al tornillo le falta media vuelta',
+        'El separador está puesto del revés',
+        'El tornillo es más largo de la cuenta',
+      ],
+      'Es un M3 en una rosca 6-32: más fino, entra y no sujeta.',
     ),
   r => {
     const [q, a] = de(r, [
@@ -539,13 +629,18 @@ pon(
   () =>
     O(
       '¿Dónde se mira qué tornillo lleva la placa?',
-      ['En el manual de la caja', 'En el manual de la memoria', 'Se prueba con fuerza'],
+      ['En el manual de la caja', 'En el manual de la placa', 'En el manual de la fuente', 'En la etiqueta de la memoria'],
       'Los separadores son de la caja, y su rosca también.',
     ),
   () =>
     O(
       'Un tornillo 6-32 no entra en una rosca. ¿Qué haces?',
-      ['Parar: seguramente la rosca es M3', 'Forzarlo: ya hará camino', 'Ponerle aceite'],
+      [
+        'Parar: puede que la rosca sea M3',
+        'Apretar: la rosca nueva va dura',
+        'Girarlo al revés y luego apretar',
+        'Engrasarlo y volver a intentarlo',
+      ],
       'Forzarlo estropea la rosca.',
     ),
   () => W('De las dos roscas habituales, ¿cuál es la más fina?', ['m3', 'la m3', 'm 3'], 'M3.'),
@@ -557,7 +652,7 @@ pon(
       d = canales(a, b) === 2;
     return O(
       `Dos memorias en ${a} y ${b}. ¿Cómo trabajan?`,
-      d ? ['Doble canal', 'Canal simple'] : ['Canal simple', 'Doble canal'],
+      [...(d ? ['Doble canal', 'Canal simple'] : ['Canal simple', 'Doble canal']), 'No arrancan', 'Cuatro canales'],
       d ? 'Una en cada letra: dos caminos.' : `Las dos en el canal ${a[0]}: se turnan.`,
     );
   },
@@ -578,13 +673,23 @@ pon(
   () =>
     O(
       'Dos equipos iguales. Uno mide la mitad de ancho de banda. ¿Qué miras?',
-      ['En qué ranuras están las memorias', 'El color de las memorias', 'La temperatura de la sala'],
+      [
+        'En qué ranuras de la placa están las memorias',
+        'Si las dos memorias son de la misma marca',
+        'Si la fuente da los vatios suficientes',
+        'Cuántos grados marca cada procesador',
+      ],
       'La mitad justa huele a canal simple.',
     ),
   () =>
     O(
       'Dos memorias en el mismo canal. ¿Arranca el equipo?',
-      ['Sí, pero va más lento', 'No, se apaga', 'Sí, y va igual'],
+      [
+        'Sí, pero la memoria rinde la mitad',
+        'No: la placa enciende la luz DRAM',
+        'Sí, y rinde lo mismo que en dos canales',
+        'No, salvo que sean de la misma marca',
+      ],
       'Arranca sin quejarse. Por eso hay que medirlo.',
     ),
 );
@@ -604,11 +709,12 @@ pon(
   },
   r => {
     const v = de(r, VEL),
-      b = (v * 8) / 1000;
+      c = de(r, [1, 2]),
+      b = (v * 8 * c) / 1000;
     return O(
       `Con ${fmt(v, 0)} MT/s mide ${fmt(b, 1)} GB/s. ¿En qué modo está?`,
-      ['Canal simple', 'Doble canal'],
-      `${fmt(v, 0)} × 8 ÷ 1.000 = ${fmt(b, 1)}: un solo canal.`,
+      [...(c === 1 ? ['Canal simple', 'Doble canal'] : ['Doble canal', 'Canal simple']), 'Cuatro canales', 'No se puede saber'],
+      `${fmt(v, 0)} × 8 ÷ 1.000 = ${fmt((v * 8) / 1000, 1)} por canal. Mide ${c === 1 ? 'eso: un canal' : 'el doble: dos canales'}.`,
     );
   },
   r => {
@@ -626,12 +732,14 @@ pon(
       [3200, 4800],
       [3600, 5600],
       [3200, 6000],
+      [2666, 6000],
+      [2666, 5600],
     ]);
     const x = (a * 16) / 1000,
       y = (b * 8) / 1000;
     return O(
       `¿Cuál tiene más ancho de banda? A: ${fmt(a, 0)} MT/s en doble canal. B: ${fmt(b, 0)} MT/s en canal simple.`,
-      x > y ? ['A', 'B'] : ['B', 'A'],
+      x > y ? ['A', 'B', 'Igual'] : ['B', 'A', 'Igual'],
       `A: ${fmt(x, 1)}. B: ${fmt(y, 1)} GB/s.`,
     );
   },
@@ -642,26 +750,41 @@ pon(
   () =>
     O(
       '¿Qué línea permite repetir el montaje?',
-      ['«Memorias en A2 y B2, hasta los dos clics»', '«Se montó la memoria correctamente»', '«Memoria instalada sin problemas»'],
+      [
+        '«Memorias en A2 y B2, hasta los dos clics»',
+        '«Memorias puestas con cuidado, y van bien»',
+        '«Se montó toda la memoria según el manual»',
+        '«Memoria instalada y comprobada, sin problemas»',
+      ],
       'Dice dónde y hasta dónde.',
     ),
   () =>
     O(
       '¿Qué línea, además, explica el porqué?',
-      ['«A2 y B2, para doble canal (manual, apartado de memoria)»', '«A2 y B2»', '«Donde siempre»'],
+      [
+        '«A2 y B2, para usar los dos canales»',
+        '«A2 y B2, hasta oír los dos clics»',
+        '«A2 y B2, como se ha hecho siempre»',
+        '«A2 y B2, con la pulsera puesta y sin prisa»',
+      ],
       'Qué, dónde y por qué.',
     ),
   () =>
     V(
       '¿Qué lleva un buen informe de montaje?',
       ['Modelo exacto de cada pieza', 'Medidas y temperaturas', 'Incidencias y cómo se resolvieron'],
-      ['Lo que costó encontrar aparcamiento', 'Solo que «funciona»'],
+      ['Una opinión sobre cada marca', 'La frase «todo funciona bien»'],
       '«Funciona» no es una medida.',
     ),
   () =>
     O(
       'Alguien sigue tu informe y le sale mal. ¿Qué es lo más probable?',
-      ['Que diste algo por sabido', 'Que no sabe leer', 'Que su equipo está roto'],
+      [
+        'Que diste algo por sabido y no lo escribiste',
+        'Que no ha leído con atención',
+        'Que sus piezas son peores',
+        'Que le sobraba algún paso',
+      ],
       'Lo que tú ya sabes es lo que se te olvida escribir.',
     ),
   () =>
@@ -678,7 +801,7 @@ pon(
   () =>
     O(
       'En un zócalo LGA, ¿dónde están los pines?',
-      ['En la placa', 'En el procesador', 'En el disipador'],
+      ['En la placa', 'En el procesador', 'En el disipador', 'Mitad en cada uno'],
       'LGA: en la placa. PGA: en el procesador.',
     ),
   r => {
@@ -688,14 +811,24 @@ pon(
     ]);
     return O(
       `${z}: ¿LGA o PGA?`,
-      [t, t === 'LGA' ? 'PGA' : 'LGA'],
+      [
+        [t, t === 'LGA' ? 'la placa' : 'el procesador'],
+        [t, t === 'LGA' ? 'el procesador' : 'la placa'],
+        [t === 'LGA' ? 'PGA' : 'LGA', 'la placa'],
+        [t === 'LGA' ? 'PGA' : 'LGA', 'el procesador'],
+      ].map(([a, b]) => `${a}, con los pines en ${b}`),
       `${z} es ${t}: los pines van en ${t === 'LGA' ? 'la placa' : 'el procesador'}.`,
     );
   },
   () =>
     O(
       '¿Cuándo sale la tapa protectora del zócalo?',
-      ['Al cerrar la palanca con el procesador dentro', 'Antes de abrir la palanca', 'Después de poner el disipador'],
+      [
+        'Al cerrar la palanca, con el procesador dentro',
+        'Antes de levantar la palanca, para ver los pines',
+        'Al abrir la palanca, para meter el procesador',
+        'Después de montar el disipador y el ventilador',
+      ],
       'Protege hasta el último momento.',
     ),
   () => W('Un procesador lleva los pines debajo. ¿Qué tipo de zócalo usa? (tres letras)', ['pga'], 'PGA.'),
@@ -718,7 +851,12 @@ pon(
   () =>
     O(
       'El procesador no baja del todo. ¿Qué haces?',
-      ['Levantarlo y mirar el triángulo', 'Apretar con el pulgar', 'Bajar la palanca para que lo empuje'],
+      [
+        'Levantarlo y mirar los triángulos',
+        'Apretar un poco con los dos pulgares',
+        'Bajar la palanca, que lo empuja',
+        'Moverlo a los lados hasta que baje',
+      ],
       'Si no cae solo, está girado o hay un pin torcido.',
     ),
   () =>
@@ -734,21 +872,26 @@ pon(
   () =>
     O(
       '¿Para qué sirve la pasta térmica?',
-      ['Para rellenar los huecos de aire', 'Para pegar el disipador', 'Para enfriar: es fría'],
+      [
+        'Para rellenar los huecos de aire que quedan',
+        'Para pegar el disipador y que no caiga',
+        'Para enfriar el metal, porque es fría',
+        'Para aislar el procesador del metal',
+      ],
       'El aire aísla. La pasta conduce mejor.',
     ),
   () =>
     O(
       'Has puesto pasta de más. ¿Qué pasa con la temperatura?',
-      ['Casi nada: el problema es la suciedad', 'Sube veinte grados', 'Baja mucho'],
-      'Lo que sobra sale por los lados.',
+      ['Casi igual que con la justa', 'Sube mucho: la pasta aísla', 'Baja: cuanta más, mejor', 'Sube: el disipador no llega'],
+      'Lo que sobra sale por los lados: ensucia, pero casi no cambia la temperatura.',
     ),
   () => {
     const p = calor({ pasta: 'poca' }).temp,
       j = calor().temp;
     return O(
       `Mismo equipo, dos montajes: ${j} °C y ${p} °C. ¿Cuál lleva poca pasta?`,
-      [`El de ${p} °C`, `El de ${j} °C`],
+      [`El de ${p} °C`, `El de ${j} °C`, 'Los dos', 'Ninguno'],
       'Con poca quedan huecos de aire, y el calor sale peor.',
     );
   },
@@ -776,14 +919,24 @@ pon(
     const f = calor({ film: true });
     return O(
       `Equipo nuevo. Ventilador girando, pasta bien puesta, y ${f.temp} °C en segundos. ¿Qué miras?`,
-      ['Si quedó el plástico de la base del disipador', 'Si la memoria está en doble canal', 'Si el monitor está encendido'],
+      [
+        'Si la base del disipador conserva el plástico',
+        'Si las memorias están en el mismo canal',
+        'Si el TDP del procesador pasa de 65 vatios',
+        'Si la caja necesita otro ventilador delante',
+      ],
       'La lámina separa el metal del procesador.',
     );
   },
   () =>
     O(
       '«Remove film before use». ¿Dónde lo puedes leer?',
-      ['En la base de un disipador nuevo', 'En una ranura de memoria', 'En el botón de encendido'],
+      [
+        'En la base de un disipador nuevo',
+        'En los contactos de una memoria',
+        'En la bolsa antiestática de la placa',
+        'En la tapa negra del zócalo',
+      ],
       '«Quitar la lámina antes de usar».',
     ),
   () =>
@@ -796,7 +949,12 @@ pon(
   () =>
     O(
       'Has montado el disipador y te das cuenta de que no quitaste el plástico. ¿Qué haces?',
-      ['Desmontar, quitarlo, limpiar y poner pasta nueva', 'Subir la velocidad del ventilador', 'Dejarlo: se derrite solo'],
+      [
+        'Desmontar, quitarlo y poner pasta nueva',
+        'Desmontar, quitarlo y montar con la misma pasta',
+        'Apretar más: así el calor pasa mejor',
+        'Subir el ventilador y vigilar los grados',
+      ],
       'No hay atajo: se desmonta.',
     ),
 );
@@ -807,7 +965,7 @@ pon(
     const i = Math.floor(r() * 4);
     return O(
       `Has apretado el tornillo de ${ESQ[i]}. ¿Cuál toca?`,
-      [`El de ${ESQ[(i + 2) % 4]}`, `El de ${ESQ[(i + 1) % 4]}`, `El de ${ESQ[(i + 3) % 4]}`],
+      [`El de ${ESQ[(i + 2) % 4]}`, `El de ${ESQ[(i + 1) % 4]}`, `El de ${ESQ[(i + 3) % 4]}`, 'El mismo, hasta que no gire'],
       'El de la esquina contraria.',
     );
   },
@@ -816,14 +974,24 @@ pon(
       j = calor().temp;
     return O(
       `Apretado en cruz, ${j} °C. Apretado primero un lado, ${t} °C. ¿Por qué?`,
-      ['Quedó inclinado y no toca igual en toda la base', 'El ventilador gira al revés', 'La pasta era de otra marca'],
+      [
+        'Al inclinarse, la base no toca entera',
+        'Al apretar un lado, entra más aire',
+        'La pasta se enfría antes de repartirse',
+        'El ventilador queda más lejos del metal',
+      ],
       'Un lado aprieta y el otro deja hueco.',
     );
   },
   () =>
     O(
       '¿Por qué se aprieta en cruz?',
-      ['Para que el disipador baje recto', 'Para gastar menos tornillos', 'Para que suene menos'],
+      [
+        'Para que el disipador baje recto y por igual',
+        'Para que los tornillos no se aflojen',
+        'Para que la pasta no toque la placa',
+        'Para que el ventilador gire centrado',
+      ],
       'Reparte la presión.',
     ),
   () =>
@@ -839,19 +1007,29 @@ pon(
   () =>
     O(
       'Al arrancar sale «CPU Fan Error», pero el ventilador gira. ¿Qué pasa?',
-      ['Está conectado en CHA_FAN', 'La memoria está mal', 'El procesador es muy nuevo'],
+      ['Está enchufado en CHA_FAN', 'Está puesto del revés', 'Le falta pasta térmica', 'Necesita más corriente de la fuente'],
       'La placa busca un ventilador en CPU_FAN y no lo encuentra.',
     ),
   () =>
     O(
       '¿Qué gana el ventilador en CPU_FAN?',
-      ['Se acelera cuando sube la temperatura del procesador', 'Recibe más corriente', 'No hace ruido nunca'],
+      [
+        'Acelera si el procesador se calienta',
+        'Recibe más corriente que en los otros',
+        'Gira siempre a la velocidad máxima',
+        'Enfría también las memorias y la caja',
+      ],
       'La placa lo regula según el procesador.',
     ),
   () =>
     O(
       '¿En qué se diferencian CPU_FAN y CHA_FAN por fuera?',
-      ['En el nombre impreso', 'En el número de pines', 'En el color, siempre'],
+      [
+        'En el nombre impreso en la placa',
+        'En que uno tiene cuatro pines y otro no',
+        'En que uno encaja solo del revés',
+        'En que CHA_FAN es bastante más ancho',
+      ],
       'Son iguales. Manda el letrero.',
     ),
 );
@@ -871,20 +1049,35 @@ pon(
   () =>
     O(
       '¿Por qué se gira antes de levantar?',
-      ['Para despegar la pasta seca', 'Para desenroscar el procesador', 'Para enfriar el metal'],
+      [
+        'Para despegar poco a poco la pasta seca',
+        'Para aflojar los pines torcidos',
+        'Para desenroscar el procesador',
+        'Para que el metal se enfríe',
+      ],
       'La pasta seca hace ventosa.',
     ),
   () =>
     O(
       '¿Con qué tipo es más fácil que el procesador salga pegado?',
-      ['PGA (AM4)', 'LGA (AM5)', 'Con los dos igual'],
+      [
+        'PGA: solo lo sujetan los pines',
+        'LGA: no lo sujeta ningún marco',
+        'LGA: lleva más pasta que PGA',
+        'Con los dos pasa igual de fácil',
+      ],
       'En LGA lo sujeta un marco de metal.',
     ),
   () =>
     O(
       'El procesador ha salido con un pin torcido. ¿Qué haces?',
-      ['Enderezarlo despacio con algo de plástico fino', 'Montarlo igual: ya se colocará', 'Cortarlo'],
-      'Una vez y despacio. Si se dobla dos veces, se parte.',
+      [
+        'Enderezarlo despacio, una sola vez',
+        'Montarlo: la palanca lo pondrá recto',
+        'Doblarlo a los dos lados hasta que ceda',
+        'Dejarlo: con más de mil, uno no importa',
+      ],
+      'Con algo de plástico fino. Si se dobla varias veces, se parte.',
     ),
 );
 pon(
@@ -918,7 +1111,12 @@ pon(
   () =>
     O(
       '¿Por qué se resta la temperatura de la sala?',
-      ['Para comparar montajes en sitios distintos', 'Porque el termómetro suma de más', 'Para que salga un número más bonito'],
+      [
+        'Para comparar equipos que están en sitios distintos',
+        'Porque el sensor suma la de la sala por error',
+        'Para saber cuántos vatios gasta el equipo',
+        'Porque el límite del procesador es sin sala',
+      ],
       'El mismo montaje marca más en un sitio más caliente.',
     ),
 );
@@ -957,41 +1155,55 @@ pon(
       0.01,
     );
   },
-  () =>
-    O(
-      'Dos disipadores: 0,36 y 0,62 °C/W. ¿Cuál enfría mejor?',
-      ['El de 0,36', 'El de 0,62'],
+  r => {
+    const [a, b] = baraja(r, [de(r, [0.3, 0.36, 0.4]), de(r, [0.5, 0.62, 0.7])]),
+      m = Math.min(a, b);
+    return O(
+      `Dos disipadores: ${fmt(a, 2)} y ${fmt(b, 2)} °C/W. ¿Cuál enfría mejor?`,
+      [`El de ${fmt(m, 2)}`, `El de ${fmt(Math.max(a, b), 2)}`, 'Los dos igual', 'No se puede saber'],
       'Menos grados por cada vatio es mejor.',
-    ),
+    );
+  },
   () =>
     O(
       'Un procesador pone «TDP 65 W» y mides 88 W a tope. ¿Está roto?',
-      ['No: el TDP no es el consumo máximo', 'Sí: nunca puede pasar de 65', 'Sí, si es nuevo'],
+      [
+        'No: el TDP no es el consumo máximo',
+        'Sí: nunca debe pasar de sus 65 W',
+        'No: los 23 de más son del ventilador',
+        'Sí: tiene el disipador mal puesto',
+      ],
       'El fabricante permite gastar más durante un rato, o siempre.',
     ),
 );
 pon(
   'freno',
-  () => {
-    const a = calor(),
-      b = calor({ film: true });
+  r => {
+    const L = [calor(), calor({ film: true })],
+      g = r() < 0.5 ? 1 : 0,
+      [a, b] = g ? L : [L[1], L[0]];
     return O(
       `A: ${a.temp} °C, ${a.vatios} W, ${a.rend} %. B: ${b.temp} °C, ${b.vatios} W, ${b.rend} %. ¿Cuál se está frenando?`,
-      ['B', 'A', 'Ninguno'],
+      [g ? 'B' : 'A', g ? 'A' : 'B', 'Los dos', 'Ninguno'],
       'Temperatura en el límite, menos vatios y menos rendimiento.',
     );
   },
   () =>
     O(
       'Al llegar a su temperatura límite, ¿qué hace el procesador?',
-      ['Baja su potencia y rinde menos', 'Se apaga siempre', 'Sigue igual hasta quemarse'],
+      [
+        'Baja su potencia, y por eso rinde menos',
+        'Se apaga para no estropearse',
+        'Sigue igual hasta que se quema',
+        'Sube el ventilador y no pierde nada',
+      ],
       'Se protege solo. Se llama throttling.',
     ),
   () =>
     V(
       '¿Qué puede hacer que un procesador se frene?',
       ['El plástico de la base sin quitar', 'El ventilador parado', 'Un disipador pequeño para sus vatios'],
-      ['Un poco de pasta de más', 'La sala fría'],
+      ['Un poco de pasta de más', 'Una sala más fría de lo normal'],
       'Todo lo que impide que salga el calor.',
     ),
   () =>
@@ -1003,7 +1215,12 @@ pon(
   () =>
     O(
       'El rendimiento es bajo y la temperatura, normal. ¿Es por calor?',
-      ['No: hay que buscar otra causa', 'Sí, siempre', 'Sí, si hace frío'],
+      [
+        'No: sin llegar al límite, no se frena',
+        'Sí: frenarse es lo que la mantiene normal',
+        'Sí: el calor baja siempre el rendimiento',
+        'No: el calor solo afecta a la gráfica',
+      ],
       'Si no llega al límite, no se frena por calor.',
     ),
 );
@@ -1025,7 +1242,7 @@ mas('coste', () =>
   V(
     '¿Qué lleva un presupuesto de verdad?',
     ['El modelo exacto de cada pieza', 'El precio de cada una', 'El total'],
-    ['Solo el total', '«Un ordenador bueno»'],
+    ['El color de cada caja', 'Lo que pesa cada pieza'],
     'Modelo, precio y total. Si no, nadie puede comprobarlo.',
   ),
 );

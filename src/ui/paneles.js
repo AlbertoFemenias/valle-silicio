@@ -104,10 +104,11 @@ export function paneles(U) {
     },
     cambios(B) {
       const dib = () => {
-        const C = choques(B.d.lista),
+        // los choques no se chivan mientras se elige: solo después de presentar y fallar
+        const C = B.d.revisado ? choques(B.d.lista) : [],
           malo = m => C.some(c => c.a === m || c.b === m);
         nuevo(
-          `<span class="dymo k">Cambiar piezas</span><p class="nota">Lo que se devuelve no cuesta nada: está sin abrir.</p><div class="cambia">${B.d.lista
+          `<span class="dymo k">Cambiar piezas</span><p class="nota">Lo que se devuelve no cuesta nada: está sin abrir. Comprueba tú si encaja antes de presentarlo: aquí no te avisa nadie.</p><div class="cambia">${B.d.lista
             .map(m => {
               const k = CATALOGO[m].clase,
                 L = Object.keys(CATALOGO).filter(x => CATALOGO[x].clase === k && !x.startsWith('so'));
@@ -122,9 +123,14 @@ export function paneles(U) {
             })
             .join(
               '',
-            )}</div><div class="hall">${C.map(c => `<p>${esc(QUE[c.que](c))}</p>`).join('') || '<p class="bien">Todo encaja.</p>'}<p class="tot">Total <b>${coste(B.d.lista)} €</b> de ${TOPE}</p></div>`,
+            )}</div><div class="hall">${C.map(c => `<p>${esc(QUE[c.que](c))}</p>`).join('')}<p class="tot">Total <b>${coste(B.d.lista)} €</b> de ${TOPE}<button class="btn pre">Presentar el pedido</button></p></div>`,
           'ancho',
         );
+        on(P, '.pre', () => {
+          if (!B.ready) return;
+          B.act(['presenta']);
+          if (B.ready) dib();
+        });
         P.querySelectorAll('[data-m]').forEach(b =>
           on(b, null, () => {
             if (!B.ready) return;

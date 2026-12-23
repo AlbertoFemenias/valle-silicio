@@ -208,8 +208,12 @@ Cada dos o tres misiones la historia trae un **juego que no enseña nada**. Es p
 
 Cinco parten de lo que ya hay en la base: recreativa, reparto y carrera del valle (carreras), trineo (descenso) y pesca. El de las gallinas aprovecha los animales que ya se mueven. Los demás son nuevos y cada uno se hace con su capítulo. Prefiero quitar uno antes que dejarlo soso: **si no apetece repetirlo, no entra.**
 
-### Equivocarse
-Siempre se puede deshacer y siempre hay pista. Las consecuencias son las reales: una pieza que no entra, un equipo que no arranca, una temperatura alta. Lo que en la realidad es un riesgo y no una certeza, como la electricidad estática, queda **anotado en el informe** y el juego no finge que siempre rompe algo.
+### Equivocarse, y perder
+Medir y experimentar es gratis: montar mal a propósito para ver qué pasa es media asignatura. Lo que cuesta es **probar suerte**. Cada misión perdona tres fallos (se ven arriba, junto al título); al tercero se pierde. También se pierde en el acto por fallar dos veces la misma pregunta o por tocar una pieza con corriente, salvo en la primera misión, que avisa.
+
+Al perder, la mesa se queda en gris y sale un rótulo según la causa («CHISPAZO», «A LA FUERZA, NO», «AL TUNTÚN, NO»). Después: qué ha pasado, la teoría de ese fallo y una pregunta. Hasta contestarla bien no se vuelve, y se empieza desde el principio, sin repetir los diálogos ya oídos. Reme descuenta 64 B.
+
+Siempre hay pista. Si la última da la respuesta de una pregunta, cuesta un fallo. La estática, que en la realidad es un riesgo y no una certeza, se cuenta así: el juego no finge que siempre rompe algo.
 
 ---
 
