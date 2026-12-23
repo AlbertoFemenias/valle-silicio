@@ -50,6 +50,20 @@ export const CATALOGO = {
     memMax: 3200,
     precio: 125,
   },
+  // con pantallita de dos cifras (Q-Code), además de las luces
+  'placa-x570': {
+    clase: 'placa',
+    nombre: 'ASUS ROG CROSSHAIR VIII HERO',
+    impreso: 'ROG CROSSHAIR VIII HERO',
+    zocalo: 'AM4',
+    formato: 'ATX',
+    ofrece: { CPU: 'AM4', ...DIMM('DIMM-DDR4'), ATX24: 'ATX24', EPS: 'EPS8' },
+    canales: { A1: 'A', A2: 'A', B1: 'B', B2: 'B' },
+    parejas: ['A2', 'B2'],
+    memMax: 3200,
+    cifras: { CPU: '00', DRAM: '55', bien: 'AA' },
+    precio: 330,
+  },
   'placa-b650m': {
     clase: 'placa',
     nombre: 'ASUS TUF GAMING B650M-PLUS',

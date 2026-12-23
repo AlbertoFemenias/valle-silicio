@@ -31,6 +31,8 @@ export const nueva = () => ({
   best: {},
   fish: {},
   seen: {},
+  helado: '', // color del que llevas en la mano
+  char: {}, // paseantes con los que has hablado
   seed: Math.floor(Math.random() * 1e9),
   snd: true,
   mus: true,

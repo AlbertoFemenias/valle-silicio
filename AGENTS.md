@@ -42,7 +42,7 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/equipo.js` · `src/catalogo.js` · `src/planos.js` · `src/informe.js` | **El modelo**: el equipo y sus lecturas, las fichas de las piezas (reales), dónde va cada conector y el informe que sigue Nerea |
 | `src/lab.js` | Una misión en marcha: etapas, acciones y textos de error y de última pista. Sin dibujo |
 | `src/capitulos/c1.js` · `c2.js` | Las misiones, sus diálogos y los mensajes del móvil, por capítulo |
-| `src/guion.js` | **Todo lo que se dice**: diálogos, móvil, radio, charlas, portada y final. Arriba explica cómo habla cada personaje. Se toca sin saber programar |
+| `src/guion.js` | **Todo lo que se dice**: diálogos, móvil, radio, charlas, paseantes, portada y final. Arriba explica cómo habla cada personaje. Se toca sin saber programar |
 | `src/levels.js` · `src/extras.js` · `src/habla.js` | Vecinos, capítulos y juegos; lista de mensajes; quien une el guion con las misiones |
 | `src/estudio/` | Ideas (teoría), plantillas de preguntas, motor que las fabrica y corrige, averías al azar y datos que se buscan en internet |
 | `src/mesa.js` · `src/piezas3d.js` | La mesa en 3D: piezas, cámara y gestos. No decide nada |
@@ -53,6 +53,7 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/main.js` | Estados, diálogos, interfaz, guardado y bucle |
 | `src/terrain.js` · `src/town.js` · `src/map.js` | Relieve, edificios y sitios, mapa (es una foto del propio valle) |
 | `src/world.js` · `src/scenery.js` · `src/life.js` · `src/water.js` | Quien juega, cámara, paisaje, lo que se mueve y el agua |
+| `src/obras.js` | Obras grandes: túneles, presa, torrente, sendero y refugio, El Barrizal, puente del lago, glorieta y casa del farero. Su relieve se prepara al final de `terrain.js` (`despeja`) |
 | `src/posar.js` | Apoyar cosas en la cuesta (`inclina`, `cimiento`), formas de los árboles y sombra de contacto |
 | `src/build3d.js` · `src/models.js` · `src/bust.js` · `src/drawn.js` · `src/kit3d.js` | Casas, personas y vehículos, retratos, dibujos y piezas de modelado |
 | `src/fun.js` · `src/finds.js` · `src/guinos.js` | Carreras, pesca, logros, cosas escondidas y rincones |

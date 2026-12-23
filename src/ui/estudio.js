@@ -52,6 +52,80 @@ export function estudio(U) {
     );
     on(m, '.vo', E.abre);
   };
+  // ───── lo que ya sé: solo lo que ha salido en misiones hechas ─────
+  E.chuleta = (parte = 'fichas', busca = '') => {
+    const m = hoja('Lo que ya sé', 'anc chu'),
+      H = U.sabidas(),
+      ideas = [...new Set(H.flatMap(l => l.ideas))].filter(i => IDEAS[i]),
+      quedan = Object.keys(IDEAS).length - ideas.length,
+      forma = H.map(l => ({ f: l.f?.f, t: l.f?.t, l: l.t })).concat(
+        ideas.filter(i => IDEAS[i].f).map(i => ({ f: IDEAS[i].f, t: IDEAS[i].t })),
+      ),
+      formulas = forma.filter((x, k) => x.f && forma.findIndex(y => y.f === x.f) === k),
+      voc = [...new Map(ideas.flatMap(i => IDEAS[i].en || []).map(p => [p[0], p])).values()].sort((a, b) =>
+        a[0].localeCompare(b[0]),
+      ),
+      bd = m.querySelector('.bd'),
+      sin = t =>
+        t
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, ''),
+      limpio = h => h.replace(/<[^>]+>/g, ' ');
+    if (!H.length) {
+      bd.innerHTML =
+        '<h2>Todavía nada</h2><p>Aquí se irá guardando lo que aprendas: una ficha por idea, las fórmulas y las palabras en inglés. Con la primera misión ya sale algo.</p>';
+      return;
+    }
+    bd.innerHTML = `<div class="ch0"><div class="tabs">${[
+      ['fichas', `Fichas · ${ideas.length}`],
+      ['formulas', `Fórmulas y reglas · ${formulas.length}`],
+      ['ingles', `Inglés · ${voc.length}`],
+    ]
+      .map(([k, t]) => `<button data-p="${k}">${t}</button>`)
+      .join(
+        '',
+      )}</div><input class="bus" type="search" placeholder="Buscar: canal, pasta, EPS…" aria-label="Buscar en lo que ya sé" value="${esc(busca)}"></div><div class="res"></div><p class="nota">${quedan ? `Te quedan ${quedan} ideas por descubrir. Salen aquí al terminar las misiones.` : 'Lo has visto todo. De momento.'}</p>`;
+    const res = bd.querySelector('.res'),
+      inp = bd.querySelector('.bus'),
+      pinta2 = () => {
+        const q = sin(inp.value.trim()),
+          va = t => !q || sin(t).includes(q);
+        bd.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === parte));
+        let h = '';
+        if (parte === 'fichas')
+          h = ideas
+            .filter(i => va(IDEAS[i].t + limpio(IDEAS[i].html) + IDEAS[i].ojo + IDEAS[i].real + (IDEAS[i].f || '')))
+            .map(i => {
+              const d = IDEAS[i],
+                n = nivel(S().sabe, i),
+                de = H.find(l => l.ideas.includes(i));
+              return `<details${q ? ' open' : ''}><summary><b>${esc(d.t)}</b><small>${esc(de.t)}</small><i class="nv ${n}" title="${NV[n]}"></i></summary><div class="cu">${d.f ? `<span class="formula">${esc(d.f)}</span>` : ''}${d.html}<div class="ojo"><b>OJO</b> ${d.ojo}</div><div class="real"><b>EN LA VIDA REAL</b> ${d.real}</div><button class="btn pap" data-pr="${i}">Practicar esta idea</button></div></details>`;
+            })
+            .join('');
+        else if (parte === 'formulas')
+          h = `<div class="fos">${formulas
+            .filter(x => va(x.f + x.t))
+            .map(x => `<div><small>${esc(x.t)}</small><b>${esc(x.f)}</b></div>`)
+            .join('')}</div>`;
+        else
+          h = `<table class="ing">${voc
+            .filter(p => va(p[0] + p[1]))
+            .map(([a, b]) => `<tr><td lang="en">${esc(a)}</td><td>${esc(b)}</td></tr>`)
+            .join('')}</table>`;
+        res.innerHTML = /<(details|div><small|tr)/.test(h) ? h : '<p>Nada con esa palabra. Puede que aún no haya salido.</p>';
+        res.querySelectorAll('[data-pr]').forEach(b => on(b, null, () => E.practica([b.dataset.pr])));
+      };
+    bd.querySelectorAll('[data-p]').forEach(b =>
+      on(b, null, () => {
+        parte = b.dataset.p;
+        res.scrollTop = 0;
+        pinta2();
+      }),
+    );
+    inp.addEventListener('input', pinta2);
+    pinta2();
+  };
   // ───── teoría ─────
   E.teoria = id => {
     const m = hoja('Teoría', 'anc'),

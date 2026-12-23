@@ -13,7 +13,7 @@ import { escena } from './escena.js';
 import { portraits } from './bust.js';
 import { LEVELS, CHAPTERS, CAPS, PRONTO, JUEGOS, CAST, CONOCES } from './levels.js';
 import { CHATS } from './extras.js';
-import { rng, elige, apunta, buena, IDEAS } from './estudio/motor.js';
+import { rng, elige, apunta, buena, nivel, IDEAS } from './estudio/motor.js';
 import { averia } from './estudio/averias.js';
 import { enlace } from './estudio/busca.js';
 import { dibujo } from './planos.js';
@@ -21,7 +21,7 @@ import { paneles } from './ui/paneles.js';
 import { pinta } from './ui/preguntas.js';
 import { estudio, buscador, APROBADO } from './ui/estudio.js';
 import { nueva, lee, aFichero, deFichero } from './partida.js';
-import { PORTADA, LLEGADA, FINAL, CHARLA, MIRAR, RECADO } from './guion.js';
+import { PORTADA, LLEGADA, FINAL, CHARLA, MIRAR, RECADO, PASEANTES } from './guion.js';
 import { llana } from './habla.js';
 import { JUEGO, CLAVE, GUIA } from './config.js';
 import { fmt, readNum, clamp, bytes } from './util.js';
@@ -194,6 +194,7 @@ function tick(dt) {
     world.halt = !!$('.modal');
     world.update(dt);
     pins();
+    colocaGlobo();
     fun.tick(dt);
     juegos.tick(dt);
     ambience(dt);
@@ -709,6 +710,7 @@ function hub(at) {
   world.time(dusk());
   world.walk = true;
   world.frozen = false;
+  world.helado(/^#[0-9a-f]{6}$/.test(save.helado) ? save.helado : null);
   const T = task(),
     G = T.G,
     n = next();
@@ -809,6 +811,7 @@ function rideBtn() {
 }
 /** B: andando → monopatín → bici → minimoto (lo que tengas) → andando. */
 function cycleRide() {
+  if (save.helado && garaje().length) fun.come();
   if (world.mode || fun.busy() || !garaje().length) return;
   const L = [null, ...garaje()],
     k = L[(L.indexOf(world.me.ride) + 1) % L.length];
@@ -1127,6 +1130,7 @@ function near(id) {
     who = id === 'amparo*' ? GUIA : id;
   let t = '';
   if (id === '!') t = world.mode?.label() || '';
+  else if (id?.[0] === '@') t = `Hablar con ${PASEANTES[id.slice(1)].n}`;
   else if (id && FUN[id] && !fun.busy() && !(G.k === 'go' && G.l.at === id)) t = fun.label(id);
   else if (id) {
     const per = CAST[who] || CAST[Object.keys(HOME).find(k => HOME[k] === who)] || (who === 'taller' ? CAST.walter : null);
@@ -1145,12 +1149,50 @@ function near(id) {
 /** Lo siguiente que toca decir de una lista, en orden y dando la vuelta. */
 const turnos = {},
   turno = (k, L) => L[(turnos[k] = (turnos[k] ?? -1) + 1) % L.length];
+/** Bocadillo sobre alguien, sin parar el juego. donde(): punto del mundo a sus pies · alto: por encima de la cabeza · lejos: a partir de ahí se cierra. */
+let globo = null;
+function bocadillo(donde, nombre, txt, alto = 2.15, lejos = 7) {
+  $('.globo')?.remove();
+  const n = el(`<div class="globo" role="status"><b>${esc(nombre)}</b><span>${esc(txt)}</span></div>`, $('#hub'));
+  globo = { n, donde, alto, lejos, t: performance.now() + 2600 + txt.length * 52 };
+  snd.play.talk?.(nombre.length % 5);
+  colocaGlobo();
+}
+function colocaGlobo() {
+  if (!globo) return;
+  const p = globo.donde(),
+    { x, y, on } = world.punto(p.x, p.y + globo.alto, p.z);
+  if (!globo.n.isConnected || performance.now() > globo.t || Math.hypot(p.x - world.me.x, p.z - world.me.z) > globo.lejos) {
+    globo.n.remove();
+    globo = null;
+    return;
+  }
+  const w = innerWidth,
+    a = Math.min(170, w / 2 - 10);
+  globo.n.classList.toggle('hide', !on || !!$('.modal'));
+  globo.n.style.left = clamp(x, a, w - a) + 'px';
+  globo.n.style.top = clamp(y, 150, innerHeight - 150) + 'px';
+}
+/** Alguien que pasa: su nombre y una frase, la siguiente cada vez. */
+function charla(id) {
+  const p = PASEANTES[id],
+    n = world.gente().find(g => g[0] === id)[1];
+  bocadillo(() => n.position, p.n, turno('@' + id, p.L), id[0] === 'w' ? 2 : 2.15);
+  if (!save.char[id]) {
+    save.char[id] = 1;
+    store();
+    if (Object.keys(PASEANTES).every(k => save.char[k])) fun.ach('vecinos');
+  }
+}
 async function use(id) {
   if (id === '!') {
     world.mode?.can() && world.mode.exit();
     return;
   }
   if (!id || dlg || $('.modal') || !$('#hub') || fun.busy()) return;
+  if (id[0] === '@') return charla(id.slice(1));
+  $('.globo')?.remove();
+  if (id !== 'helados' && id !== 'refugio') fun.come();
   if (FUN[id] && !(goalNow().k === 'go' && goalNow().l.at === id)) {
     if (wp === id) {
       wp = null;
@@ -1212,23 +1254,58 @@ async function use(id) {
   world.frozen = false;
   near(world.near);
 }
+const ICO = {
+  seguir: '<path d="M8 5l12 7-12 7z" fill="currentColor"/>',
+  mapa: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+  se: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>',
+  estudio: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>',
+  misiones: '<path d="M5 3h14v18H5zM8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/>',
+  libreta: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M3 7h4M3 12h4M3 17h4M10 8h6M10 12h6"/>',
+  movil: '<path d="M7 2h10v20H7zM10 19h4"/>',
+  album: '<path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15" cy="9" r="1.6"/>',
+  radio: '<path d="M3 9h18v11H3zM6 9l11-6"/><circle cx="8.5" cy="14.5" r="2.5"/><path d="M14 13h4M14 16.5h4"/>',
+  foto: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
+  ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  salir: '<path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/>',
+};
+/** Menú: a la izquierda, cómo vas; a la derecha, todo lo que se puede abrir. */
 function menu() {
-  const m = el(
-    `<div class="modal"><div class="sheet paper" style="width:420px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Menú</span><div style="display:grid;gap:12px;margin-top:18px"><button class="btn pap s">Modo estudio</button><button class="btn pap a">Misiones</button><button class="btn pap f">Radio</button><button class="btn pap p">Hacer una foto</button><button class="btn pap c">Ajustes</button><button class="btn pap e">Volver a la portada</button></div></div></div>`,
-  );
+  $('.modal')?.remove();
+  snd.play.page();
+  const T = task(),
+    n = next(),
+    hechas = LEVELS.filter(l => l.id in save.done).length,
+    I = Object.keys(IDEAS),
+    dom = I.filter(i => nivel(save.sabe, i) === 'dominada').length,
+    lo = Object.keys(save.ach).length,
+    c = CHAPTERS[(n || LEVELS.at(-1)).ch],
+    barra = (t, a, b) => `<div class="ba"><span>${t}</span><b>${a}/${b}</b><i style="--p:${(a / b) * 100}%"></i></div>`,
+    ficha = (k, t, p, tecla, cls = '') =>
+      `<button class="${cls}" data-m="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span><b>${t}</b><small>${p}</small></span>${tecla ? `<kbd>${tecla}</kbd>` : ''}</button>`,
+    m = el(
+      `<div class="modal"><div class="sheet paper men"><button class="x" aria-label="Cerrar">×</button><aside><span class="dymo">${esc(c.rotulo)}</span><h2>${esc(save.name || 'Aprendiz')}</h2><p class="cap">${esc(c.title)}</p><div class="ah"><small>Ahora</small><b>${esc(T.t)}</b><p>${esc(T.p)}</p><button class="btn" data-m="seguir">Seguir jugando</button></div>${barra('Misiones', hechas, LEVELS.length)}${barra('Ideas dominadas', dom, I.length)}${barra('Logros', lo, fun.logros())}<p class="din"><i class="byt">01</i> ${bytes(save.sp)}</p></aside><div class="ops"><div class="gr">${ficha('mapa', 'Mapa', 'Dónde estás, qué hay cerca y viajar solo', 'M', 'gra az')}${ficha('se', 'Lo que ya sé', 'Fichas, fórmulas e inglés de lo que has aprendido', '', 'gra ro')}</div><h3 class="h3">Aprender</h3><div class="pe">${ficha('estudio', 'Modo estudio', 'Preguntas, tarjetas y averías')}${ficha('libreta', 'Libreta', 'Tus páginas y sus sellos', 'N')}${ficha('misiones', 'Misiones', 'Repetir una o ver qué viene')}</div><h3 class="h3">El pueblo</h3><div class="pe">${ficha('movil', 'Móvil', 'Mensajes y quién es quién', 'T')}${ficha('album', 'Álbum', 'Cromos, logros y bazar', 'C')}${ficha('radio', 'Radio', 'Cambiar de emisora', 'R')}${ficha('foto', 'Foto', 'Una postal del valle', 'P')}</div><div class="pi"><button class="btn pap" data-m="ajustes">Ajustes y partida</button><button class="btn pap" data-m="salir">Volver a la portada</button></div></div></div></div>`,
+    );
   close(m);
-  for (const [k, f] of [
-    ['.a', missions],
-    ['.c', settings],
-    ['.f', fun.radio],
-    ['.p', fun.photo],
-    ['.s', () => ES.abre()],
-    ['.e', title],
-  ])
-    on(m, k, () => {
+  const F = {
+    seguir: () => {},
+    mapa: () => bigMap(),
+    se: () => ES.chuleta(),
+    estudio: () => ES.abre(),
+    misiones: missions,
+    libreta: () => notebook(),
+    movil: () => phone(),
+    album: () => fun.album(),
+    radio: fun.radio,
+    foto: fun.photo,
+    ajustes: settings,
+    salir: title,
+  };
+  m.querySelectorAll('[data-m]').forEach(b =>
+    on(b, null, () => {
       m.remove();
-      f();
-    });
+      F[b.dataset.m]();
+    }),
+  );
 }
 function missions() {
   const m = el(
@@ -1344,6 +1421,8 @@ async function play(id) {
   world.endMode();
   snd.start();
   clearUi();
+  save.helado = '';
+  world.helado(null);
   world.vecino('julia', null);
   world.vecino('escuela', null);
   if (world.places[l.at].n) world.places[l.at].n.visible = true;
@@ -2326,7 +2405,7 @@ function bajar(url, filename) {
 addEventListener('keydown', e => {
   // Ctrl+R, Ctrl+P y compañía son del navegador
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.tagName === 'INPUT' || fading || fun?.busy() === 'arcade') return;
+  if ((e.target.tagName === 'INPUT' && e.key !== 'Escape') || fading || fun?.busy() === 'arcade') return;
   const k = e.key;
   if (where === 'bench' && !dlg && !$('.modal') && TECLA_VISTA[k.toLowerCase()]) {
     e.preventDefault();
@@ -2342,6 +2421,7 @@ addEventListener('keydown', e => {
     if (m) (m.querySelector('.x') || m.querySelector('.n') || m.querySelector('.sal'))?.click();
     else if (pop) closePop();
     else if (world?.mode?.can?.()) world.mode.exit();
+    else if ($('#hub') && !dlg && !fading && !world.frozen && !fun.busy()) menu();
     else $('#tools .out')?.click();
   } else if (/^[mqc]$/i.test(k) && $('.modal') && $('#hub') && !dlg) $('.modal .x')?.click();
   else if ($('#hub') && !$('.modal') && !dlg && !world.frozen && !fun.busy() && /^[etnbmqcrph]$/i.test(k)) {
@@ -2426,6 +2506,14 @@ function tamano() {
       const n = next();
       return CAPS.map(c => c.id).filter(c => save.all || !n || c <= n.ch);
     },
+    sabidas: () =>
+      (save.all ? LEVELS : LEVELS.filter(l => l.id in save.done)).map(l => ({
+        id: l.id,
+        t: l.title,
+        ch: l.ch,
+        f: l.learn,
+        ideas: l.ideas,
+      })),
     taller,
     vuelve: () => {
       if ($('#hub')) hub();
@@ -2447,6 +2535,7 @@ function tamano() {
     save: () => save,
     fast: () => FAST,
     bajar,
+    bocadillo,
     frag: h => {
       const t = document.createElement('template');
       t.innerHTML = h;
@@ -2462,6 +2551,21 @@ function tamano() {
   });
   juegos = makeJuegos({ $, el, on, snd, world, toast, fast: () => FAST, busy: fun.setBusy, arcade: fun.arcade });
   world.cb = {
+    tunel: b =>
+      fade(() => {
+        world.sale(b);
+        fun.ach('tunel');
+        if (!save.seen.tunel) {
+          save.seen.tunel = 1;
+          store();
+          toast(
+            'Entras por una punta del valle y sales por la otra. Radia dice que es un atajo. Nadie ha preguntado más.',
+            null,
+            false,
+            7000,
+          );
+        }
+      }),
     near,
     use,
     step: () => snd.play.step(),

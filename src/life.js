@@ -311,6 +311,7 @@ export class Life {
         this.S.add(dog);
       }
       return {
+        id,
         n,
         S: S.S,
         o: k * (S.w + S.side * 0.5),
@@ -326,7 +327,7 @@ export class Life {
   folkTick(dt, t) {
     const m = this.W.me;
     for (const w of this.F) {
-      const near = this.W.walk && Math.hypot(w.n.position.x - m.x, w.n.position.z - m.z) < 1.5;
+      const near = this.W.walk && Math.hypot(w.n.position.x - m.x, w.n.position.z - m.z) < 2.2;
       if (!near) {
         w.s += w.sp * dt * w.d;
         if (w.s > w.b) w.d = -1;

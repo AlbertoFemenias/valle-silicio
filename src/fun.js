@@ -4,6 +4,7 @@ import { JOBS } from './jobs.js';
 import { CARDS, SPARKS } from './finds.js';
 import { FUN } from './town.js';
 import { ROADS } from './terrain.js';
+import { HELADERA, BALCON } from './guion.js';
 import { clamp, lerp, fmt, bytes } from './util.js';
 import { PUEBLO } from './config.js';
 
@@ -110,7 +111,11 @@ export const ACH = {
   perdido: ['Objetos perdidos', 'Pesca una bota y una llave, y devuélvelas a sus dueños'],
   ovni: ['Luces en el trigal', 'Vigila el trigal del oeste en noche cerrada'],
   gnomo: ['Te sigue con la mirada', 'Encuentra al enanito en tres sitios'],
-  nariz: ['Nariz de carbón', 'Lee la nariz del muñeco de nieve'],
+  nariz: ['Refrigerado por aire', 'Averigua hacia dónde sopla el muñeco de nieve'],
+  tunel: ['Agujero de gusano', 'Entra por un túnel de la carretera y sal por el otro'],
+  cumbre: ['Hasta donde deja la nieve', 'Sube a pie por el Sendero del Refugio'],
+  vecinos: ['Vida social', 'Habla con todas las personas que pasean por el pueblo'],
+  helado: ['Con el frío que hace', 'Cómete un helado en diciembre'],
   cabina: ['Su llamada es importante', 'Llama desde la cabina'],
   chispa25: ['Memoria de pez', 'Recoge 25 bytes sueltos'],
   chispas: ['Ni un bit de menos', 'Recoge todos los bytes sueltos'],
@@ -1041,6 +1046,8 @@ export function makeFun(X) {
           granja: 'Saludar a las vacas',
           camping: 'Sentarse al fuego',
           manzano: 'Descansar bajo el manzano',
+          helados: 'Comprar un helado',
+          refugio: S().done['1.2'] ? 'Gritarle a Nerea' : 'Mirar el refugio',
           futbol: 'Poner el balón en el centro',
         }[id] || 'Mirar';
   // ── guiños
@@ -1110,16 +1117,20 @@ export function makeFun(X) {
       if (s.gn >= 3) F.ach('gnomo');
     },
     muneco: async () => {
-      if (S().ach.nariz) return say(['Sigue con su resistencia de 1 kΩ por nariz. Le sienta bien.']);
+      if (S().ach.nariz) return say(['Sigue con el ventilador puesto. En diciembre. Hay quien no se fía del tiempo.']);
+      await say([
+        'Un muñeco de nieve con un ventilador de ordenador en la barriga.',
+        'Al cuello lleva un cartel escrito a mano: «Refrigerado por aire. No me toquéis, que me derrito».',
+      ]);
       quiz(
         {
-          t: 'Nariz de carbón',
-          d: '<svg viewBox="0 0 520 130"><path d="M20 65H500" stroke="#aab3bd" stroke-width="8"/><rect x="130" y="25" width="260" height="80" rx="34" fill="#e3cfa2"/><rect x="170" y="25" width="26" height="80" fill="#6b3e1e"/><rect x="218" y="25" width="26" height="80" fill="#15161a"/><rect x="266" y="25" width="26" height="80" fill="#c7362c"/><rect x="334" y="25" width="22" height="80" fill="#d9a441"/></svg>',
-          p: 'No es una zanahoria: es una resistencia. Las bandas son un código. Marrón vale 1, negro vale 0 y la tercera, roja, dice cuántos ceros se añaden: 2.',
-          q: '¿De cuántos ohmios es la nariz?',
-          o: ['102 Ω', '1.000 Ω, o sea, 1 kΩ', '10.000 Ω'],
+          t: '¿Por dónde sopla?',
+          d: '<svg viewBox="0 0 520 150"><g fill="none" stroke="#141c27" stroke-width="5"><rect x="70" y="15" width="120" height="120" rx="10" fill="#dfe6ea"/><circle cx="130" cy="75" r="52" fill="#fffaf0"/><rect x="330" y="15" width="120" height="120" rx="10" fill="#dfe6ea"/><circle cx="390" cy="75" r="52" fill="#fffaf0"/></g><g fill="#6fc3e8" stroke="#141c27" stroke-width="2"><path id="a" d="M130 75C120 50 128 30 142 27C158 40 150 62 130 75Z"/><use href="#a" transform="rotate(72 130 75)"/><use href="#a" transform="rotate(144 130 75)"/><use href="#a" transform="rotate(216 130 75)"/><use href="#a" transform="rotate(288 130 75)"/><circle cx="130" cy="75" r="15" fill="#22303f"/></g><g stroke="#141c27" stroke-width="7"><path d="M390 23V127M338 75H442M353 38L427 112M427 38L353 112"/></g><circle cx="390" cy="75" r="19" fill="#22303f"/><g font-family="Barlow Condensed" font-weight="700" font-size="22" fill="#141c27" text-anchor="middle"><text x="250" y="70">por delante</text><text x="250" y="96">y por detrás</text></g></svg>',
+          p: 'Un ventilador de caja tiene dos caras: una con las aspas a la vista y otra con unos brazos que sujetan el motor. El aire entra por una y sale por la otra. Al montar un PC hay que saber cuál es cuál.',
+          q: '¿Por qué cara sale el aire?',
+          o: ['Por la de las aspas a la vista', 'Por la de los brazos del motor', 'Depende de cómo gire ese día'],
           g: 1,
-          e: '1, 0 y dos ceros más: 1.000 Ω. La banda dorada dice que puede variar un 5 %.',
+          e: 'El aire sale por la cara de los brazos. Algunos llevan además una flecha en el canto. Si dudas, una tira de papel delante y listo.',
         },
         () => {
           F.earn(256);
@@ -1127,6 +1138,64 @@ export function makeFun(X) {
         },
       );
     },
+  };
+  // ── helados
+  const PRECIO = 16;
+  GAG.helados = async () => {
+    const s = S();
+    if (s.helado) return toast(HELADERA.ya, null, false, 4000);
+    snd.play.page();
+    W.frozen = true;
+    const m = el(
+        `<div class="modal"><div class="sheet paper hel"><button class="x" aria-label="Cerrar">×</button><span class="dymo" style="background:#c2577a">${HELADERA.n}</span> <span class="pur">${bolt} <b>${bytes(s.sp)}</b></span><p class="say">${cyc('helera', HELADERA.hola)}</p><div class="sab">${HELADERA.sabores
+          .map(
+            ([n, c], i) =>
+              `<button data-i="${i}"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M15 42h30L30 90z" fill="#d9a45a"/><path d="M19 52l19 14M24 66l12 9M41 52L22 66M36 66l-9 9" stroke="#b27d3a" stroke-width="2"/><circle cx="30" cy="28" r="19" fill="${c}"/><path d="M12 36q5 9 10 1q5 9 9 1q5 8 9 0q5 7 8-2" fill="${c}"/><ellipse cx="23" cy="20" rx="6" ry="4" fill="#fff" opacity=".45"/></svg><b>${n}</b></button>`,
+          )
+          .join('')}</div><p class="nota">Cada uno, ${PRECIO} bytes. Se lleva en la mano hasta que uses algo.</p></div></div>`,
+      ),
+      fin = () => {
+        m.remove();
+        W.frozen = false;
+        X.refresh();
+      };
+    m.close = fin;
+    on(m, '.x', fin);
+    m.querySelectorAll('[data-i]').forEach(b =>
+      on(b, null, () => {
+        const c = HELADERA.sabores[+b.dataset.i][1],
+          fia = s.sp < PRECIO;
+        if (!fia) s.sp -= PRECIO;
+        s.helado = c;
+        store();
+        coins();
+        fin();
+        W.ride(null);
+        X.refresh();
+        W.helado(c);
+        snd.play.coin?.();
+        toast(fia ? HELADERA.fia : cyc('helcomp', HELADERA.toma), null, false, 4500);
+      }),
+    );
+  };
+  /** Se acaba el helado: al usar cualquier cosa hacen falta las dos manos. */
+  F.logros = () => Object.keys(ACH).length;
+  F.come = () => {
+    const s = S();
+    if (!s.helado) return;
+    s.helado = '';
+    store();
+    W.helado(null);
+    toast('Te acabas el helado de dos bocados. Se te hiela hasta la frente.', null, false, 2600);
+    F.ach('helado');
+  };
+  GAG.refugio = async () => {
+    F.ach('cumbre');
+    const s = S(),
+      oscuro = s.done['1.5'] && !s.done['2.4'];
+    if (!s.done['1.2'] || oscuro) return say([cyc(oscuro ? 'balo' : 'bala', oscuro ? BALCON.oscuro : BALCON.antes)]);
+    const p = W.nerea.getWorldPosition(W.nerea.position.clone());
+    X.bocadillo(() => p, 'Nerea', cyc('balcon', BALCON.luego), 2.3, 30);
   };
   /** Ficha con dibujo, explicación y una pregunta. */
   const quiz = (R, win, head = '<span class="dymo b">Guiño</span>', foot = '') => {

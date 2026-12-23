@@ -33,7 +33,7 @@ export const IDEAS = {
     ca: '2.7',
     html: '<p>Al encender, la placa comprueba en orden: <b>CPU → DRAM → VGA → BOOT</b>. Cada luz se apaga cuando esa parte va bien.</p><p>La que <b>se queda encendida</b> dice dónde se ha parado.</p>',
     ojo: 'Dice dónde se ha parado, no siempre qué pieza está rota. Se empieza a mirar por ahí.',
-    real: 'Se llaman EZ Debug LED o Q-LED. Otras placas usan códigos de dos cifras o pitidos: se consultan en el manual, no se memorizan.',
+    real: 'Se llaman EZ Debug LED o Q-LED. Otras placas llevan además un visor con un código de dos cifras. Los códigos se consultan en el manual, no se memorizan.',
     en: [
       ['debug LED', 'luz de diagnóstico'],
       ['boot', 'arranque'],
@@ -305,6 +305,19 @@ export const IDEAS = {
     en: [
       ['throttling', 'frenado por calor'],
       ['stress test', 'prueba a tope'],
+    ],
+  },
+  codigos: {
+    t: 'Códigos de dos cifras',
+    ch: 2,
+    ca: '2.7',
+    html: '<p>Algunas placas llevan un visor de dos cifras. Al encender pasan muchos códigos seguidos: es normal. El que importa es <b>el que se queda fijo</b>.</p><p>Se busca en el manual de esa placa, y se empieza a mirar por la pieza que señala. En una ROG Crosshair VIII Hero: <b>00</b> procesador, <b>53 y 55</b> memoria, <b>D6</b> gráfica, <b>A0 y A2</b> disco de arranque.</p>',
+    ojo: 'Un código fijo no siempre es una avería. En esa placa, AA quiere decir que el sistema ya ha arrancado.',
+    real: 'ASUS lo llama Q-Code y ASRock, Dr. Debug. Las cifras van de 0 a 9 y de A a F: B0 se lee «be cero», no «ochenta».',
+    en: [
+      ['two-digit display', 'visor de dos cifras'],
+      ['to look up', 'consultar, buscar'],
+      ['stays on', 'se queda encendido'],
     ],
   },
 };

@@ -310,7 +310,6 @@ export class Guinos {
       x = f.x,
       z = f.z - 1.5,
       sn = mat('#f4f7fb', 0.8),
-      n = mat('#e3cfa2', 0.6),
       g = group(
         sphere(0.55, sn, 0, 0.42, 0, 18),
         sphere(0.4, sn, 0, 1.12, 0, 16),
@@ -343,15 +342,28 @@ export class Guinos {
         cyl(0.3, 0.3, 0.03, M.dark, 0, 1.9, 0, 20),
         cyl(0.19, 0.18, 0.26, M.dark, 0, 1.92, 0, 18),
         cyl(0.19, 0.19, 0.05, M.red, 0, 1.94, 0, 18),
-        cyl(0.014, 0.014, 0.12, M.steel, 0, 1.69, 0.3, 6, 'z'),
-        cyl(0.05, 0.05, 0.24, n, 0, 1.69, 0.44, 12, 'z'),
-        [
-          ['#6b3e1e', 0.35],
-          ['#15161a', 0.41],
-          ['#c7362c', 0.47],
-          ['#d9a441', 0.54],
-        ].map(([c, q]) => cyl(0.0525, 0.0525, 0.03, mat(c, 0.5), 0, 1.69, q, 12, 'z')),
-        cyl(0.014, 0.014, 0.1, M.steel, 0, 1.69, 0.6, 6, 'z'),
+        // nariz de zanahoria, como está mandado
+        cyl(0.006, 0.05, 0.3, mat('#e8822e', 0.7), 0, 1.69, 0.4, 12, 'z'),
+        // y un ventilador de ordenador en la barriga: marco, aspas y los brazos que sujetan el motor
+        [-1, 1].flatMap(k => [
+          box(0.44, 0.045, 0.12, M.dark, 0, 0.22 + (k > 0 ? 0.395 : 0), 0.52),
+          box(0.045, 0.44, 0.12, M.dark, k * 0.2, 0.22, 0.52),
+        ]),
+        torus(0.19, 0.022, M.dark, 0, 0.44, 0.52, false),
+        Array.from({ length: 7 }, (_, i) => {
+          const a = (i / 7) * Math.PI * 2,
+            o = box(0.13, 0.055, 0.012, mat('#6fc3e8', 0.4), 0, 0, 0);
+          o.position.set(Math.cos(a) * 0.105, 0.44 + Math.sin(a) * 0.105, 0.5);
+          o.rotation.set(0.5, 0, a);
+          return o;
+        }),
+        [0, 1, 2, 3].map(i => {
+          const o = box(0.4, 0.016, 0.014, M.dark, 0, 0, 0);
+          o.position.set(0, 0.44, 0.575);
+          o.rotation.z = (i * Math.PI) / 4;
+          return o;
+        }),
+        cyl(0.055, 0.055, 0.04, M.dark, 0, 0.44, 0.565, 16, 'z'),
       );
     fuse(g);
     this.at(g, x, z, 0);

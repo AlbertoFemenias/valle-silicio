@@ -26,9 +26,9 @@ import {
   bench,
 } from './build3d.js';
 import { showcase, roadSign, warn } from './drawn.js';
-import { fuse, person, idle, car, hero, FOLKS } from './models.js';
+import { fuse, person, idle, car, hero, gato, FOLKS } from './models.js';
 import { BUILDINGS, SPOTS, FUN, PLAZA, layout, routeTo } from './town.js';
-import { ROADS, ground, land, water, onDeck, nearestRoad } from './terrain.js';
+import { ROADS, BOCAS, ground, land, water, onDeck, nearestRoad, enSendero } from './terrain.js';
 import { terrainMesh, roads, waters, rails, landmarks, forest } from './scenery.js';
 import { Life } from './life.js';
 import { Guinos } from './guinos.js';
@@ -43,6 +43,8 @@ const M4 = new THREE.Matrix4();
 
 /** Solo en las pruebas: cuánto se despega del suelo cada cosa que se coloca (test/posado.py). Por cada pieza que llega abajo, sus cuatro esquinas. */
 const audita = (o, pila) => {
+  // lo que se apoya en otra cosa (el tablero de un puente, una tubería) lo dice al colocarse
+  if (o.userData.apoyado) return { peor: [0, 0, 0, 0], menos: 0, de: '' };
   o.updateMatrixWorld(true);
   const T = new THREE.Box3().setFromObject(o),
     r = [];
@@ -477,25 +479,12 @@ export class World {
     );
     tr.position.set(-0.05, 1.3, 0.42);
     cab.add(tr);
-    const fur = col('#d98a45', 0.95),
-      cat = (this.cat = group(
-        sphere(0.28, fur, 0, 0.17, 0, 16),
-        sphere(0.17, fur, 0.32, 0.21, 0.06, 14),
-        cyl(0, 0.06, 0.12, fur, 0.26, 0.33, 0.13, 6),
-        cyl(0, 0.06, 0.12, fur, 0.39, 0.33, 0.02, 6),
-        tube(
-          [
-            [-0.24, 0.1, 0.06],
-            [-0.13, 0.07, 0.31],
-            [0.16, 0.07, 0.32],
-          ],
-          0.06,
-          fur,
-          12,
-        ),
-      ));
-    cat.children[0].scale.set(1.35, 0.8, 1);
-    cat.position.y = 2.25;
+    const cat = (this.cat = gato());
+    cat.scale.setScalar(1.25);
+    cat.rotation.y = -0.2;
+    // encima de una manta doblada que le ha puesto alguien
+    cab.add(rbox(1.15, 0.07, 0.68, col('#b8473d', 0.95), 0, 2.24, 0, 0.03), rbox(1.17, 0.02, 0.1, C.white, 0, 2.3, 0.2, 0.008));
+    cat.position.y = 2.31;
     cab.add(cat);
     const spot = (id, d, side, camD, camS, tY, r, y, who) => {
       const s = SPOTS[id],
@@ -691,22 +680,33 @@ export class World {
       }
     // atrezo de la calle
     const bz = id => BUILDINGS.find(b => b.id === id);
-    for (const [c, b, lx, lz, r] of [
-      ['#b3443a', bz('taller'), -7.6, -2, 0],
-      ['#5f8f6a', bz('taller'), -10.2, -2.4, 0.1],
-      ['#d9b45a', bz('gasolinera'), 0, 7.6, Math.PI / 2],
-      ['#4b6a8c', BUILDINGS.find(q => q.kind === 'station'), 9.8, -1.6, 0.4],
+    for (const [c, b, lx, lz, r, kind] of [
+      ['#b3443a', bz('taller'), -9, -1.9, 0, 'turismo'],
+      ['#5f8f6a', bz('taller'), -11.6, -2.1, 0.04, 'familiar'],
+      ['#d9b45a', bz('gasolinera'), 0, 7.6, Math.PI / 2, 'turismo'],
+      ['#4b6a8c', BUILDINGS.find(q => q.kind === 'station'), 9.8, -1.6, 0.4, 'camioneta'],
     ]) {
       const [x, z] = loc(b, lx, lz);
       if (nearestRoad(x, z).d < nearestRoad(x, z).r.w + 1) continue;
-      const coche = at(
-        car(c, 0, 0, 0, { kind: ['turismo', 'redondo', 'camioneta', 'familiar'][Math.floor(Math.abs(lx * 7)) % 4] }),
-        x,
-        z,
-        b.yaw + r,
-      );
-      inclina(coche, 1.5, 0.8);
+      const coche = at(car(c, 0, 0, 0, { kind }), x, z, b.yaw + r);
+      // en los solares, encima de la losa; si no, apoyado en la cuesta
+      if (b.kind === 'station') inclina(coche, 1.5, 0.8);
+      else coche.position.y = b.y + 0.04;
       for (const s of [-1.1, 0, 1.1]) this.cir(x + Math.sin(b.yaw + r) * s, z + Math.cos(b.yaw + r) * s, 0.95);
+    }
+    // aparcamiento de zahorra al lado del taller, con sus rayas
+    {
+      const b = bz('taller'),
+        [x, z] = loc(b, -10.3, -2),
+        g = group(
+          cimiento(6.2, 5.4, x, z, b.yaw, b.y + 0.02, 0, 0, C.curb),
+          box(6, 0.06, 5.2, col('#a39a8b', 1), 0, -0.03, 0),
+          [-2.75, 0, 2.75].map(k => box(0.08, 0.01, 4.4, C.white, k, 0.031, 0)),
+          [-1.35, 1.35].map(k => box(1.5, 0.12, 0.2, C.curb, k, 0.03, -2.25)),
+        );
+      g.position.set(x, b.y, z);
+      g.rotation.y = b.yaw;
+      this.put(g);
     }
     const S0 = ROADS[0].S;
     [
@@ -1035,13 +1035,60 @@ export class World {
         }
       this.life?.push(m, R);
     }
+    // en el túnel de la carretera se entra; en el resto del borde, no
+    const t = Math.abs(m.x) > 134 && BOCAS.find(b => b.coches === Math.sign(m.x));
+    if (t) {
+      const dx = m.x - t.x,
+        dz = m.z - t.z,
+        v = -(dx * Math.sin(t.yaw) + dz * Math.cos(t.yaw)),
+        u = Math.abs(dx * Math.cos(t.yaw) - dz * Math.sin(t.yaw));
+      if (u < 3.4 && v > -7) {
+        if (v > 0.5 && !this.tunel) {
+          this.tunel = true;
+          this.cb?.tunel?.(BOCAS.find(b => b.coches === -t.coches));
+        }
+        if (v > 1.6) {
+          m.x = t.x - Math.sin(t.yaw) * 1.6 + dx + v * Math.sin(t.yaw);
+          m.z = t.z - Math.cos(t.yaw) * 1.6 + dz + v * Math.cos(t.yaw);
+        }
+        return;
+      }
+    }
     m.x = clamp(m.x, -137, 137);
     m.z = clamp(m.z, -104, 160);
+  }
+  /** Sale por la otra boca del túnel, mirando hacia fuera. */
+  sale(b) {
+    const m = this.me,
+      s = Math.sin(b.yaw),
+      c = Math.cos(b.yaw);
+    Object.assign(m, { x: b.x + s * 3.5, z: b.z + c * 3.5, yaw: b.yaw, to: null, way: null, air: false, vy: 0 });
+    m.y = ground(m.x, m.z);
+    this.cy = b.yaw;
+    this.tunel = false;
+  }
+  /** Le pone un helado en la mano (color) o se lo quita (null). */
+  helado(c) {
+    const P = this.hero.parts;
+    if (P.hel) {
+      P.B.remove(P.hel);
+      P.hel = null;
+    }
+    if (!c) return;
+    P.hel = group(
+      cyl(0.045, 0.008, 0.15, col('#d9a45a'), 0, -0.05, 0, 10),
+      sphere(0.062, col(c, 0.55), 0, 0.125, 0, 14),
+      sphere(0.045, col(c, 0.55), 0.012, 0.185, 0, 12),
+    );
+    P.hel.position.set(0, -0.42, 0.05);
+    P.hel.rotation.x = 1.35;
+    P.hel.traverse(o => (o.castShadow = true));
+    P.B.add(P.hel);
   }
   /** ¿Se puede pisar? Ni aguas hondas ni paredones. */
   can(x, z, y) {
     const g = ground(x, z, y + 0.7);
-    if (g > y + 0.75) return false;
+    if (g > y + 0.75 || !enSendero(x, z)) return false;
     if (onDeck(x, z) && g > -0.2) return true;
     const w = water(x, z);
     return !(w !== null && w - g > 0.55);
@@ -1247,7 +1294,7 @@ export class World {
         P.L.rotation.x = s;
         P.R.rotation.x = -s;
         P.A.rotation.x = -s * 0.8;
-        P.B.rotation.x = lerp(s * 0.8, -0.9, this.dark ? 1 : 0);
+        P.B.rotation.x = P.hel ? -1.35 + s * 0.08 : lerp(s * 0.8, -0.9, this.dark ? 1 : 0);
       }
       if (m.v > 1 && on && !m.air) {
         const f = Math.floor(m.ph / Math.PI);
@@ -1272,6 +1319,7 @@ export class World {
       beam ? (12 + 26 * this.night) * (this.beamK ?? 1) : 0,
       0.15,
     );
+    P.tl.visible = !!this.dark && !m.ride;
     P.lamp.emissiveIntensity = this.dark && !m.ride ? 2 + this.night * 4 : 0;
     const sx = Math.sin(m.yaw),
       sz = Math.cos(m.yaw);
@@ -1304,6 +1352,17 @@ export class World {
       const n = this.places.amparo.n.position,
         d = Math.hypot(n.x - m.x, n.z - m.z);
       if (this.aid !== 'amparo' && d < 1.7 && d < bd) near = 'amparo*';
+      // y si no hay nada mejor, quien pase por ahí
+      if (!near && !m.ride) {
+        let e = 2.1;
+        for (const [q, p] of this.gente()) {
+          const d = Math.hypot(p.position.x - m.x, p.position.z - m.z);
+          if (d < e && p.visible) {
+            e = d;
+            near = '@' + q;
+          }
+        }
+      }
     }
     if (near !== this.near) {
       this.near = near;
@@ -1314,6 +1373,15 @@ export class World {
       m.use = null;
       if (this.near && (this.near === u || this.near === 'amparo*')) this.cb?.use?.(u);
     }
+  }
+  /** Con quién se puede charlar de paso: [clave, muñeco]. */
+  gente() {
+    return (this.gen ||= [...this.life.F.map(f => [f.id, f.n]), ...(this.puesteros || [])]);
+  }
+  /** Punto del mundo en la pantalla. */
+  punto(x, y, z) {
+    const v = (this.pv ||= new THREE.Vector3()).set(x, y, z).project(this.camera);
+    return { x: ((v.x + 1) / 2) * this.dom.clientWidth, y: ((1 - v.y) / 2) * this.dom.clientHeight, on: v.z < 1 };
   }
   /** Desvío para rodear lo que haya delante cuando se camina solo hacia un punto. */
   avoid(m, yaw) {
@@ -1902,7 +1970,15 @@ export class World {
       this.gar.setColorAt(i, (this._g ||= new THREE.Color()).copy(this.gc[i % 4]).multiplyScalar(k));
     }
     this.gar.instanceColor.needsUpdate = true;
-    this.cat.children[0].scale.y = 0.8 + Math.sin(t * 1.6) * 0.03;
+    {
+      // respira despacio, y de vez en cuando mueve una oreja o la punta del rabo
+      const c = this.cat,
+        r = Math.sin(t * 1.5) * 0.022;
+      c.lomo.scale.set(1 + r * 0.4, 1 + r, 1 + r * 0.4);
+      const e = (t % 7.3) / 0.35;
+      c.orejas[0].rotation.x = e < 1 ? Math.sin(e * Math.PI * 3) * 0.3 : 0;
+      c.rabo.rotation.y = Math.max(0, Math.sin(t * 0.55) - 0.8) * 0.5;
+    }
     this.smoke.run(0.5, t);
     for (const id in this.npc) {
       const p = this.places[id],

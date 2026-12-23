@@ -2,7 +2,7 @@
 import { FONDO, MEDIAS } from '../equipo.js';
 import { sigueDisipador, lineaDisipador } from '../informe.js';
 import { mostrador, estado } from '../capitulos/c1.js';
-import { gemelo } from '../capitulos/c2.js';
+import { gemelo, MANUAL_CODIGO } from '../capitulos/c2.js';
 import { de } from './plantillas.js';
 
 const memorias = [
@@ -35,7 +35,7 @@ const memorias = [
 const seguro = [['off'], ['enchufa', false], ['pulsera', true]];
 const base = { intentos: true, ch: 0, at: 'amparo', who: 'amparo', taller: true, intro: [], hints: [], learn: null };
 
-function deMemoria(r) {
+function deMemoria(r, visor) {
   const a = de(r, memorias);
   return {
     ...base,
@@ -43,11 +43,12 @@ function deMemoria(r) {
     title: 'Avería: memoria',
     why: 'Han dejado este equipo en el mostrador. «Va mal», dice la nota. Nada más.',
     herr: ['pulsera'],
+    manual: visor ? MANUAL_CODIGO : undefined,
     vista: { tipo: 'mostrador' },
     nombres: { r1: 'una memoria', r2: 'la otra memoria' },
     era: a.era,
     monta: l => {
-      l.eq = mostrador(a.r2, a.ran);
+      l.eq = mostrador(a.r2, a.ran, visor ? 'placa-x570' : undefined);
       l.eq.enchufa(true);
     },
     stages: [
@@ -129,4 +130,5 @@ function deCalor(r) {
   };
 }
 /** caps: capítulos de los que puede salir. */
-export const averia = (r, caps) => (caps.includes(2) && (!caps.includes(1) || r() < 0.6) ? deCalor(r) : deMemoria(r));
+export const averia = (r, caps) =>
+  caps.includes(2) && (!caps.includes(1) || r() < 0.6) ? deCalor(r) : deMemoria(r, caps.includes(2) && r() < 0.6);

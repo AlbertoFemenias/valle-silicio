@@ -113,6 +113,7 @@ export const FOLKS = {
   deposito: { w: 'newton', leg: '#2b2f3f', x: 'botones' },
   bazar: { w: 'simon', leg: '#2b2436', x: 'bufanda', ac: '#efb62c' },
   bruno: { w: 'bruno', leg: '#22283a', x: 'botones' },
+  nerea: { w: 'nerea', leg: '#2b3547', x: 'bufanda', ac: '#efb62c' },
   v1: { w: 'v1', leg: '#3b4452', x: 'botones' },
   v2: { w: 'v2', leg: '#2f2a3a', x: 'bolso' },
   v3: { w: 'v3', leg: '#46506a', x: 'bufanda', ac: '#c7362c' },
@@ -148,6 +149,92 @@ const torso = t => {
   o.castShadow = true;
   return o;
 };
+/** Radio del cuerpo a cada altura, para que lo que lleva encima lo siga de verdad. */
+const RT = [
+  [0.36, 0.215],
+  [0.4, 0.222],
+  [0.6, 0.195],
+  [0.76, 0.178],
+  [0.86, 0.15],
+  [0.925, 0.09],
+];
+const radio = y => {
+  for (let i = 1; i < RT.length; i++)
+    if (y <= RT[i][0]) {
+      const [a, b] = [RT[i - 1], RT[i]],
+        t = Math.max(0, (y - a[0]) / (b[0] - a[0]));
+      return a[1] + (b[1] - a[1]) * t;
+    }
+  return 0.08;
+};
+/** Asa de mochila: una cinta acolchada que sale de arriba, pasa por el hombro, baja pegada al pecho y vuelve por debajo del brazo. */
+function asa(s, cuero, forro) {
+  // ángulo alrededor del cuerpo (0 = pecho, ±π = espalda) y altura
+  const K = [
+      [2.55, 0.8],
+      [2.3, 0.868],
+      [1.6, 0.893],
+      [0.86, 0.862],
+      [0.62, 0.77],
+      [0.68, 0.67],
+      [0.95, 0.585],
+      [1.5, 0.52],
+      [2.1, 0.475],
+      [2.8, 0.45],
+    ],
+    N = 44,
+    cu = new THREE.CatmullRomCurve3(K.map(([a, y]) => new THREE.Vector3(a, y, 0))),
+    en = (a, y, d) => {
+      const r = radio(y) + d;
+      return new THREE.Vector3(s * Math.sin(a) * r, y + d * (y > 0.8 ? 0.7 : 0), Math.cos(a) * r * (0.8 + d * 0.8));
+    },
+    cinta = (w, d1, d2, m, t0, t1) => {
+      const P = [],
+        I = [];
+      for (let i = 0; i <= N; i++) {
+        const t = t0 + ((t1 - t0) * i) / N,
+          c = cu.getPoint(t),
+          e = cu.getPoint(Math.min(1, t + 0.01)),
+          c0 = t + 0.01 > 1 ? cu.getPoint(t - 0.01) : c,
+          p = en(c0.x, c0.y, d1),
+          q = en(e.x, e.y, d1),
+          T = q.sub(p).normalize(),
+          o = en(c.x, c.y, d1),
+          n = en(c.x, c.y, d2).sub(o),
+          l = new THREE.Vector3()
+            .crossVectors(T, n)
+            .normalize()
+            .multiplyScalar(w / 2);
+        // sección: dos cantos y un lomo algo abombado
+        for (const [u, v] of [
+          [-1, 0],
+          [-1, 0.7],
+          [-0.6, 1],
+          [0.6, 1],
+          [1, 0.7],
+          [1, 0],
+        ])
+          P.push(o.x + l.x * u + n.x * v, o.y + l.y * u + n.y * v, o.z + l.z * u + n.z * v);
+        if (i < N)
+          for (let j = 0; j < 5; j++) {
+            const k = i * 6 + j;
+            I.push(...(s < 0 ? [k, k + 6, k + 1, k + 1, k + 6, k + 7] : [k, k + 1, k + 6, k + 1, k + 7, k + 6]));
+          }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      g.setIndex(I);
+      g.computeVertexNormals();
+      const o = new THREE.Mesh(g, m);
+      o.castShadow = true;
+      return o;
+    },
+    h = en(0.64, 0.705, 0.024),
+    heb = rbox(0.056, 0.03, 0.012, M.brass, 0, 0, 0, 0.004);
+  heb.position.copy(h);
+  heb.rotation.y = s * 0.7;
+  return [cinta(0.056, -0.004, 0.022, forro, 0, 0.56), cinta(0.03, -0.004, 0.014, cuero, 0.54, 1), heb];
+}
 const leg = (m, boot, x) => {
   const g = group(cyl(0.068, 0.062, 0.36, m, 0, -0.38, 0, 9), rbox(0.115, 0.1, 0.2, boot, 0, -0.44, 0.03, 0.045));
   g.position.set(x, 0.44, 0);
@@ -318,6 +405,7 @@ export function hero() {
     cyl(0.045, 0.032, 0.05, M.dark, 0, -0.42, 0.155, 10, 'z'),
     sphere(0.036, lamp, 0, -0.42, 0.172, 10),
   );
+  tl.visible = false; // solo sale cuando hace falta de verdad
   B.add(tl);
   const hd = face('jan', 0.45, false);
   hd.scale.setScalar(0.292);
@@ -517,21 +605,9 @@ export function hero() {
       cyl(0.035, 0.035, 0.304, mat('#c46a5e', 0.9), 0, 0.455, -0.25, 12, 'x'),
       at(torus(0.06, 0.009, cuero, 0, 0, 0, false), s * 0.085, 0.455, -0.25, 0, Math.PI / 2),
     ]),
-    [-1, 1].map(s =>
-      tube(
-        [
-          [s * 0.1, 0.86, -0.15],
-          [s * 0.112, 0.895, 0.0],
-          [s * 0.118, 0.76, 0.145],
-          [s * 0.138, 0.58, 0.115],
-          [s * 0.15, 0.52, -0.13],
-        ],
-        0.02,
-        cuero,
-        12,
-      ),
-    ),
+    [-1, 1].map(s => asa(s, cuero, lona2)),
   );
+  pack.position.z = 0.034;
   fuse(pack, true);
   const front = group(
     box(0.014, 0.46, 0.012, M.brass, 0, 0.41, 0.166),
@@ -1370,3 +1446,176 @@ export const frog = () => {
     ),
   );
 };
+
+/** Tubo de grosor variable: r(t) da el radio y c(t, a) el color, con t de 0 a 1 y a alrededor. */
+function gordo(pts, r, c, seg = 40, lados = 18) {
+  const cu = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))),
+    fr = cu.computeFrenetFrames(seg, false),
+    P = [],
+    K = [],
+    I = [],
+    q = new THREE.Color();
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg,
+      o = cu.getPointAt(t),
+      R = r(t);
+    for (let j = 0; j <= lados; j++) {
+      const a = (j / lados) * tau,
+        n = fr.normals[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[i], Math.sin(a));
+      P.push(o.x + n.x * R, Math.max(0.004, o.y + n.y * R), o.z + n.z * R);
+      q.set(c(t, n.y, a));
+      K.push(q.r, q.g, q.b);
+      if (i < seg && j < lados) {
+        const k = i * (lados + 1) + j;
+        I.push(k, k + lados + 1, k + 1, k + 1, k + lados + 1, k + lados + 2);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  const o = new THREE.Mesh(
+    g,
+    (PELO ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide })),
+  );
+  o.castShadow = o.receiveShadow = true;
+  o.userData.live = true;
+  return o;
+}
+let PELO;
+/** Gato naranja atigrado, hecho una rosca y dormido. Devuelve el grupo con .lomo (respira), .rabo y .orejas. */
+export function gato() {
+  const a = '#dd8a3e',
+    b = '#a85a22',
+    w = '#f6eadb',
+    raya =
+      (n, k = 0.5) =>
+      (t, y) =>
+        y < -0.45 ? w : Math.sin(t * n) > k && y > -0.15 ? b : a,
+    pelo = mat(a, 0.92),
+    claro = mat(w, 0.92),
+    osc = mat(b, 0.92),
+    rosa = mat('#d98484', 0.7),
+    ojo = mat('#3a2415', 0.6);
+  // lomo en media luna, de la grupa a los hombros
+  const lomo = gordo(
+      [
+        [-0.13, 0.13, 0.2],
+        [-0.31, 0.16, 0.08],
+        [-0.33, 0.175, -0.13],
+        [-0.13, 0.18, -0.28],
+        [0.13, 0.17, -0.24],
+        [0.27, 0.155, -0.08],
+        [0.225, 0.15, 0.05],
+      ],
+      t => 0.02 + 0.175 * Math.pow(Math.sin(Math.PI * (0.13 + t * 0.79)), 0.55),
+      raya(44),
+      46,
+      20,
+    ),
+    // muslo recogido
+    muslo = sphere(0.155, pelo, -0.17, 0.13, 0.13, 20),
+    rabo = gordo(
+      [
+        [-0.27, 0.07, 0.2],
+        [-0.13, 0.06, 0.33],
+        [0.08, 0.055, 0.37],
+        [0.25, 0.06, 0.31],
+        [0.34, 0.075, 0.19],
+      ],
+      t => (t > 0.94 ? 0.052 * Math.sqrt(Math.max(0.02, (1 - t) / 0.06)) : 0.052),
+      t => (t > 0.86 ? w : Math.sin(t * 34) > 0.25 ? b : a),
+      30,
+      12,
+    );
+  muslo.scale.set(1.1, 0.85, 0.95);
+  // cabeza apoyada en las patas
+  const cab = group(
+    (() => {
+      const o = sphere(0.145, pelo, 0, 0, 0, 24);
+      o.scale.set(1.08, 0.9, 0.95);
+      return o;
+    })(),
+    [-1, 1].map(s => {
+      const o = sphere(0.06, claro, s * 0.04, -0.045, 0.108, 14);
+      o.scale.set(1, 0.75, 0.8);
+      return o;
+    }),
+    sphere(0.019, rosa, 0, -0.012, 0.152, 10),
+    // ojos cerrados: dos arcos contentos
+    [-1, 1].map(s =>
+      tube(
+        [-1, -0.5, 0, 0.5, 1].map(k => [
+          s * 0.064 + k * 0.03,
+          0.014 - (1 - k * k) * 0.012,
+          0.128 - Math.abs(s * 0.064 + k * 0.03) * 0.32 + 0.012,
+        ]),
+        0.0055,
+        ojo,
+        10,
+      ),
+    ),
+    // rayas de la frente
+    [-0.035, 0, 0.035].map(x =>
+      tube(
+        [
+          [x, 0.072, 0.108],
+          [x * 1.3, 0.112, 0.062],
+          [x * 1.5, 0.13, 0.005],
+        ],
+        0.0085,
+        osc,
+        8,
+      ),
+    ),
+    // bigotes
+    [-1, 1].flatMap(s =>
+      [-0.02, 0, 0.02].map(y =>
+        tube(
+          [
+            [s * 0.06, -0.035 + y * 0.3, 0.14],
+            [s * 0.13, -0.035 + y, 0.15],
+            [s * 0.195, -0.05 + y * 1.8, 0.13],
+          ],
+          0.0017,
+          M.white,
+          6,
+        ),
+      ),
+    ),
+  );
+  const orejas = [-1, 1].map(s => {
+    const o = group(
+      (() => {
+        const e = cyl(0.004, 0.062, 0.1, pelo, 0, 0, 0, 4);
+        e.scale.z = 0.45;
+        return e;
+      })(),
+      (() => {
+        const e = cyl(0.003, 0.04, 0.074, rosa, 0, 0.006, 0.013, 4);
+        e.scale.z = 0.3;
+        return e;
+      })(),
+    );
+    o.position.set(s * 0.082, 0.088, 0.0);
+    o.rotation.z = -s * 0.28;
+    cab.add(o);
+    return o;
+  });
+  cab.position.set(0.2, 0.15, 0.1);
+  cab.rotation.set(0.16, 0.42, -0.14);
+  const patas = [
+    [0.16, 0.05, 0.2],
+    [0.29, 0.05, 0.12],
+  ].map(([x, y, z]) => {
+    const o = sphere(0.052, claro, x, y, z, 14);
+    o.scale.set(1, 0.8, 1.5);
+    o.rotation.y = 0.5;
+    return o;
+  });
+  const g = group(lomo, muslo, rabo, cab, patas);
+  Object.assign(g, { lomo, rabo, orejas, cab });
+  return g;
+}

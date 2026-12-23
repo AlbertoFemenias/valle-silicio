@@ -1,5 +1,6 @@
 // Capítulo 2 · El calor.
-import { Equipo, FONDO } from '../equipo.js';
+import { Equipo, FONDO, MEDIAS } from '../equipo.js';
+import { mostrador, estado } from './c1.js';
 import { lineaDisipador, sigueDisipador, DISIPADOR_SIN } from '../informe.js';
 import { fmt } from '../util.js';
 import { investiga } from '../estudio/busca.js';
@@ -14,6 +15,12 @@ const MANUAL_DISI = {
   t: 'be quiet! Pure Rock 2 · Mounting the cooler',
   html: '<p>1. <b>Remove the protective film</b> from the base.</p><p>2. Apply a pea-sized amount of <b>thermal paste</b> on the CPU.</p><p>3. Place the cooler and tighten the screws <b>in a cross pattern</b>, a little at a time.</p><p>4. Connect the fan to the <b>CPU_FAN</b> header.</p><p>Thermal resistance: 0.36 °C/W.</p>',
   plano: { marca: ['CPU_FAN'] },
+};
+// Códigos comunes en placas AMD, según la ayuda de ASUS (FAQ 1043948)
+export const MANUAL_CODIGO = {
+  t: 'ASUS ROG CROSSHAIR VIII HERO · Q-Code',
+  html: '<p>The two-digit display shows the start-up status. Codes change quickly: that is normal. <b>Look up the code that stays on.</b> It is a starting point, not a final diagnosis.</p><table class="ing"><tr><td>00</td><td>CPU</td></tr><tr><td>53, 55</td><td>Memory</td></tr><tr><td>D6</td><td>Graphics card</td></tr><tr><td>A0, A2</td><td>Boot device (drives)</td></tr><tr><td>A9</td><td>The system is in the BIOS</td></tr><tr><td>AA</td><td>The operating system has started</td></tr></table><p><b>CAUTION:</b> turn off the system and unplug it before touching any component.</p>',
+  plano: { ranuras: ['A2', 'B2'] },
 };
 const seguro = [['off'], ['enchufa', false], ['pulsera', true]];
 
@@ -447,6 +454,91 @@ export const NIVELES2 = [
     real: 'Los pines se enderezan con una tarjeta de plástico o una mina de portaminas vacía, con lupa y paciencia. Si se parte uno, normalmente hay que cambiar el procesador.',
     web: 'AM4 bent CPU pins',
     ideas: ['zocalo', 'pegado', 'orientar'],
+  },
+
+  {
+    id: '2.3b',
+    at: 'omar',
+    title: 'Dos cifras',
+    why: 'El ordenador de los directos de Lino no da imagen, y en la placa sale un número que él ha interpretado a su manera.',
+    clue: { t: 'Hay placas que dicen lo que les pasa con dos cifras. No se adivinan: se buscan en su manual.' },
+    manual: MANUAL_CODIGO,
+    herr: ['pulsera'],
+    vista: { tipo: 'mostrador' },
+    nombres: { r1: 'la memoria', r2: 'la memoria que está más alta' },
+    monta: l => {
+      l.eq = mostrador(MEDIAS, Math.random() < 0.5 ? ['A2', 'B2'] : ['B2', 'A2'], 'placa-x570');
+      l.eq.enchufa(true);
+    },
+    stages: [
+      {
+        goal: 'Enciéndelo y espera a que el código deje de cambiar.',
+        hud: estado,
+        test: l => l.lecturas.codigo === '55',
+        hold: 2.6,
+        hints: ['El visor está en la esquina de arriba a la derecha de la placa. Acércate con la rueda.'],
+        sol: [['on']],
+      },
+      {
+        goal: 'Busca el código en el manual de esta placa.',
+        hud: estado,
+        ask: {
+          q: 'El código se queda en 55. ¿Qué dice la tabla?',
+          options: [
+            'Que el procesador está a 55 grados, tirando a templado',
+            'Que hay que empezar mirando la memoria',
+            'Que ha llegado al 55 % del arranque y hay que esperar',
+            'Que hay que empezar mirando la gráfica',
+          ],
+          good: 1,
+        },
+        hints: ['Botón Manual, arriba. La tabla tiene el código a la izquierda y la pieza a la derecha.'],
+        sol: [['a', 1]],
+      },
+      {
+        goal: 'Arregla lo que señala el código.',
+        hud: estado,
+        test: l => l.eq.memorias().length === 2 && l.eq.memorias().every(p => p.asiento === FONDO),
+        hints: [
+          'Apaga, desenchufa y ponte la pulsera antes de tocar.',
+          'Mira las cuatro pestañas de las ranuras: una no ha cerrado.',
+        ],
+        sol: [...seguro, ['asienta', 'r2']],
+      },
+      {
+        goal: 'Enchúfalo, enciéndelo y vuelve a leer el código.',
+        hud: estado,
+        test: l => l.lecturas.estado === 'arranca',
+        hold: 2.8,
+        hints: ['Primero el cable de la corriente. Luego, el botón.'],
+        sol: [['enchufa', true], ['on']],
+      },
+      {
+        goal: 'Explícale a Lino lo que pone ahora.',
+        hud: estado,
+        ask: {
+          q: 'Ahora da imagen, pero el visor sigue encendido y pone AA. ¿Qué haces?',
+          options: [
+            'Asentar otra vez las memorias, que algo ha quedado flojo',
+            'Cambiarle la pila a la placa, que por eso avisa',
+            'Nada: AA quiere decir que el sistema ha arrancado',
+            'Reiniciar hasta que el visor se quede en 00',
+          ],
+          good: 2,
+        },
+        hints: ['No todos los códigos son averías. Busca AA en la misma tabla.'],
+        sol: [['a', 2]],
+      },
+    ],
+    learn: {
+      t: 'Códigos de dos cifras',
+      f: 'Código que se queda → manual de esa placa',
+      html: '<p>Algunas placas llevan un visor de dos cifras. Al encender, los códigos pasan deprisa: es normal. Importa <b>el que se queda fijo</b>.</p><p>Se busca en la tabla del manual de <b>esa</b> placa. En la de Lino, 55 señala la memoria, D6 la gráfica y 00 el procesador.</p>',
+      ojo: 'No todo código es una avería: con el sistema arrancado, esta placa se queda en AA.',
+    },
+    real: 'Cada marca lo llama a su manera: Q-Code en ASUS, Dr. Debug en ASRock. Suelen llevarlo las placas caras; las demás se apañan con cuatro luces.',
+    web: 'ASUS Q-Code 55 memory',
+    ideas: ['codigos', 'luces', 'asentar'],
   },
 
   {

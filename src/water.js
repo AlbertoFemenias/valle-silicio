@@ -2,7 +2,7 @@
 import { cerrado } from './hueco.js';
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
-import { LAKE, RIVER, RES, land, resD } from './terrain.js';
+import { LAKE, RIVER, RES, DAM, ARROYO, land, resD } from './terrain.js';
 import { clamp } from './util.js';
 const NOISE = `float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 nd(vec2 x){vec2 i=floor(x),f=fract(x),u=f*f*f*(f*(f*6.-15.)+10.),du=30.*f*f*(f*(f-2.)+1.);float a=h(i),b=h(i+vec2(1,0)),c=h(i+vec2(0,1)),d=h(i+vec2(1,1));return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y,du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx));}`;
@@ -28,8 +28,8 @@ void main(){vec3 v=cameraPosition-w;float D=length(v);v/=D;float s=u.y,k=(u.x-.5
 vec3 a=nd(p*vec2(.6,.34)),b=nd(p*vec2(1.7,.8)+3.),c=nd(p*vec2(4.,2.1));vec2 g=a.yz*.16+b.yz*.1+c.yz*.05/(1.+D*.05);vec3 N=normalize(vec3(-g.x*.7,1.,-g.y*.7));float L=mix(1.,.13,n);
 float d=1.-E*E;vec3 col=mix(vec3(.26,.6,.56),vec3(.05,.27,.34),smoothstep(.1,.95,d))*L;col+=(b.x-.5)*.05*L;float F=.03+.8*pow(1.-max(dot(N,v),0.),4.);vec3 R=reflect(-v,N);R.y=abs(R.y);col=mix(col,sky(R),F);
 vec3 Hh=normalize(sd+v);col+=min(.4,pow(max(dot(N,Hh),0.),220.)*2.)*mix(vec3(1.,.75,.5),vec3(.4,.5,.8),n);
-float st=nd(vec2(k*7.,s*.55-t*1.05)).x,s2=nd(vec2(k*17.,s*1.3-t*2.5)).x;float fo=smoothstep(.74,.86,st*.72+s2*.38+E*.05)*.6;fo+=smoothstep(.72,.9,E+st*.14-.02)*smoothstep(.45,.8,s2)*.38;
-col=mix(col,mix(vec3(.94,.95,.93),vec3(.15,.19,.28),n),clamp(fo,0.,.75)*(1.-.6*smoothstep(.75,1.,F)));col=mix(col,fc,smoothstep(fn,ff,D));gl_FragColor=vec4(col,(smoothstep(1.,.86,E)*.25+.75)*smoothstep(en,en-14.,s));}`;
+float st=nd(vec2(k*7.,s*.55-t*1.05)).x,s2=nd(vec2(k*17.,s*1.3-t*2.5)).x;float sl=1.-abs(normalize(cross(dFdx(w),dFdy(w))).y);float fo=smoothstep(.74,.86,st*.72+s2*.38+E*.05)*.6;fo+=smoothstep(.02,.3,sl)*(.25+.75*smoothstep(.3,.65,s2*.6+st*.5));fo+=smoothstep(.72,.9,E+st*.14-.02)*smoothstep(.45,.8,s2)*.38;
+col=mix(col,mix(vec3(.94,.95,.93),vec3(.15,.19,.28),n),clamp(fo,0.,.75+.2*smoothstep(.02,.3,sl))*(1.-.6*smoothstep(.75,1.,F)));col=mix(col,fc,smoothstep(fn,ff,D));gl_FragColor=vec4(col,(smoothstep(1.,.86,E)*.25+.75)*smoothstep(en,en-14.,s));}`;
 const FALLF = `${HEAD}
 void main(){vec3 v=cameraPosition-w;float D=length(v);float y=u.y,x=u.x;float a=nd(vec2(x*16.,y*.9+t*2.6)).x,b=nd(vec2(x*42.,y*2.2+t*4.6)).x,c=nd(vec2(x*7.,y*.35+t*1.7)).x;float k=a*.5+b*.28+c*.35;vec3 col=mix(vec3(.3,.6,.66),vec3(.96,.98,.98),smoothstep(.36,.72,k));col=mix(col,vec3(1.),smoothstep(.8,0.,y)*.7);col*=mix(1.,.17,n);col=mix(col,fc,smoothstep(fn,ff,D));float e=smoothstep(0.,.07,x+a*.05)*smoothstep(1.,.93,x-a*.05);gl_FragColor=vec4(col,e*(.72+.28*smoothstep(.3,.6,k)));}`;
 /** Crea lago y río. strip dibuja cintas sobre una curva. */
@@ -111,7 +111,7 @@ export function waters(W, strip) {
       m = new THREE.ShaderMaterial({
         uniforms: {
           ...u,
-          dm: { value: hondo(rx, rz, rw, rd, RES.y, (x, z) => resD(x, z) > 1.04 || z > -65.6) },
+          dm: { value: hondo(rx, rz, rw, rd, RES.y, (x, z) => resD(x, z) > 1.04 || z > DAM.z + 1.2) },
           tDiffuse: { value: null },
           rk: { value: 0 },
           ds: { value: new THREE.Vector2(1 / rw, 1 / rd) },
@@ -134,15 +134,19 @@ export function waters(W, strip) {
     transparent: true,
     depthWrite: false,
   });
-  strip(W, RIVER.S.slice(9, -8), -5.2, 5.2, 0.03, rm, { live: true });
+  strip(W, RIVER.S.slice(RIVER.k - 1, -8), -5.2, 5.2, 0.03, rm, { live: true });
+  // el torrente del deshielo: la misma agua, más estrecha y sin fundido al final
+  const tm = rm.clone();
+  Object.assign(tm.uniforms, u, { en: { value: 1e6 } });
+  strip(W, ARROYO.S, -2.7, 2.7, 0.05, tm, { live: true });
 }
-export function fall(W, x, z, w, top, bot) {
+export function fall(W, x, z, w, top, bot, sale = 1.7, giro = 0) {
   const H = top - bot + 0.6,
     g = new THREE.PlaneGeometry(w, H, 1, 12),
     P = g.attributes.position,
     U = g.attributes.uv;
   for (let i = 0; i < P.count; i++) {
-    P.setZ(i, Math.sqrt(Math.max(0, 0.5 - P.getY(i) / H)) * 1.7);
+    P.setZ(i, Math.sqrt(Math.max(0, 0.5 - P.getY(i) / H)) * sale);
     U.setY(i, (P.getY(i) + H / 2) * 1);
   }
   const o = new THREE.Mesh(
@@ -156,6 +160,7 @@ export function fall(W, x, z, w, top, bot) {
     }),
   );
   o.position.set(x, (top + bot) / 2, z);
+  o.rotation.y = giro;
   W.scene.add(o);
   return o;
 }

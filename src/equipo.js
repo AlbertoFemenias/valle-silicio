@@ -370,8 +370,9 @@ export class Equipo {
   lecturas() {
     if (!this.encendido) return { estado: this.enchufado ? 'apagado' : 'sin-corriente' };
     const luz = this.aviso();
-    if (luz) return { estado: 'no-arranca', luz };
-    const r = { estado: 'arranca', memoria: this.memoria() };
+    const cifras = CATALOGO[this.placa?.modelo]?.cifras;
+    if (luz) return { estado: 'no-arranca', luz, ...(cifras && { codigo: cifras[luz] }) };
+    const r = { estado: 'arranca', memoria: this.memoria(), ...(cifras && { codigo: cifras.bien }) };
     if (this.detalle && this.disipador) {
       r.calor = this.termica();
       if (this.ventilador !== 'CPU_FAN') r.aviso = 'CPU Fan Error';

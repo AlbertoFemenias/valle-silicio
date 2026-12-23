@@ -6,6 +6,7 @@ import { fuse, car } from './models.js';
 import { inclina } from './posar.js';
 import { BUILDINGS } from './town.js';
 import { ground } from './terrain.js';
+import { refugio } from './obras.js';
 import { lerp, clamp } from './util.js';
 
 // ───── nieve: un solo número la sube o la baja en todo el valle ─────
@@ -142,22 +143,8 @@ export function escena(W) {
   const P0 = pos.slice();
 
   // refugio de Nerea, en la cima
-  const R = { x: -40, z: -104.5 },
-    ry = ground(R.x, R.z),
-    luz = glow('#ffd08a', 0),
-    ref = group(
-      box(8, 1.6, 6.4, C.stone, 0, -1.4, 0),
-      box(7, 3, 5.4, mat('#7a4a30', 0.9), 0, 0.2, 0),
-      gable(7, 5.4, 2.6, mat('#e9edf2', 0.9), 3.2, mat('#7a4a30', 0.9), 0.6),
-      box(1, 2.6, 1, C.stone, 2.4, 3.6, -1),
-      rbox(1.2, 2.1, 0.1, mat('#2f6fbf', 0.7), 1.9, 0.2, 2.72, 0.02),
-      cyl(0.05, 0.05, 7, C.metal, -4.6, 0, -1, 6),
-      box(1.4, 0.06, 0.06, C.metal, -4.6, 6.2, -1),
-      box(0.9, 0.06, 0.06, C.metal, -4.6, 5.5, -1),
-    );
-  fuse(ref);
-  const ven = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.5, 0.12), luz);
-  ven.position.set(-1.1, 1.8, 2.74);
+  const luz = glow('#ffd08a', 0),
+    ref = refugio(W, luz);
   const halo = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: canvasTex(128, 128, x => {
@@ -176,12 +163,8 @@ export function escena(W) {
       blending: THREE.AdditiveBlending,
     }),
   );
-  halo.position.set(-1.1, 2, 4.2);
-  ref.add(ven, halo);
-  ref.position.set(R.x, ry, R.z);
-  ref.rotation.y = Math.atan2(0 - R.x, 20 - R.z);
-  ref.scale.setScalar(1.15);
-  S.add(ref);
+  halo.position.set(-1.6, 1.3, 4.6);
+  ref.add(halo);
   let k = 0.8,
     guino = -9;
 

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { M, mat, glow, box, cyl, sphere, torus, tube, group, canvasTex, bake, label } from './kit3d.js';
 import { CATALOGO, AGUJEROS } from './catalogo.js';
-import { PLANO, AGUJERO, FORMATO, LUCES } from './planos.js';
+import { PLANO, AGUJERO, FORMATO, LUCES, CIFRAS } from './planos.js';
 
 export const U = 0.0262;
 const oro = mat('#d9a441', 0.45, 0.6),
@@ -28,6 +28,7 @@ export const tocable = (o, hace, dice) => {
 const PCB = {
   'placa-b550m': ['#173a34', '#2a5f52'],
   'placa-b550': ['#33283f', '#5a4670'],
+  'placa-x570': ['#17191f', '#3b3f4a'],
   'placa-b650m': ['#1d2733', '#3d5268'],
 };
 /** Coordenadas del plano (mm) → sitio en la placa, con el origen en su centro. */
@@ -319,6 +320,39 @@ export function placa(modelo) {
       o = vivo(box(0.08, 0.05, 0.08, m, x, 0.06, z, 0.01));
     g.add(o);
     g.partes.luces[k] = m;
+  }
+  if (D.cifras) {
+    // visor de siete segmentos: la caja, fija; las cifras, en un lienzo que se repinta
+    const [x, z] = P(CIFRAS.x, CIFRAS.y),
+      W = CIFRAS.w * U,
+      H = CIFRAS.h * U,
+      pinta = t => (c, w, h) => {
+        c.fillStyle = '#0a0405';
+        c.fillRect(0, 0, w, h);
+        c.font = '104px DSEG';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = '#2a0f10';
+        c.fillText('88', w / 2, h / 2 + 4);
+        if (!t) return;
+        c.fillStyle = '#ff4636';
+        c.fillText(t, w / 2, h / 2 + 4);
+      },
+      tex = canvasTex(224, 158, pinta('')),
+      o = vivo(
+        new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, H * 0.88), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })),
+      );
+    fijo.add(box(W, 0.13, H, mat('#0c0d10', 0.4), x, 0.06, z, 0.012));
+    o.rotation.x = -Math.PI / 2;
+    o.position.set(x, 0.194, z);
+    g.add(o);
+    let ya = '';
+    g.partes.cifras = t => {
+      if (t === ya) return;
+      ya = t;
+      tex.redraw(pinta(t));
+      tex.needsUpdate = true;
+    };
   }
   bake(fijo);
   g.add(fijo);

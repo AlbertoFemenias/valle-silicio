@@ -24,8 +24,8 @@ const MANUAL_CAJA = {
 };
 
 /** El ordenador del mostrador. El viejo de Nerea es idéntico. */
-export const mostrador = (r2 = FONDO, ranuras = ['A2', 'B2']) => {
-  const e = new Equipo({ placa: 'placa-b550m', cpu: 'cpu-5600g', r1: 'ddr4-8', r2: 'ddr4-8' });
+export const mostrador = (r2 = FONDO, ranuras = ['A2', 'B2'], placa = 'placa-b550m') => {
+  const e = new Equipo({ placa, cpu: 'cpu-5600g', r1: 'ddr4-8', r2: 'ddr4-8' });
   e.pulsera = true;
   e.pon('cpu', 'placa.CPU', FONDO);
   e.conecta('ATX24');
@@ -41,12 +41,10 @@ export const estado = l => {
   const L = l.lecturas;
   if (L.estado === 'sin-corriente') return [['Equipo', 'Desenchufado']];
   if (L.estado === 'apagado') return [['Equipo', 'Apagado']];
-  if (L.luz)
-    return [
-      ['Pantalla', 'Sin imagen'],
-      ['Luz de la placa', L.luz],
-    ];
+  // en una placa con visor, la luz también está, pero lo que se lee es el código
+  if (L.luz) return [['Pantalla', 'Sin imagen'], L.codigo ? ['Código', L.codigo] : ['Luz de la placa', L.luz]];
   return [
+    ...(L.codigo ? [['Código', L.codigo]] : []),
     ['Memoria', L.memoria.gb + ' GB'],
     ['Canales', L.memoria.canales > 1 ? 'Doble' : 'Simple'],
     ['Ancho de banda', fmt(L.memoria.ancho, 1) + ' GB/s'],

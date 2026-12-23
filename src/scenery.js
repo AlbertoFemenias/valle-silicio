@@ -14,7 +14,6 @@ import {
   ROADS,
   RAIL,
   RIVER,
-  RAMPS,
   DECKS,
   ground,
   land,
@@ -24,7 +23,8 @@ import {
   nearestRoad,
   lakeD,
 } from './terrain.js';
-import { waters as W0, fall } from './water.js';
+import { waters as W0 } from './water.js';
+import { pasarela, tuneles, presa, torrente, sendero, corte, barrizal, glorieta, farero } from './obras.js';
 import { roadSign, arrows, paper, showcase } from './drawn.js';
 import { SPOTS, FUN, BUILDINGS } from './town.js';
 import { clamp, lerp } from './util.js';
@@ -84,7 +84,7 @@ export function terrainMesh(W) {
     for (let cz = Z0; cz < Z1; cz += 50) {
       const w = N,
         d = 50,
-        far = (cx < -120 && (cz < -20 || cz > 40)) || (cx >= 120 && (cz < -40 || cz > 30)) || cz < -90,
+        far = (cx < -120 && (cz < -20 || cz > 40)) || (cx >= 120 && (cz < -40 || cz > 30)) || cz < -140,
         s = far ? 2.5 : 1,
         nx = w / s,
         nz = d / s,
@@ -337,44 +337,6 @@ export function roads(W) {
 }
 
 /** Pasarela de madera por donde la senda del lago cruza el río. */
-function pasarela(W) {
-  const L = ROADS.find(r => r.id === 'lago').S,
-    a = L.findIndex(p => p.br),
-    b = L.length - 1 - [...L].reverse().findIndex(p => p.br),
-    P = L.slice(a - 1, b + 2);
-  strip(W, P, -1.75, 1.75, 0.07, K.plank);
-  for (const k of [-1, 1]) {
-    strip(W, P, k * 1.75, k * 1.76, 0.07, C.wood, { db: -0.35 });
-    for (const h of [0.5, 0.95])
-      W.put(
-        tube(
-          P.filter((p, i) => i % 3 === 0 || i === P.length - 1).map(p => [p.x + p.tz * 1.68 * k, p.y + h, p.z - p.tx * 1.68 * k]),
-          0.05,
-          C.trim,
-          P.length,
-        ),
-        P[0].x,
-        P[0].z,
-      );
-  }
-  P.forEach((p, i) => {
-    for (const k of [-1, 1]) {
-      const x = p.x + p.tz * 1.68 * k,
-        z = p.z - p.tx * 1.68 * k;
-      if (i % 3 === 0 || i === P.length - 1) W.put(box(0.14, 1.1, 0.14, C.wood, 0, 0, 0), x, z).position.set(x, p.y, z);
-      if (i % 5 === 2) {
-        const h = p.y - land(x, z) + 0.6;
-        W.put(cyl(0.13, 0.15, h, C.wood, 0, 0, 0, 8), x, z).position.set(x, p.y - h, z);
-      }
-      W.cir(x, z, 0.1);
-    }
-    if (i < P.length - 1) {
-      const o = box(3.5, 0.02, 0.05, C.wood, 0, 0, 0);
-      W.put(o, p.x, p.z).position.set(p.x + p.tx * 0.5, p.y + 0.07, p.z + p.tz * 0.5);
-      o.rotation.y = Math.atan2(p.tx, p.tz);
-    }
-  });
-}
 export const waters = W => pasarela(W) || W0(W, strip);
 
 // ───── vía ─────
@@ -452,45 +414,7 @@ export function rails(W) {
         );
   });
   W.portals = [];
-  for (let i = 0; i < n; i++) {
-    const a = S[i],
-      b = S[(i + 1) % n];
-    if (a.tun !== b.tun) {
-      const dir = b.tun ? 1 : -1,
-        p = S[(i + dir * 1 + n) % n];
-      portal(W, p.x, p.y, p.z, Math.atan2(-p.tx * dir, -p.tz * dir), 2.5, 4.6, K.rock);
-    }
-  }
 }
-/** Boca de túnel. Mira hacia fuera (yaw). */
-function portal(W, x, y, z, yaw, r, h, m) {
-  const sh = new THREE.Shape();
-  const w = r + 2.6,
-    H = h + 2.4;
-  sh.moveTo(-w, -1.5);
-  sh.lineTo(w, -1.5);
-  sh.lineTo(w, H - 1.2);
-  sh.lineTo(w - 1.2, H);
-  sh.lineTo(-w + 1.2, H);
-  sh.lineTo(-w, H - 1.2);
-  const ho = new THREE.Path();
-  ho.moveTo(-r, -0.02);
-  ho.lineTo(-r, h - r);
-  ho.absarc(0, h - r, r, Math.PI, 0, true);
-  ho.lineTo(r, -0.02);
-  sh.holes.push(ho);
-  const f = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 1.4, bevelEnabled: false, curveSegments: 16 }), m);
-  f.castShadow = f.receiveShadow = true;
-  f.position.z = -1;
-  const bk = new THREE.Mesh(new THREE.PlaneGeometry(r * 2 + 0.4, h + 1), K.night);
-  bk.position.set(0, h / 2, -0.1);
-  const g = group(f, bk, box(0.9, 0.7, 0.5, C.stone, 0, h - 0.1, 0.3));
-  g.position.set(x, y, z);
-  g.rotation.y = yaw;
-  W.put(g);
-  for (const k of [-1, 1]) W.box(x, z, yaw, 1.3, 0.8, y + H, k * (r + 1.3), -0.3);
-}
-
 // ───── sitios ─────
 const letter = (t, h, c) => {
   const T = canvasTex(256, 320, x => {
@@ -650,12 +574,7 @@ export function landmarks(W) {
       {},
     );
   }
-  // túneles de la carretera
-  for (const e of [-1, 1]) {
-    const s = ROADS[0].S,
-      p = s.reduce((b, q) => (Math.abs(q.x - e * 141) < Math.abs(b.x - e * 141) ? q : b));
-    portal(W, p.x, p.y, p.z, Math.atan2(-p.tx * e, -p.tz * e), 4.2, 6, C.stone);
-  }
+  tuneles(W);
   // muelle, feria y embarcaderos
   for (const [x, z, hw, hl, a, y] of DECKS) {
     const g = group(box(hw * 2, 0.16, hl * 2, K.plank, 0, -0.16, 0));
@@ -919,6 +838,11 @@ export function landmarks(W) {
           cone(-1.05 + i * 0.42, 0.75, col('#d9a45a'), [sphere(0.1, col(q, 0.6), -1.05 + i * 0.42, 1.44, 0.75, 10)]),
         ),
       );
+      // la bandeja con agujeros que sujeta los cucuruchos
+      g.add(
+        box(2.1, 0.05, 0.26, C.white, -0.21, 1.27, 0.75),
+        [-1.2, 0.78].map(q => box(0.05, 0.14, 0.24, C.white, q, 1.13, 0.75)),
+      );
       g.add(
         cyl(0.3, 0.04, 0.8, col('#d9a45a'), 0, 2.95, 0.7, 14),
         sphere(0.32, K.pink, 0, 3.86, 0.7, 14),
@@ -927,10 +851,16 @@ export function landmarks(W) {
       );
     }
     const v = person(who);
-    v.position.set(0.15, 0.12, -0.35);
+    v.position.set(0.15, 0.46, -0.35); // de pie en una tarima: se le ve de cintura para arriba
     v.limbs.A.rotation.x = -0.9;
     v.limbs.B.rotation.x = -0.7;
     g.add(v);
+    // para charlar: el muñeco va dentro del puesto, así que se da el sitio de delante
+    if (who !== 'w3')
+      (W.puesteros ||= []).push([
+        who,
+        { position: { x: x + Math.sin(r) * 1.9, z: z + Math.cos(r) * 1.9, y: ground(x, z) + 0.7 }, visible: true },
+      ]);
     const y = ground(x, z),
       s = sign(t, 2.7, 0.44, sc);
     g.add(box(3, 0.55, 0.08, C.dark, 0, 2.72, 1.38));
@@ -1086,44 +1016,11 @@ export function landmarks(W) {
     }
     B.position.set(ISLE.x, y + 10.85, ISLE.z);
     S.add(B);
-    at(
-      group(
-        box(3, 2.2, 2.4, tmat('wood', '#e3dccb'), 0, 0, 0, 0.4),
-        gable(3, 2.4, 1, tmat('shingle', '#46566e'), 2.2, tmat('wood', '#e3dccb')),
-        box(0.8, 1.7, 0.1, K.blue, 0, 0, 1.22),
-      ),
-      ISLE.x + 4.2,
-      ISLE.z - 2.6,
-      0.5,
-    );
-    W.box(ISLE.x + 4.2, ISLE.z - 2.6, 0.5, 1.6, 1.3, y + 3);
+    farero(W);
   }
   // presa y central
   {
-    const p = RIVER.S[8],
-      y0 = RIVER.S[10].y,
-      top = 15.8,
-      g = new THREE.Group();
-    for (let i = -6; i <= 6; i++) {
-      const a = i * 0.085,
-        s = Math.abs(i) < 2;
-      g.add(Object.assign(box(1.9, top - y0 + 3 - (s ? 1.1 : 0), 1.5, K.conc, Math.sin(a) * 21, -3, 21 - Math.cos(a) * 21), {}));
-      g.children.at(-1).rotation.y = -a;
-      if (!s) {
-        const r = box(1.9, 0.5, 0.12, C.trim, Math.sin(a) * 21, top - y0, 21 - Math.cos(a) * 21 + 0.6);
-        r.rotation.y = -a;
-        g.add(r);
-      }
-    }
-    g.add(
-      box(9.4, 0.3, 1.4, C.stone, 0, top - y0 + 0.4, 0),
-      box(0.4, 1.6, 1.4, K.conc, -3.4, top - y0 - 1.1, 0),
-      box(0.4, 1.6, 1.4, K.conc, 3.4, top - y0 - 1.1, 0),
-    );
-    at(g, p.x, p.z, 0, y0);
-    W.box(p.x, p.z, 0, 12, 1.2, top);
-    fall(W, p.x, p.z + 0.95, 5.6, top - 1, y0);
-    W.fall = [p.x, y0, p.z + 1.6];
+    presa(W, showcase);
     const mm = new THREE.SpriteMaterial({
       map: canvasTex(64, 64, x => {
         const q = x.createRadialGradient(32, 32, 2, 32, 32, 30);
@@ -1136,55 +1033,15 @@ export function landmarks(W) {
       depthWrite: false,
       opacity: 0.6,
     });
-    W.mist = Array.from({ length: 12 }, (_, i) => {
+    W.mist = Array.from({ length: 12 }, () => {
       const s = new THREE.Sprite(mm);
       S.add(s);
       return s;
     });
     W.mistM = mm;
-    const hx = -51,
-      hz = -58,
-      hy = ground(hx, hz + 4) - 0.1;
-    at(
-      group(
-        box(7, 4.2, 5.4, tmat('brick', '#b9a58a'), 0, -1, 0, 0.4),
-        cimiento(7.3, 5.7, hx, hz, 0, hy),
-        box(7.4, 0.3, 5.8, C.trim, 0, 3.2, 0),
-        [-2.2, 0, 2.2].map(q =>
-          group(
-            box(1.3, 2, 0.1, C.trim, q, 0.7, 2.72),
-            box(1.1, 1.8, 0.12, (W.Wt ||= W.extra(showcase('central'))), q, 0.8, 2.73),
-          ),
-        ),
-        box(4.6, 0.7, 0.1, C.dark, 0, 2.95, 2.94),
-      ),
-      hx,
-      hz,
-      0,
-      hy,
-    );
-    const s = sign('CENTRAL HIDROELÉCTRICA', 4.5, 0.5, '#8fe0ff');
-    s.position.set(hx, hy + 3.3, hz + 3);
-    S.add(s);
-    W.glows.push(s);
-    W.box(hx, hz, 0, 3.6, 2.8, hy + 4);
-    put(
-      tube(
-        [
-          [p.x + 5.5, top - 3.4, p.z + 0.3],
-          [p.x + 6.2, top - 3.6, p.z + 2.6],
-          [hx - 5.2, hy + 1.2, hz - 0.4],
-          [hx - 3.2, hy + 1.1, hz],
-        ],
-        0.5,
-        K.teal,
-        22,
-      ),
-      hx,
-      hz,
-    );
-    W.em.push({ x: hx, y: hy + 3, z: hz + 5, c: '#bfe6ff', k: 12, g: 'c' });
-    W.dam = [hx, hy, hz];
+    torrente(W);
+    sendero(W);
+    corte(W);
   }
   // aerogeneradores
   W.rotors = [
@@ -1588,38 +1445,8 @@ export function landmarks(W) {
     inclina(at(cv, -95, -47.5, 0.7), 1.8, 1);
     W.box(-95, -47.5, 0.7, 1.2, 2.2, ground(-95, -47.5) + 2.5);
   }
-  // El Barrizal
-  {
-    for (const [x, z, r, L, t, w] of RAMPS) {
-      const y = ground(x - Math.sin(r) * L * 0.49, z - Math.cos(r) * L * 0.49),
-        a = Math.atan2(t, L),
-        g = group(box(w, 0.12, Math.hypot(L, t), K.plank, 0, 0, 0), box(w, 0.13, 0.3, K.red, 0, 0, Math.hypot(L, t) / 2 - 0.2));
-      g.rotation.order = 'YXZ';
-      g.position.set(x, y + t / 2 - 0.08, z);
-      g.rotation.set(-a, r, 0);
-      put(g);
-      for (const k of [-1, 1])
-        at(
-          box(0.14, t, 0.14, C.wood),
-          x + Math.sin(r) * L * 0.46 + Math.cos(r) * k * w * 0.45,
-          z + Math.cos(r) * L * 0.46 - Math.sin(r) * k * w * 0.45,
-          r,
-          y - 0.1,
-        );
-    }
-    const B = ROADS.find(r => r.id === 'barrizal').S;
-    for (let i = 4; i < B.length; i += 7) {
-      const p = B[i],
-        q = nearestRoad(p.x + p.tz * 3.7, p.z - p.tx * 3.7);
-      for (const k of [-1, 1]) {
-        const x = p.x + p.tz * 3.9 * k,
-          z = p.z - p.tx * 3.9 * k;
-        if (nearestRoad(x, z).d < 3.6 || RAMPS.some(m => Math.hypot(m[0] - x, m[1] - z) < 4)) continue;
-        inclina(at(group([0, 1].map(j => torus(0.36, 0.15, j ? C.white : K.red, 0, 0.13 + j * 0.28, 0))), x, z), 0.4, 0.4);
-        cir(x, z, 0.5);
-      }
-    }
-  }
+  barrizal(W);
+  glorieta(W, strip);
   // fútbol
   {
     const y = ground(-24, 67.8);
@@ -1869,25 +1696,6 @@ export function landmarks(W) {
     ['Vuelta al lago', 10, 66, '#2f8f89'],
     ['El centro', 30, 40],
   ]);
-  {
-    const p = road('roble').S.at(-1);
-    for (const k of [-1.6, 0, 1.6]) {
-      const x = p.x + p.tz * k + p.tx * 0.6,
-        z = p.z - p.tx * k + p.tz * 0.6;
-      at(
-        group(
-          cyl(0.12, 0.14, 0.9, K.red, 0, 0, 0, 12),
-          cyl(0.125, 0.125, 0.16, C.white, 0, 0.55, 0, 12),
-          sphere(0.12, K.red, 0, 0.9, 0, 10),
-        ),
-        x,
-        z,
-        0,
-        p.y,
-      );
-      cir(x, z, 0.2);
-    }
-  }
   // pasos a nivel
   W.gates = [];
   for (const [rx, rz, id] of [

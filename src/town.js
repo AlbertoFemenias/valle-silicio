@@ -1,7 +1,29 @@
 // Plano del pueblo: qué hay y dónde. Se apoya en el terreno; sin nada de dibujo.
 import { ROTULO } from './config.js';
-import { buildTerrain, despeja, ROADS, RAIL, nearestRoad, pad, ground, land, routeTo as route } from './terrain.js';
+import {
+  CIMA,
+  RIVER,
+  ISLE,
+  buildTerrain,
+  despeja,
+  ROADS,
+  RAIL,
+  nearestRoad,
+  pad,
+  ground,
+  land,
+  routeTo as route,
+} from './terrain.js';
 export { ROADS, RAIL } from './terrain.js';
+CIMA.yaw = Math.atan2(0 - CIMA.x, 20 - CIMA.z);
+/** La central, al pie de la presa. */
+export const CENTRAL = {
+    x: -52.5,
+    z: -56,
+    y: () => RIVER.S.reduce((b, p) => (Math.abs(p.z + 56) < Math.abs(b.z + 56) ? p : b)).y + 1.3,
+  },
+  /** Casa del farero. */
+  FARERO = { x: ISLE.x + 5.4, z: ISLE.z - 1.6, yaw: Math.PI + 0.5, y: () => 1.75 };
 export const PLAZA = { x: 0, z: 20, r: 9.5 };
 
 /** Edificios. near: por dónde cae; se coloca solo en la calle (road), al lado que toque, mirando hacia ella. */
@@ -368,6 +390,8 @@ export const FUN = {
   noria: { name: 'La noria', short: 'Noria', icon: '🎡', x: 34, z: 83.6 },
   pesca: { name: 'Embarcadero de pesca', short: 'Pesca', icon: '🎣', x: 4, z: 86.5 },
   cisne: { name: 'Barcas cisne', short: 'Cisnes', icon: '🦢', x: 49, z: 92 },
+  helados: { name: 'Helados de Helena', short: 'Helados', icon: '🍦', x: 45.6, z: 80 },
+  refugio: { name: 'El refugio', short: 'Refugio', icon: '🏔️', x: -16.6, z: -99.9 },
   arcade: { name: 'Máquina «Electrón»', short: 'Recreativa', icon: '🕹️', at: 'omar' },
   bazar: { name: 'Bazar de Simón', short: 'Bazar', icon: '🛍️', at: 'bazar' },
   futbol: { name: 'Campo de fútbol', short: 'Balón', icon: '⚽', x: -24, z: 67.8, hide: true },
@@ -435,6 +459,16 @@ export function layout() {
   pad(-47, -41, 0, 4, 4, land(-47, -41), 5);
   pad(100.5, 26, 0, 7.5, 9.5, land(94, 25), 4);
   pad(-101, -44, 0, 6, 5, land(-99, -41), 5);
+  pad(CIMA.x, CIMA.z, CIMA.yaw, 7.5, 6, CIMA.y, 6);
+  // rellanos: coches del taller, central de la presa y casa del farero
+  {
+    const t = BUILDINGS.find(b => b.id === 'taller'),
+      s = Math.sin(t.yaw),
+      c = Math.cos(t.yaw);
+    pad(t.x - 10.3 * c - 2 * s, t.z + 10.3 * s - 2 * c, t.yaw, 3.4, 3.4, t.y - 0.02, 4);
+  }
+  pad(CENTRAL.x, CENTRAL.z, 0, 4.6, 4.2, CENTRAL.y(), 3.5);
+  pad(FARERO.x + Math.sin(FARERO.yaw) * 0.6, FARERO.z + Math.cos(FARERO.yaw) * 0.6, FARERO.yaw, 3, 3, FARERO.y(), 2.2);
   despeja();
   for (const o of [SPOTS, FUN]) for (const k in o) if (o[k].x !== undefined) o[k].y = ground(o[k].x, o[k].z);
 }

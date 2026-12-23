@@ -193,6 +193,83 @@ pon(
       'Los códigos se consultan. Cambian de una marca a otra.',
     ),
 );
+const COD = [
+  ['00', 'el procesador'],
+  ['55', 'la memoria'],
+  ['53', 'la memoria'],
+  ['D6', 'la gráfica'],
+  ['A2', 'el disco de arranque'],
+];
+const TABLA = 'Tabla del manual: 00, CPU · 53 y 55, Memory · D6, Graphics card · A0 y A2, Boot device · AA, System started.';
+pon(
+  'codigos',
+  () =>
+    V(
+      '¿Qué es verdad de los códigos de dos cifras de una placa?',
+      ['Se buscan en el manual de esa placa', 'Al encender pasan muchos seguidos', 'Alguno sale cuando todo va bien'],
+      ['Son los grados del procesador', 'Son iguales en todas las marcas'],
+      'Dicen en qué paso del arranque está la placa. Cada marca tiene su tabla, y no todos son averías.',
+    ),
+  () =>
+    S(
+      'La placa se queda en un código. Ordena lo que haces.',
+      ['Apuntar el código fijo', 'Buscarlo en el manual', 'Apagar y desenchufar', 'Revisar la pieza que señala'],
+      'Primero se lee y se busca. Para tocar, siempre apagado y desenchufado.',
+    ),
+  r => {
+    const [c, p] = de(r, COD);
+    return O(
+      `${TABLA} Esa placa se queda en ${c}. ¿Por dónde empiezas a mirar?`,
+      [
+        'Por ' + p,
+        ...['el procesador', 'la memoria', 'la gráfica', 'el disco de arranque', 'el ventilador de la caja']
+          .filter(x => x !== p)
+          .slice(0, 3)
+          .map(x => 'Por ' + x),
+      ],
+      `${c} señala ${p}. Es por donde se empieza, no siempre lo que está roto.`,
+    );
+  },
+  () =>
+    O(
+      'Al encender, el visor cambia de código muchas veces por segundo y luego se queda en uno. ¿Cuál apuntas?',
+      [
+        'El que se queda fijo al final',
+        'El primero que sale de todos',
+        'Todos los que pasen, sumados',
+        'El más alto que hayas visto',
+      ],
+      'Los que pasan son pasos normales del arranque. El que se queda dice dónde se ha parado.',
+    ),
+  () =>
+    O(
+      'El equipo funciona, da imagen y el visor de una ROG Crosshair VIII Hero pone AA. ¿Qué haces?',
+      [
+        'Nada: el sistema ha arrancado bien',
+        'Cambiar la pila de la placa, que está baja',
+        'Asentar las memorias por si acaso',
+        'Apagarlo ya, antes de que se estropee',
+      ],
+      'En esa placa, AA quiere decir que ha entrado el sistema operativo.',
+    ),
+  () =>
+    O(
+      'La placa de un cliente se queda en 55. Un vídeo de otra marca dice que 55 es el disco. ¿Qué haces?',
+      [
+        'Mirar la tabla del manual de su placa',
+        'Hacer caso al vídeo, que es más nuevo',
+        'Cambiar el disco y, si no, la memoria',
+        'Esperar a que el código baje a 00',
+      ],
+      'Cada marca tiene su tabla. Vale la de la placa que tienes delante.',
+    ),
+  () =>
+    W(
+      `${TABLA} El visor se queda en 55. ¿Qué pieza revisas primero?`,
+      ['memoria', 'la memoria', 'ram', 'la ram', 'las memorias', 'memoria ram', 'la memoria ram'],
+      '55 señala la memoria: lo primero, mirar que las pestañas estén cerradas.',
+    ),
+);
 const DESC = {
   ATX24: 'el conector que da corriente a la placa, de 24 pines',
   EPS: 'el conector de corriente del procesador, de 8 pines',

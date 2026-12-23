@@ -8,7 +8,7 @@ Hace falta un ordenador con teclado y ratón. No hay que instalar nada ni crear 
 
 Llegas en el último tren a un pueblo donde todo el mundo tiene un proyecto y un ordenador que no termina de ir. Reme se jubila y busca a quien se quede con su tienda. Tienes un mes. Y en la montaña hay una vecina incomunicada que solo puede montar lo que tú le expliques por radio.
 
-**En construcción.** Ya se juegan los capítulos 1 y 2: nueve misiones con piezas reales, un examen por capítulo, el modo estudio y tres juegos por el pueblo. Los capítulos 3 a 8 están en camino.
+**En construcción.** Ya se juegan los capítulos 1 y 2: diez misiones con piezas reales, un examen por capítulo, el modo estudio y tres juegos por el pueblo. Los capítulos 3 a 8 están en camino.
 
 ## Qué se aprende al terminar el juego
 
@@ -18,7 +18,7 @@ Al acabarlo, sabrás recibir una caja de piezas, comprobar que van juntas, monta
 
 - **Trabajar con seguridad:** apagar, desenchufar y ponerse la pulsera antes de tocar.
 - **Leer una placa base:** reconocer zócalo, ranuras y conectores por su forma y por su letrero, y encontrarlos en un manual en inglés.
-- **Asentar una memoria** y entender qué dicen las luces de aviso de la placa cuando algo no va.
+- **Asentar una memoria** y entender qué dicen las luces de aviso de la placa, o su código de dos cifras, cuando algo no va.
 - **Saber si unas piezas van juntas** antes de comprarlas: zócalo, tipo de memoria, formato de la placa, altura del disipador y presupuesto.
 - **Buscar un dato** en la web del fabricante y fiarse de la fuente correcta.
 - **Fijar la placa:** separadores, tornillos 6-32 y M3, y por qué un separador de más provoca un cortocircuito.

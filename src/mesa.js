@@ -1011,6 +1011,17 @@ export class Mesa {
     // luces de la placa
     const L = e.lecturas(),
       on = e.encendido;
+    if (PT.cifras) {
+      // al encender, los códigos pasan volando; el que se queda es el que cuenta
+      if (!on) {
+        this.codT = null;
+        PT.cifras('');
+      } else {
+        this.codT ??= this.time;
+        const d = this.time - this.codT;
+        PT.cifras(d < 1.7 ? ['0D', '15', '02', 'B0', '2E', '4F', '90', '97'][Math.floor(d / 0.21) % 8] : L.codigo || '');
+      }
+    }
     for (const [n, m] of Object.entries(PT.luces))
       m.emissiveIntensity = lerp(m.emissiveIntensity, on && L.luz === n ? 5 + Math.sin(this.time * 4) : 0, k);
     // procesador, palanca y tapa

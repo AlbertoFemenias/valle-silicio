@@ -39,6 +39,9 @@ export const PLANO = {
 /** Luces de aviso, en el orden en que la placa comprueba. */
 export const LUCES = { CPU: [214, 14], DRAM: [214, 21], VGA: [214, 28], BOOT: [214, 35] };
 
+/** Pantallita de dos cifras, en las placas que la llevan: centro y medidas. */
+export const CIFRAS = { x: 235.6, y: 24, w: 15, h: 11, en: 'Q_CODE' };
+
 /** Dibujo del manual, en SVG. marca: conector que se resalta. */
 export function dibujo(formato = 'micro-ATX', { marca = [], ranuras = [] } = {}) {
   const [w, h] = FORMATO[formato],

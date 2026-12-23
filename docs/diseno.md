@@ -939,4 +939,6 @@ Idea de Alberto: el juego, en algunos momentos, no da el dato y manda a buscarlo
 
 **Por contrastar antes de escribir su misión:** velocidades de disco y perfiles de memoria del catálogo, luces de aviso y su orden, polaridad del panel frontal, conector de la bomba, requisitos de TPM y arranque seguro, margen recomendado de la fuente, y los valores SMART que se enseñen.
 
+Códigos de dos cifras (consultados el 24/12/2026): [ayuda de ASUS sobre Q-Code](https://www.asus.com/support/faq/1043948/), con los códigos comunes en placas AMD (53 y 55, memoria; D6, gráfica; AA, sistema arrancado), y [página del manual de la ROG Crosshair VIII Hero](https://www.manualowl.com/m/Asus/ROG-Crosshair-VIII-Hero-WI-FI/Manual/560379?page=31) que describe el visor.
+
 Fichas de las piezas (consultadas el 23/12/2026): [manual de la ASUS TUF GAMING B650M-PLUS](https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/TUF_GAMING_B650M-PLUS/E20198_TUF_GAMING_B650M-PLUS_UM_WEB.pdf) y fichas de asus.com, amd.com, bequiet.com, coolermaster.com y corsair.com de cada modelo.

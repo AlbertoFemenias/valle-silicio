@@ -626,6 +626,61 @@ export const MISIONES = {
     ],
   },
 
+  '2.3b': {
+    intro: [
+      [
+        'narr',
+        'Los recreativos, a media tarde. Lino está delante de una pantalla negra, hablándole a una cámara que no graba nada.',
+      ],
+      ['omar', 'Y aquí, amigos, el experto. No, no estamos en directo. Es por no perder la costumbre.'],
+      ['omar', 'Resumen: ayer limpié el equipo de los directos. Con un pincel. Quedó precioso. Quedó muerto.'],
+      ['amparo', 'Otro con un pincel. Os voy a prohibir la sección de pinceles.'],
+      [
+        'omar',
+        'Pero ojo, que esta placa es de las caras: tiene pantallita. Pone 55. O sea, cincuenta y cinco grados. O sea, que está sano. Tibio, pero sano.',
+      ],
+      {
+        id: 'lino55',
+        tu: [
+          ['¿Y si no son grados?', [['omar', 'Entonces llevo dos años presumiendo de termómetro delante de 23 personas.']]],
+          ['¿Has mirado el manual?', [['omar', 'El manual es para gente con problemas. …Ya. Ya lo oigo, según lo digo.']]],
+          ['Cincuenta y cinco es mi número.', [['omar', '¡Y el mío! Bueno, el mío es el 23. Por los 23.']]],
+        ],
+      },
+      ['amparo', 'Un número en una placa no es una nota. Es un recado. Vamos a ver qué dice.'],
+    ],
+    say: [
+      [
+        ['omar', '¿Has visto cómo corren los números? Yo pensaba que se estaba poniendo nervioso.'],
+        ['amparo', 'Los que corren dan igual. Mira el que se queda.'],
+      ],
+      [
+        ['omar', 'Memoria. Pone «memoria». Lo pone en la segunda página.'],
+        ['amparo', 'La primera también se lee, Lino.'],
+      ],
+      [
+        ['narr', 'Clic. Clic. Lino hace un ruido parecido con la lengua, por acompañar.'],
+        ['omar', '¿Ya está? ¿Era eso? Dime que ha sido difícil. Necesito contarlo como si hubiera sido difícil.'],
+      ],
+      [
+        ['omar', '¡IMAGEN! ¡Tenemos imagen! Pero… sigue poniendo algo. Pone «AA». ¿Le faltan pilas?'],
+        ['amparo', 'Contéstale tú. Yo ya me he reído por dentro.'],
+      ],
+      [['omar', 'AA: ha arrancado. O sea, que cuando grita es que está bien. Como yo.']],
+    ],
+    end: [
+      ['omar', 'Voy a hacer un directo entero solo con el manual. «Lino lee». Lo veo.'],
+      {
+        tu: [
+          ['Yo lo vería.', [['omar', '¡Veinticuatro! Reme, apunta: ¡veinticuatro!']]],
+          ['Léelo antes. Luego, en directo.', [['omar', 'Eso es trampa. Eso es… ensayar. ¿La gente ensaya?']]],
+        ],
+      },
+      ['amparo', 'Fecha, código y lo que era. En una pegatina, por dentro de la tapa. Así la próxima vez no buscas: lees.'],
+      ['narr', 'En la pegatina, Lino escribe: «55 = memoria (no grados)». Y debajo, más pequeño: «gracias».'],
+    ],
+  },
+
   2.4: {
     intro: [
       ['hertha', 'Pasa y cierra, que se me escapa el silencio.'],
@@ -1138,6 +1193,135 @@ export const MIRAR = {
     'El cartel del pueblo: «La Muestra. Cada cual enseña lo suyo. Este año se vota quién equipa el aula». Debajo, en rojo, alguien ha corregido una tilde.',
   ],
   deposito: ['El depósito de agua. Alguien ha pintado en él un gato a cuadraditos. Está dormido. Te suena de algo.'],
+};
+
+/**
+ * La gente que pasea y los puestos de la feria. n: nombre (dicho deprisa suena a otra cosa) · L: comentarios, por orden.
+ * v1 y v4 llevan perro. Salen en un bocadillo, sin parar el juego: una frase corta cada vez.
+ */
+export const PASEANTES = {
+  v1: {
+    n: 'Paco Nexión',
+    L: [
+      'Aquí, sacando al perrín. Se llama Píxel. De lejos se le ve mejor.',
+      'Píxel no muerde. Píxel lame. Es peor, si llevas pantalón claro.',
+      'Hemos dado seis vueltas al pueblo. Una por mí y cinco por él.',
+      'No, no es de raza. Es una mezcla. Compatible con todo.',
+    ],
+  },
+  v2: {
+    n: 'Alma Cenamiento',
+    L: [
+      'Vengo del bazar. Iba a por una pila y salgo con tres cables y una lámpara.',
+      'En este bolso cabe todo. Otra cosa es encontrarlo después.',
+      'Yo no tiro nada. Nunca. Tengo un cajón que ya no cierra y otro que ya no abre.',
+      '¿Sabes qué ocupa más que los trastos? Las fotos repetidas de los trastos.',
+    ],
+  },
+  v3: {
+    n: 'Elsa Bemás',
+    L: [
+      'Yo ya sabía que ibas a hablarme. Me lo sé todo. Menos dónde he aparcado.',
+      'Ese ordenador que has arreglado, yo habría empezado por el otro lado. Pero vale.',
+      'El tren llega tarde siete segundos. No digo nada. Solo lo apunto.',
+      'Una vez me equivoqué. Fue al pensar que me había equivocado.',
+    ],
+  },
+  v4: {
+    n: 'Aitor Nillos',
+    L: [
+      'Paseando al perro. O él a mí. Con los años deja de estar claro.',
+      'Este es Bit. Solo sabe dos cosas: sí y no. Casi siempre es que sí.',
+      'Tengo un bote con todos los tornillos que me han sobrado. Todo sigue funcionando. No preguntes.',
+      'En mis tiempos las cosas pesaban. Y si no pesaban, es que se habían caído.',
+    ],
+  },
+  v5: {
+    n: 'Zoila Red',
+    L: [
+      'Lo sé todo de todos. Soy la red del pueblo, con menos cortes que la otra.',
+      'Dicen que Tino ha vuelto a perder una gallina. Dicen que lo dice la gallina.',
+      'Yo no soy cotilla. Yo recibo paquetes y los reenvío.',
+      '¿Tú eres de la tienda? Ya lo sabía. Era por ver tu cara.',
+    ],
+  },
+  v6: {
+    n: 'Armando Equipos',
+    L: [
+      'Ando siempre montando algo. Hoy, un mueble. Me han sobrado dos patas.',
+      'Las instrucciones son para quien se rinde. Yo me rindo a los veinte minutos.',
+      'Voy al muelle a mirar la noria. Dieciséis tornillos por cabina. Los he contado.',
+      '¿Has subido al circuito? Yo sí. He bajado antes de lo previsto.',
+    ],
+  },
+  v7: {
+    n: 'Ventura Dores',
+    L: [
+      'Yo soy de tomar el aire. Y de soltarlo, que si no se acumula.',
+      'Con esta barba no paso frío. Con la sopa sí paso vergüenza.',
+      'Treinta años en barco. En este lago. Me lo conozco. Es redondo.',
+      'Hoy sopla de norte. Lo sé porque tengo una oreja más fría que la otra.',
+    ],
+  },
+  v8: {
+    n: 'Lola Mento',
+    L: [
+      'Ay, criatura. Perdí todas las fotos del verano por no hacer copia.',
+      'Lo lamento muchísimo. No sé el qué, pero lo lamento.',
+      'Mi nieto me dijo «está en la nube». Llevo toda la mañana mirando.',
+      'Ahora lo guardo todo tres veces. La tercera, impresa y en el horno. No lo uso.',
+    ],
+  },
+  w1: {
+    n: 'Elmer Engue',
+    L: [
+      '¡Churros! Recién hechos. Bueno, recién. Hechos sí están.',
+      'El secreto es el aceite. El otro secreto es no contarlo, y ya van dos.',
+      'Un churro es un cable que se come. Piénsalo. No, mejor no lo pienses.',
+    ],
+  },
+  w2: {
+    n: 'Paloma Íz',
+    L: [
+      '¡Palomitas! Cada una explota cuando quiere. Me siento muy comprendida.',
+      'Con sal o sin sal. Con mantequilla no, que luego tocáis los mandos.',
+      'Quedan siempre tres granos sin abrir en el fondo. Yo creo que son los listos.',
+    ],
+  },
+};
+/** Helena Nevera, la de los helados. */
+export const HELADERA = {
+  n: 'Helena Nevera',
+  hola: [
+    '«En diciembre también se comen. Solo que duran más.»',
+    '«Yo no vendo frío. El frío lo ponéis vosotros. Yo le pongo color.»',
+    '«El de menta no es pasta térmica. Lo digo porque ya van dos.»',
+  ],
+  sabores: [
+    ['Fresa a 3.200', '#f4b8c4'],
+    ['Nata sin ruido', '#fff4d8'],
+    ['Chocolatencia', '#8a5134'],
+    ['Menta no térmica', '#a8d8b0'],
+    ['Frambuesa SATA', '#e58fa6'],
+  ],
+  fia: 'Hoy te lo fío. No se lo digas a Jaime, que le da algo.',
+  toma: ['Aquí tienes. Agárralo bien, que no lleva pestaña.', 'Para ti. Cuidado con el viento, que ese no paga.'],
+  ya: 'Ya llevas uno. De uno en uno, que esto no es memoria en doble canal.',
+};
+/** Nerea, a gritos, desde el balcón. Se está en el sendero, al otro lado de la nieve. */
+export const BALCON = {
+  antes: [
+    'Hay luz en la ventana. Alguien ha escrito «HOLA» en el cristal, con el dedo. Desde dentro.',
+    'Se oye una radio y una voz que habla con alguien. Con una estufa, parece.',
+  ],
+  luego: [
+    '¡EH! ¡QUIETO TODO EL MUNDO AHÍ! ¡Entre tú y yo hay cuatro metros de nieve blanda!',
+    '¡Has subido andando! ¡A verme! ¡Voy a apuntar la hora!',
+    '¡No me tires cosas, que me emociono! ¡Bueno, si es una zapatilla sí!',
+    '¡Benita dice hola! ¡Es la estufa! ¡Ya, ya lo sé!',
+    '¡Vista bonita, eh! ¡Pues imagínate con once días de práctica!',
+  ],
+  oscuro: ['No hay luz en la ventana. Se mueve una linterna. Dos destellos. Está bien. Hay que darse prisa.'],
 };
 
 /** Hedy, entre canción y canción. */
