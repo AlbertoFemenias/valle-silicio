@@ -4,9 +4,9 @@ Copia lo que hay debajo de la línea en una conversación nueva que tenga acceso
 
 ---
 
-Quiero que desarrolles un videojuego 3D en el navegador para enseñar a mis alumnos de FP a elegir, montar, configurar, comprobar y documentar un ordenador. Ya hay una base que funciona en el repositorio `AlbertoFemenias/valle-silicio` (privado): un valle que se recorre, personajes, móvil, libreta, mapa, ocio y dos misiones de ejemplo. Tú pones el juego: historia, misiones, laboratorios y los cambios que hagan falta en el pueblo.
+Quiero que desarrolles un videojuego 3D en el navegador para enseñar a mis alumnos de FP a elegir, montar, configurar, comprobar y documentar un ordenador. Ya hay una base que funciona en el repositorio `AlbertoFemenias/valle-silicio` (público): un valle que se recorre, personajes, móvil, libreta, mapa, ocio y dos misiones de ejemplo. Tú pones el juego: historia, misiones, laboratorios y los cambios que hagan falta en el pueblo.
 
-Lee, en este orden: `AGENTS.md`, `docs/plan.md`, `docs/valoracion.md` y `docs/contenidos.md`. Ahí está todo lo que necesitas saber, incluidas mis reglas. Después compila, pasa las pruebas y juega la base para conocerla.
+Lee, en este orden: `AGENTS.md`, `docs/plan.md` y `docs/valoracion.md`, y pídeme el temario. Ahí está todo lo que necesitas saber, incluidas mis reglas. Después compila, pasa las pruebas y juega la base para conocerla.
 
 Empieza por la fase 0, el diseño, sin escribir código del juego todavía:
 
@@ -23,6 +23,5 @@ Cómo quiero trabajar:
 - Que parezca un producto acabado: minimalista, con cariño y con detalles.
 - Compruébalo jugando y mirando imágenes, no solo con pruebas automáticas. Intenta también romperlo.
 - Los datos técnicos, contrastados. Si algo de mi temario no te cuadra, dímelo.
-- El repositorio sigue privado y el juego no se publica en ningún sitio hasta que yo lo haya probado y te lo diga.
-- Sube tu trabajo a `main` cuando las pruebas pasen.
+- Sube tu trabajo a `main` cuando las pruebas pasen: se publica solo.
 - Háblame en español, claro y al grano.

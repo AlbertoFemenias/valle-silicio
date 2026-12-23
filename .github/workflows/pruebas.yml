@@ -1,6 +1,9 @@
-# Solo prueba y compila. No publica: el juego es privado hasta que Alberto lo dé por bueno.
-name: Pruebas
-on: [push, pull_request]
+# Prueba y compila cada subida. Lo que llega a main y pasa las pruebas se publica en GitHub Pages.
+name: Pruebas y web
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,3 +18,23 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  web:
+    needs: pruebas
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.sube.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: sube
+        uses: actions/deploy-pages@v4

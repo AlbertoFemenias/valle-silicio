@@ -2,11 +2,14 @@
 
 Guía para personas y asistentes de IA. JavaScript sin frameworks, three.js y esbuild. Sale un único HTML sin nada externo.
 
-**Antes de escribir código, lee:** [docs/diseno.md](docs/diseno.md) (el juego: historia, misiones y modelo), [docs/produccion.md](docs/produccion.md) (cómo se construye y por dónde va), [docs/plan.md](docs/plan.md) (fases), [docs/valoracion.md](docs/valoracion.md) (qué se enseña y qué no) y [docs/contenidos.md](docs/contenidos.md) (el temario oficial de la unidad).
+**Antes de escribir código, lee:** [docs/diseno.md](docs/diseno.md) (el juego: historia, misiones y modelo), [docs/produccion.md](docs/produccion.md) (cómo se construye y por dónde va), [docs/plan.md](docs/plan.md) (fases) y [docs/valoracion.md](docs/valoracion.md) (qué se enseña y qué no).
 
-## Privado hasta nuevo aviso
+## Público
 
-El repositorio es **privado** hasta que el juego esté pulido y probado por una persona. No lo hagas público, no actives GitHub Pages, no subas el juego a ninguna otra parte y no crees enlaces para compartirlo. Lo decide Alberto, no una prueba en verde. Antes de abrirlo hay que preguntarle también si `docs/contenidos.md` puede ser público.
+El repositorio y la web son públicos desde el 23 de diciembre de 2026, por decisión de Alberto. Cada subida a `main` que pasa las pruebas se publica sola en https://albertofemenias.github.io/valle-silicio/ (`.github/workflows/pruebas.yml`).
+
+- El temario oficial (`contenidos.md`) **no** se sube: lo tiene Alberto. Si hace falta, se le pide. Tampoco se copian aquí datos de la programación del centro.
+- Nada de datos de alumnado, claves ni nombres de personas reales.
 
 ## Empezar
 
@@ -103,7 +106,7 @@ Salen de muchas rondas de pruebas con Wattville. Saltárselas es la forma más r
 **Técnica**
 15. Solo ordenador, con teclado y ratón. Hay un aviso para móviles y tabletas.
 16. Nada externo en tiempo de ejecución. Los enlaces al buscador solo se abren si alguien los pulsa.
-17. No cambies `CLAVE` cuando ya haya partidas guardadas.
+17. No cambies `CLAVE`: ya hay partidas guardadas y se perderían.
 
 ## Antes de dar algo por hecho
 

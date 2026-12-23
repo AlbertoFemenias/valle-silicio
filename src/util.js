@@ -30,8 +30,12 @@ export function eng(x, unit) {
 
 /** Lee lo que escribe el jugador: «2,5», «1.150», «0.75», «8,7 A». */
 export function readNum(s) {
-  s = String(s).trim().replace(/−/g, '-').replace(/\s+/g, ' ');
-  const m = s.match(/-?\d[\d.,]*/);
+  s = String(s)
+    .trim()
+    .replace(/−/g, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/(\d) (?=\d{3}(?!\d))/g, '$1');
+  const m = s.match(/-?(?:\d|[.,](?=\d))[\d.,]*/);
   if (!m) return NaN;
   let t = m[0].replace(/[.,]$/, '');
   if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');

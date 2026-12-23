@@ -2054,6 +2054,22 @@ export function forest(W) {
         .filter(f => f.x !== undefined)
         .map(f => [f.x, f.z, 3.4]),
     ],
+    // por donde mira la cámara al llegar en tren (arrival, en main.js): ahí un árbol taparía la escena
+    vista = Array.from({ length: 43 }, (_, i) => {
+      const k = i / 42,
+        n = RAIL.S.length,
+        p = RAIL.S[((Math.round(W.stops[0].i - 118 + 126 * k - 5) % n) + n) % n],
+        o = 9 + k * 5,
+        d = 12 - k * 20;
+      return [p.x, p.z, p.x - p.tz * o + p.tx * d, p.z + p.tx * o + p.tz * d];
+    }),
+    tapa = (x, z) =>
+      vista.some(([ax, az, bx, bz]) => {
+        const dx = bx - ax,
+          dz = bz - az,
+          t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
+        return Math.hypot(ax + dx * t - x, az + dz * t - z) < 1.4 + 3 * t;
+      }),
     free = (x, z, m = 2.2) =>
       !keep.some(([a, b, r, rz]) => Math.hypot(x - a, (z - b) * (rz ? r / rz : 1)) < r) &&
       !W.BOX.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.hw, b.hd) + m) &&
@@ -2065,7 +2081,7 @@ export function forest(W) {
       town = Math.hypot(x * 0.8, z - 10) < 52,
       d = noise(x * 1.3 + 9, z * 1.3 + 4);
     if (rn() > (town ? 0.16 : d > 0.52 ? 1 : 0.16)) continue;
-    if (!ok(x, z, 1.6) || !free(x, z)) continue;
+    if (!ok(x, z, 1.6) || !free(x, z) || tapa(x, z)) continue;
     W.tree(
       x,
       z,

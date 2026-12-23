@@ -904,7 +904,7 @@ Dentro de cada fase, capítulo a capítulo, y me paro en cada uno para que lo ju
 
 ## 16. Datos que no cuadran con el temario
 
-Para que decidas. No he tocado `contenidos.md`.
+Para que decidas. No he tocado el temario.
 
 | Qué dice | Qué he encontrado | Qué haría |
 | --- | --- | --- |

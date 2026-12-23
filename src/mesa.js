@@ -519,8 +519,16 @@ export class Mesa {
   }
 
   // ───── cámara ─────
-  setSafe(s) {
-    this.safe = s;
+  /** Huecos posibles entre los paneles: se queda con aquel en el que la mesa se ve más grande. */
+  setSafe(...huecos) {
+    let mejor;
+    if (huecos.length > 1)
+      for (const s of huecos) {
+        this.safe = s;
+        this.fit();
+        if (!mejor || this.distN < mejor[0] - 0.5) mejor = [this.distN, s];
+      }
+    this.safe = mejor ? mejor[1] : huecos[0];
     this.fit();
   }
   /** Encuadra los límites en la parte de pantalla que dejan libre los paneles. */

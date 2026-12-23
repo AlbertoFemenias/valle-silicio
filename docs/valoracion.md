@@ -1,6 +1,6 @@
 # Qué enseñar en el juego y qué dejar para el taller
 
-Valoración de [contenidos.md](contenidos.md) (UD5, RA2). Es una propuesta de partida: Alberto tiene la última palabra.
+Valoración del temario de la unidad. Es una propuesta de partida: Alberto tiene la última palabra.
 
 ## La idea
 

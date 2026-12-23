@@ -3,6 +3,7 @@ import { CATALOGO, AGUJEROS, DEBAJO } from '../src/catalogo.js';
 import { Equipo, choques, coste, MEDIAS, FONDO } from '../src/equipo.js';
 import { lineaMemoria, calidad, sigue, PREGUNTAS } from '../src/informe.js';
 import { rng } from '../src/extras.js';
+import { readNum } from '../src/util.js';
 
 let mal = 0,
   hechas = 0;
@@ -214,6 +215,22 @@ for (let s = 1; s <= 200; s++) {
 }
 // ── fichas completas
 for (const [k, d] of Object.entries(CATALOGO)) ok(d.clase && d.nombre && d.precio >= 0, `${k}: ficha incompleta`);
+
+// ── lo que se escribe en una casilla de número
+for (const [s, v] of [
+  ['0,44', 0.44],
+  ['.44', 0.44],
+  [',44', 0.44],
+  ['0.44', 0.44],
+  ['1.024', 1024],
+  ['3 200', 3200],
+  ['3.200 MT/s', 3200],
+  ['1.024,5', 1024.5],
+  ['13 mm', 13],
+  ['25.6 GB/s', 25.6],
+])
+  ok(readNum(s) === v, `«${s}» se lee ${readNum(s)}`);
+ok(isNaN(readNum('nada')), 'un texto no es un número');
 
 console.log(mal ? `${mal} fallos en el modelo` : `modelo del equipo: ${hechas} comprobaciones y 60.000 acciones al azar, bien`);
 process.exit(mal ? 1 : 0);

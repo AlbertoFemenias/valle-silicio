@@ -420,7 +420,7 @@ function title() {
   street();
   const has = Object.keys(save.done).length > 0;
   const t = el(
-    `<div id="title"><div class="top"><h1>${esc(JUEGO)}</h1><p>${esc(PORTADA)}</p></div><div class="row">${has ? `<button class="btn go">Seguir${save.name ? ', ' + esc(save.name) : ''}</button><button class="btn sec new">Empezar de cero</button>` : `<input id="name" maxlength="24" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="btn go">Empezar</button>`}<button class="btn sec quees">Qué es</button><button class="btn sec est0">Estudiar</button><button class="btn sec abre">Abrir partida</button><button class="btn sec set">Ajustes</button></div></div>`,
+    `<div id="title"><div class="top"><h1>${esc(JUEGO)}</h1><p>${esc(PORTADA)}</p></div><div class="row">${has ? `<button class="btn go">Seguir${save.name ? ', ' + esc(save.name) : ''}</button><button class="btn sec new">Empezar de cero</button>` : `<input id="name" maxlength="24" value="${esc(save.name || '')}" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off"><button class="btn go">Empezar</button>`}<button class="btn sec quees">Qué es</button><button class="btn sec est0">Estudiar</button><button class="btn sec abre">Abrir partida</button><button class="btn sec set">Ajustes</button></div></div>`,
   );
   on(t, '.go', () => {
     const n = t.querySelector('#name');
@@ -1340,7 +1340,7 @@ function benchUi(vis) {
   on(t, '.ma', () => manual(l.manual));
   on(t, '.re', () =>
     ask2('¿Volver al principio de este paso? Lo anterior se queda hecho.', 'Volver', () => {
-      if (!B.ready) return;
+      if (!B?.ready) return;
       const me = ++run,
         { fails, perdidas } = B;
       clearUi();
@@ -1402,7 +1402,7 @@ function herramientas() {
     );
   h.querySelectorAll('[data-h]').forEach(b =>
     on(b, null, () => {
-      if (!B.ready) return;
+      if (!B?.ready) return;
       const k = b.dataset.h;
       if (k === 'pulsera') B.act(['pulsera', !e.pulsera]);
       else if (k === 'PH2' || k === 'llave') B.act(['mano', e.mano === k ? null : k]);
@@ -1431,7 +1431,7 @@ function cantidades(b) {
   pop.querySelectorAll('[data-c]').forEach(c =>
     on(c, null, () => {
       closePop();
-      if (B.ready) B.act(['pasta', c.dataset.c]);
+      if (B?.ready) B.act(['pasta', c.dataset.c]);
     }),
   );
 }
@@ -1446,12 +1446,13 @@ function manual(k) {
 let tip;
 function safe() {
   if (!view || !B) return;
-  view.setSafe({
-    l: Math.min(345, innerWidth * 0.36),
-    r: 16 + PN.ancho,
-    t: PN.alto,
-    b: dlg ? 190 : B.level.herr?.length ? 112 : 30,
-  });
+  const l = Math.min(345, innerWidth * 0.36),
+    b = dlg ? 190 : B.level.herr?.length ? 112 : 30,
+    lado = { l, r: 16 + PN.ancho, t: PN.alto, b },
+    pn = PN.ancho && $('#panel')?.getBoundingClientRect().bottom;
+  // al lado del panel o, si el panel es bajo, debajo de él
+  if (pn && pn < innerHeight * 0.55) view.setSafe(lado, { l, r: 16, t: pn + 10, b });
+  else view.setSafe(lado);
 }
 /** Los fallos que quedan, siempre a la vista. */
 const margen = () =>
@@ -1500,7 +1501,7 @@ function askBox(box, q) {
       .join('')}</div>`;
     box.querySelectorAll('.opt').forEach(b =>
       on(b, null, () => {
-        if (!B.ready) return;
+        if (!B?.ready) return;
         const ok = B.answer(+b.dataset.i);
         b.classList.add(ok ? 'ok' : 'ko');
         if (!ok) {
@@ -1666,7 +1667,7 @@ async function event(type, d) {
 }
 function hint() {
   const s = B?.cur;
-  if (!s || !B.ready) return;
+  if (!s || !B?.ready) return;
   B.hints++;
   if (hintN < s.hints.length) {
     toast(s.hints[hintN++], GUIA, false, 14000);
@@ -1902,7 +1903,7 @@ const CB = {
     closePop();
     tip?.classList.add('hide');
   },
-  act: a => !!B.ready && B.act(a),
+  act: a => !!B?.ready && B.act(a),
   nada(id) {
     toast(id ? 'Arrástrala hasta su sitio.' : 'Ahí no hay nada que hacer ahora.', null, false, 2400);
   },
