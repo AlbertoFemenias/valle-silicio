@@ -2,7 +2,7 @@
 
 **Estado: propuesta, pendiente del visto bueno de Alberto.** Aún no hay código. El nombre del juego se decide más adelante; aquí se le llama «el juego».
 
-Decidido por Alberto: fusión de las historias «Al otro lado» y «Se arregla», solo en castellano, sin objetivo de horas, y que entre todo el temario de forma natural aunque algo se toque una sola vez.
+Decidido por Alberto: fusión de las historias «Al otro lado» y «Se arregla», solo en castellano, sin objetivo de horas, que entre todo el temario de forma natural, que **todo lo que enseña sea obligatorio**, un tramo final en el que la tienda se hace famosa y que las fórmulas se presenten bien y se repitan hasta dominarlas. Y que sea divertido de explorar y de completar.
 
 ---
 
@@ -12,7 +12,7 @@ Llegas en el último tren para pasar un mes a prueba en **Se Arregla**, la tiend
 
 Esa noche la nieve corta el puerto. Arriba, en el refugio, se queda **Nerea**, que hace el parte del tiempo del valle. Su ordenador está en las últimas. Antes de la nevada, Reme le subió una caja con piezas para uno nuevo y se quedó otra **igual** en la tienda. Pero se equivocó al repartir: **las piezas están arriba y los manuales, abajo**. Solo os une la radio.
 
-Mientras tanto, **TodoListo** ofrece al pueblo ordenadores cerrados, iguales para todos y con un precinto que no se puede abrir. En la fiesta de fin de mes se vota quién equipa el aula de la escuela.
+Mientras tanto, **TodoListo** ofrece al pueblo ordenadores cerrados, iguales para todos y con un precinto que no se puede abrir. En la fiesta del pueblo se vota quién equipa el aula de la escuela.
 
 ### Los dos hilos
 
@@ -26,9 +26,11 @@ Cada capítulo empieza abajo y acaba en la radio. Lo que apuntas en el informe e
 
 ### Cómo acaba
 
-La noche de la votación llega el temporal. Los equipos cerrados fallan y nadie sabe qué llevan dentro. La radio se corta. Arriba, Nerea termina el montaje **solo con tu informe**. Todo el pueblo mira la montaña a oscuras, hasta que se enciende la baliza del refugio y llega el parte.
+**El temporal.** La víspera de la votación llega lo peor. Los equipos cerrados fallan y nadie sabe qué llevan dentro. La radio se corta. Arriba, Nerea termina el montaje **solo con tu informe**. Todo el pueblo mira la montaña a oscuras, hasta que se enciende la baliza y llega el parte. La votación se aplaza.
 
-Después defiendes tu propuesta para el aula. Se abre el puerto, Nerea baja y os conocéis. Trae **su** informe del montaje: ha corregido una cosa del tuyo.
+**La fama.** Hedy lo ha contado en antena y la señal se ha oído en tres valles. Se abre el puerto, Nerea baja y os conocéis: trae **su** informe del montaje y ha corregido una cosa del tuyo. Se queda a ayudar. Al día siguiente hay cola en la puerta, y cada encargo es más difícil que el anterior. Hasta Bruno viene a pedir ayuda.
+
+**El encargo.** El último es el aula. Lo eliges, lo montas y lo defiendes delante de todos. Reme deja las llaves en el mostrador y el rótulo de la tienda cambia: ahora lleva también tu nombre.
 
 ### Lo que la historia dice sin decirlo
 
@@ -63,7 +65,7 @@ Propongo cambiar los nombres heredados de Wattville, que eran guiños a la elect
 
 ## 3. Cómo se juega
 
-### Nueve tipos de reto
+### Diez tipos de reto
 Para que no canse, **dos misiones seguidas nunca son del mismo tipo**.
 
 | Tipo | En qué consiste |
@@ -77,6 +79,7 @@ Para que no canse, **dos misiones seguidas nunca son del mismo tipo**.
 | **Tornillos** | Abrir algo sin romperlo y devolver cada cosa a su sitio |
 | **Radio** | Averiguar qué pasa en un equipo que no ves |
 | **Mostrador** | Escuchar a alguien, elegir y justificar |
+| **Taller** | Otras personas montan con **tu** informe, a la vez y delante de ti |
 
 ### Quien acierta a la primera también aprende
 En la base, si pones bien las memorias desde el principio te saltas el descubrimiento. Aquí la etapa pide **haber visto las dos lecturas**: «Va bien. Ahora ponlas mal a propósito y mira qué cambia». Provocar el fallo cuenta como acierto.
@@ -93,6 +96,11 @@ Nadie califica la redacción. La califica lo que pasa arriba. Al final se descar
 ### Libreta y móvil
 Obligatorios y variados. Entre los formatos: ordenar pasos, marcar en un plano, leer un trozo de manual en inglés, encontrar el error en una foto que manda un vecino, comparar dos presupuestos, elegir la línea del informe que falta. Las cuentas, solo cuando la historia las pide.
 
+### Obligatorio y opcional
+- **Todo lo que enseña algo es obligatorio** y está en la historia. Nada del temario depende de que alguien se desvíe a mirar.
+- **Lo opcional es solo jugar:** logros, rincones, cromos, carreras, pesca, ropa. Nunca hace falta y nunca esconde materia.
+- **Encaja con lo aprendido:** ninguna misión pide algo que no haya salido antes, y cada una usa al menos una cosa de las anteriores.
+
 ### Equivocarse
 Siempre se puede deshacer y siempre hay pista. Las consecuencias son las reales: una pieza que no entra, un equipo que no arranca, una temperatura alta. Lo que en la realidad es un riesgo y no una certeza, como la electricidad estática, queda **anotado en el informe** y el juego no finge que siempre rompe algo.
 
@@ -100,7 +108,7 @@ Siempre se puede deshacer y siempre hay pista. Las consecuencias son las reales:
 
 ## 4. Capítulos y misiones
 
-Siete capítulos, 30 misiones. En cada una: qué **pasa**, qué se **descubre**, criterio (**CA**), **reto** y **error** típico que enseña a evitar. Las marcadas con ◇ son las primeras que quitaría si alguna no llega al nivel: lo que enseñan ya sale en otra.
+Ocho capítulos, 38 misiones. En cada una: qué **pasa**, qué se **descubre**, criterio (**CA**), **reto** y **error** típico que enseña a evitar. **Todas son obligatorias.**
 
 ### Capítulo 1 · Las piezas arriba, los manuales abajo
 *Documentación, compatibilidad y seguridad. Es el capítulo de la fase 1.*
@@ -120,7 +128,7 @@ Siete capítulos, 30 misiones. En cada una: qué **pasa**, qué se **descubre**,
 **1.3 No cabe** · Caja · CA2.2
 - **Pasa:** Margarita ha comprado piezas de oferta para la panadería. Todas buenas. Juntas, no.
 - **Descubre:** la compatibilidad se comprueba antes de abrir nada: tipo de memoria, formato de placa y altura del disipador.
-- **Reto:** marcar cada choque con el dato que lo demuestra y arreglarlo cambiando lo menos posible. Hay más de una solución.
+- **Reto:** marcar cada choque con el dato que lo demuestra y arreglarlo gastando lo menos posible. Hay más de una solución.
 - **Error:** montar primero y mirar después.
 
 **1.4 Uno de más** · Lupa · CA2.3
@@ -179,13 +187,25 @@ Siete capítulos, 30 misiones. En cada una: qué **pasa**, qué se **descubre**,
 - **Error:** cambiar el lector, el cable y la fuente sin leer la nota.
 - **Se ve la película:** una Reme joven subiendo el primer ordenador al refugio con la madre de Nerea.
 
-**3.3 Diez tornillos** · Tornillos · CA2.3, 2.5, 2.7
-- **Pasa:** el portátil de Ángela avisa de que su disco está fallando. Dentro están las notas de todo el curso.
-- **Descubre:** el aviso SMART es para copiar los datos **ya**. Y un portátil no se abre a la fuerza: si no cede, queda un tornillo.
+**3.3 El disco que hace ruido** · Medir · CA2.5, 2.7
+- **Pasa:** el ordenador de Margarita suena a grillo. Dentro están las recetas de su abuela.
+- **Descubre:** un disco avisa antes de morir (SMART). Lo primero es copiar, y cuánto se tarda se puede calcular.
+- **Reto:** leer el aviso, montar el disco nuevo de 3,5" con sus tornillos y sus dos cables, y elegir por dónde copiar para acabar antes de que cierre la panadería.
+- **Error:** repararlo antes de copiar. Conectar datos y olvidar la corriente.
+
+**3.4 Diez tornillos** · Tornillos · CA2.3, 2.5, 2.7
+- **Pasa:** el portátil de Ángela da el mismo aviso que el de Margarita. Esta vez lo reconoces tú. Dentro están las notas de todo el curso.
+- **Descubre:** un portátil no se abre a la fuerza: si no cede, queda un tornillo.
 - **Reto:** copiar primero. Dibujar el mapa de tornillos al sacarlos, encontrar los que están bajo las gomas, **desconectar la batería**, cambiar disco y memoria (SO-DIMM) y devolver cada tornillo a su sitio.
 - **Error:** hacer palanca, mezclar tornillos largos y cortos, abrir antes de copiar.
 
-**3.4 El dibujo de Nerea** ◇ · Radio · CA2.5, 2.7, 2.8
+**3.5 Surtidor 2** · Caja · CA2.2, 2.3, 2.5
+- **Pasa:** el surtidor de Radia lleva dentro un ordenador que cabe en la mano. Se ha quedado sin espacio y sin memoria.
+- **Descubre:** pequeño no es distinto: son las mismas piezas con otra medida. El número del M.2 (2230, 2280) es su ancho y su largo en milímetros.
+- **Reto:** elegir en la ficha qué memoria y qué disco entran de verdad y decir por qué los otros no.
+- **Error:** comprar por capacidad sin mirar la medida.
+
+**3.6 El dibujo de Nerea** · Radio · CA2.5, 2.7, 2.8
 - **Pasa:** su disco va a la mitad de lo que debería. No sabe explicarlo, así que lo dibuja y lo manda por fax.
 - **Descubre:** un buen esquema dice más que diez frases.
 - **Reto:** encontrar el fallo en su dibujo, que sale de cómo está montado de verdad su equipo, y añadir uno tuyo al informe.
@@ -212,19 +232,25 @@ Siete capítulos, 30 misiones. En cada una: qué **pasa**, qué se **descubre**,
 - **Reto:** medir el hueco, elegir la fuente, poner la gráfica en la ranura x16 del procesador, meter el 12V-2x6 **hasta el fondo** y no doblarlo pegado al conector.
 - **Error:** el cable de CPU en la gráfica, el conector a medias, la ranura x4.
 
-**4.4 Agua y luces** · Caja + Medir · CA2.4
+**4.4 Las antenas** · Lupa · CA2.2, 2.5
+- **Pasa:** Claudio compró una tarjeta wifi y un lector para las fotos de los peinados. El wifi solo llega si te sientas encima del ordenador, y el lector no existe.
+- **Descubre:** una tarjeta pequeña cabe en una ranura más larga, y el lector va a un conector USB **de la placa**.
+- **Reto:** encontrar las antenas (siguen en la caja), elegir ranura sin quitarle líneas a nadie y conectar el lector con el manual.
+- **Error:** tirar la caja sin vaciarla. Culpar al router.
+
+**4.5 Agua y luces** · Caja + Medir · CA2.4
 - **Pasa:** Lino también quiere refrigeración líquida. «Por el rendimiento». Es por las luces.
 - **Descubre:** el agua no enfría: **lleva** el calor al radiador. Y la bomba no puede ser el punto más alto.
 - **Reto:** ver dónde cabe el radiador, orientarlo, conectar la bomba a su conector y comparar con el disipador de aire. ¿Merecía la pena?
 - **Error:** radiador abajo, bomba sin conectar.
 
-**4.5 Por dónde sopla** · Aire · CA2.4, 2.5
+**4.6 Por dónde sopla** · Aire · CA2.4, 2.5
 - **Pasa:** el proyector del cine se para a mitad de película. La cabina es un horno.
 - **Descubre:** no se trata de poner más ventiladores: el aire necesita entrar, pasar por lo caliente y salir.
-- **Reto:** decidir el sentido de cada uno y por dónde van los cables. Se comprueba con humo y con el termómetro.
-- **Error:** todos soplando hacia dentro. Los cables delante de la entrada.
+- **Reto:** decidir el sentido de cada uno y por dónde van los cables. Tino los había atado con tantas bridas que no se puede cambiar nada. Se comprueba con humo y con el termómetro.
+- **Error:** todos soplando hacia dentro. Los cables delante de la entrada. Atar antes de probar.
 
-**4.6 Se oye un clic** · Radio · CA2.5, 2.7
+**4.7 Se oye un clic** · Radio · CA2.5, 2.7
 - **Pasa:** Nerea lo ha metido todo en la caja. Pulsa, se oye un clic y nada.
 - **Descubre:** el sonido, la luz y el momento en que falla también son medidas.
 - **Reto:** montaje mínimo por radio: qué quitar, en qué orden y qué debería oír cada vez.
@@ -257,7 +283,7 @@ Siete capítulos, 30 misiones. En cada una: qué **pasa**, qué se **descubre**,
 - **Reto:** mover los puntos de la curva hasta que no se oiga sin pasar de la temperatura límite. Hay muchas soluciones.
 - **Error:** poner el ventilador a cero.
 
-**5.5 Cinco preguntas** ◇ · Radio · CA2.6, 2.7
+**5.5 Cinco preguntas** · Radio · CA2.6, 2.7
 - **Pasa:** a Nerea le queda poca batería en la radio: cinco preguntas. Además, subió las piezas del cobertizo helado a la cocina caliente.
 - **Descubre:** de frío a caliente se forma agua. Hay que esperar antes de encender.
 - **Reto:** elegir qué preguntar. Unas preguntas parten el problema en dos y otras no dicen nada.
@@ -283,78 +309,154 @@ Siete capítulos, 30 misiones. En cada una: qué **pasa**, qué se **descubre**,
 - **Descubre:** si has explicado bien.
 - **Reto:** antes del corte, repasar el informe con lo que ya sabes de cómo lo lee Nerea. Luego, mirar la montaña. Si falta algo, llega una ráfaga de radio diciendo **qué**, y puedes mandar la corrección. Nadie se queda sin final.
 - **Error:** el paso que «se da por hecho».
+- **Cierre:** baja Nerea. Es más alta de lo que imaginabas.
 
-### Capítulo 7 · Se arregla
-*Encargo final.*
+### Capítulo 7 · Se corre la voz
+*La tienda se hace famosa. **Aquí no hay nada nuevo que aprender**: se mezcla todo lo anterior, cada vez con más piezas y menos ayuda. Reme se sienta más lejos en cada encargo.*
 
-**7.1 El aula** · Mostrador · CA2.2, 2.8
+**7.1 La cola** · Lupa · CA2.1, 2.3, 2.4, 2.5
+- **Pasa:** cuatro personas de fuera, cuatro equipos y una mañana. Cada una lo cuenta a su manera: «hace como que piensa y se arrepiente».
+- **Pone a prueba:** traducir lo que dice la gente a síntomas, y los fallos de los capítulos 1 a 4.
+- **Reto:** atender en el orden que tú decidas. Son cuatro averías distintas, elegidas entre las que **más te costaron**.
+- **Error:** oír «no va» y empezar a desmontar.
+
+**7.2 La gran final** · Caja + Mesa · CA2.2, 2.4, 2.5
+- **Pasa:** Lino retransmite la final de la carrera del valle. Necesita gráfica, captura, dos discos y que no se apague ni se oiga.
+- **Pone a prueba:** líneas compartidas, vatios, medidas y aire, todo a la vez.
+- **Reto:** la captura es otra tarjeta, como el wifi de Claudio, pero quiere la ranura que comparte líneas con un disco. Hay varias salidas y ninguna es gratis: eliges y dices qué sacrificas.
+- **Error:** arreglar una cosa y romper otra sin medir.
+
+**7.3 Por carta** · Medir · CA2.7, 2.8
+- **Pasa:** un observatorio de otro valle manda una hoja con números y una foto. No hay teléfono y el tren sale en un rato.
+- **Pone a prueba:** leer medidas sin tocar el equipo. **Hay tres fallos a la vez**, y uno tapa a otro.
+- **Reto:** decir qué está mal, qué número lo demuestra y en qué orden arreglarlo. Se contesta con un informe, y al volver el tren trae las medidas nuevas.
+- **Error:** quedarse con el primer fallo.
+
+**7.4 No se puede parar** · UEFI + Mostrador · CA2.2, 2.6
+- **Pasa:** la clínica de la comarca, recomendada por Gracia. Procesador nuevo, disco cifrado y pacientes esperando.
+- **Pone a prueba:** BIOS, TPM, clave de recuperación, corriente y borrado de CMOS.
+- **Reto:** escribir el plan **antes** de tocar: qué se pide, qué se copia, qué se hace si algo sale mal. Luego se ejecuta, y algo sale mal.
+- **Error:** no tener plan B.
+
+**7.5 Veinte iguales** · Taller · CA2.7, 2.8
+- **Pasa:** Bruno llega con veinte TodoListo devueltos y el ceño fruncido. «¿Me enseñas?».
+- **Pone a prueba:** el informe. Lo que has aprendido, explicado para que lo haga otro.
+- **Reto:** arreglar uno y escribir cómo. Bruno, Tino y Nerea lo siguen a la vez, cada uno a su manera: donde el texto es ambiguo, hacen tres cosas distintas. Se corrige hasta que los tres acaban igual.
+- **Error:** escribir para uno mismo.
+
+### Capítulo 8 · Se arregla
+*El último encargo.*
+
+**8.1 El aula** · Mostrador · CA2.2, 2.8
 - **Pasa:** Ángela explica qué hace falta y cuánto hay.
 - **Descubre:** el mejor equipo no es el más caro. Manda la pieza más floja.
-- **Reto:** elegir piezas de un catálogo con presupuesto. Valen todas las combinaciones que cumplan.
+- **Reto:** elegir piezas de un catálogo con presupuesto para varios puestos. Valen todas las combinaciones que cumplan.
 - **Error:** gastarlo todo en una pieza.
 
-**7.2 Con tus manos** · Mesa + UEFI + Medir · CA2.1 a 2.7
+**8.2 Con tus manos** · Mesa + UEFI + Medir · CA2.1 a 2.7
 - **Pasa:** montas **lo que has elegido**, sin guía. Reme se ha ido a por pan a propósito.
 - **Descubre:** que ya sabes hacerlo.
 - **Reto:** montar, configurar, medir y documentar de principio a fin.
 - **Error:** los tuyos. El juego recuerda en qué fallaste antes y te lo pregunta.
 
-**7.3 ¿Y cómo lo sabes?** · Mostrador · CA2.8
+**8.3 ¿Y cómo lo sabes?** · Mostrador · CA2.8
 - **Pasa:** la fiesta. Cada vecino hace una pregunta sobre lo suyo. Sale la película de Ada.
 - **Descubre:** que tienes las respuestas escritas.
 - **Reto:** contestar señalando la línea o la medida **de tu informe** que lo demuestra.
 - **Error:** «porque sí». Se descarga el informe.
-- **Final:** el puerto se abre y llega Nerea.
-
-### Avisos sueltos
-Opcionales, cortos, nunca frenan la historia. Aquí se cubre lo que falta sin forzarlo. Ojo: el mini PC, el lector de tarjetas y las tarjetas de expansión **solo** salen aquí, así que alguien puede acabar sin verlos.
-
-- **Surtidor 2** (Radia): un mini PC que cabe en la mano. SO-DIMM y M.2 corto.
-- **Las antenas** (Jaime): tarjeta wifi en una PCIe x1. El wifi va fatal: las antenas siguen en la caja.
-- **La tarjeta de las fotos** (Claudio): lector de tarjetas a un conector USB interno.
-- **El disco que hace ruido** (Margarita): disco de 3,5", sus tornillos y copia antes de que muera.
-- **Captura** (Lino): una tarjeta de captura y qué ranura queda libre.
-- **Universal** (Simón): cinco piezas «universales». Ninguna lo es.
-- **Bridas** (Tino): ha atado los cables tan bien que no se puede cambiar nada.
+- **Final:** las llaves en el mostrador. El rótulo cambia. Suena el tren.
 
 ---
 
-## 5. Cómo entra cada cosa del temario
+## 5. Las cuentas
+
+Nunca aparece una fórmula de golpe. Cada una sigue el mismo camino:
+
+1. **Se ve.** Cambias algo y el número cambia: dos canales, el doble.
+2. **Se dice con palabras.** «Cada camino lleva lo suyo, y ahora hay dos».
+3. **Se escribe.** Entra en la libreta, con sus unidades, un dibujo y **tu propio caso** ya resuelto.
+4. **Se usa acompañado.** El siguiente encargo la necesita y los huecos están a la vista.
+5. **Se usa sin ayuda.** Semanas después, dentro de un problema mayor.
+
+| Fórmula | Nace en | Vuelve en |
+| --- | --- | --- |
+| **Holgura** = hueco − pieza (mm) | 1.3 | 3.5, 4.3, 4.5, 7.2, 8.1 |
+| **Ancho de banda** = velocidad × 8 bytes × canales | 1.5 | 5.1, 5.5, 6.1, 7.3 |
+| **Subida** = temperatura − sala | 2.2 | 2.4, 4.6, 5.4, 6.1, 7.3 |
+| **Subida** = potencia × °C por vatio | 2.4 | 4.5, 4.6, 5.4, 7.2, 8.1 |
+| **Velocidad** = GB/s por línea × líneas | 3.1 | 3.6, 4.3, 6.1, 7.2, 7.3 |
+| **Tiempo** = tamaño ÷ velocidad | 3.3 | 3.4, 3.6, 7.4, 8.1 |
+| **Fuente** = suma de consumos + margen | 4.3 | 4.5, 7.1, 7.2, 8.1 |
+| **Porcentaje** = medida ÷ referencia × 100 | 3.6 | 5.1, 6.1, 7.3, 8.2 |
+| **Coste** = suma de piezas, y lo que queda | 1.3 | 3.5, 4.3, 7.2, 8.1 |
+
+El ejemplo de la memoria: el mostrador lleva DDR4-3200. 3.200 millones de veces por segundo × 8 bytes = **25,6 GB/s** por canal; con dos canales, **51,2**. Primero se ve en pantalla que uno es el doble que el otro, y luego se entiende de dónde sale.
+
+Por qué la **subida** importa: la cocina del refugio está a 12 °C y la tienda, a 21. Con el mismo montaje, los dos equipos marcan distinto y los dos están bien. Comparar sin restar la sala es hacer trampa sin querer.
+
+### Repetir sin aburrir
+El juego recuerda cómo llevas cada fórmula y cada idea: **vista → usada → dominada**. Se domina tras acertarla tres veces en situaciones distintas, la última sin ayuda.
+
+- La libreta y el móvil eligen lo que toca repasar: primero, lo que fallaste.
+- **Nunca dos veces seguidas con el mismo formato.** La misma fórmula sale como cuenta, como «¿cuál de los dos?», como gráfica, como error de un vecino que hay que cazar y al revés: «quiero acabar en diez minutos, ¿qué velocidad necesito?».
+- Al fallar se enseña la solución paso a paso con esos mismos números y sale otra parecida.
+- Antes de cerrar cada capítulo, Reme repasa lo que siga flojo. Es corto, y es obligatorio.
+- Nadie se atasca: si algo se resiste, la ayuda crece hasta hacerlo juntos, y vuelve más adelante.
+
+---
+
+## 6. Que apetezca
+
+Lo que hace que alguien quiera seguir, aparte de aprender:
+
+- **Lo que arreglas cambia el pueblo.** El cine vuelve a proyectar, el surtidor se enciende, la radio deja de zumbar, la barbería pone música. Al final paseas por un sitio que has arreglado tú.
+- **La tienda crece contigo.** De un local con polvo a uno con cola en la puerta. Cada vecino deja un recuerdo en la estantería: una barra de pan barnizada, una entrada de cine, una foto.
+- **La montaña contesta.** La luz de Nerea se ve desde casi todas partes. Quien le haga señales de noche con la linterna verá que responde.
+- **Ritmo.** Después de cada laboratorio se sale a la calle. A una misión larga le sigue una corta o una graciosa. Ningún encargo obliga a cruzar el mapa dos veces seguidas.
+- **Bromas que vuelven.** El café que se debe Reme, los «por si acaso» de Tino, lo «universal» de Simón, los partes del tiempo a ojo mientras no hay ordenador.
+- **Explorar tiene premio, pero es otro.** Tornillos escondidos, cromos, logros, carreras y rincones dan ropa, vehículos y risas. Nunca dan ventaja ni esconden materia.
+
+---
+
+## 7. Cómo entra cada cosa del temario
 
 | Criterio | Dónde se trabaja |
 | --- | --- |
-| CA2.1 Herramientas | 1.1 y en todas las de mesa: la herramienta se elige siempre |
-| CA2.2 Documentación | 1.2, 1.3, 1.5, 3.1, 3.2, 4.2, 4.3, 5.2, 7.1 |
-| CA2.3 Chasis y fijaciones | 1.4, 3.3, 4.1, aviso del surtidor |
-| CA2.4 Placa, CPU, refrigeración | 2.1, 2.2, 2.3, 4.4, 4.5 |
-| CA2.5 Memoria, discos y resto | 1.1, 1.5, 3.1–3.4, 4.1–4.3, 4.5, 4.6, avisos |
-| CA2.6 UEFI | 5.1–5.5 |
-| CA2.7 Diagnóstico | 1.1, 2.2, 2.4, 3.3, 3.4, 4.6, 5.5, 6.1–6.3 |
-| CA2.8 Informe | Toda la radio (1.5, 2.4, 3.4…), 6.2, 6.3, 7.3 |
+| CA2.1 Herramientas | 1.1 y en todas las de mesa: la herramienta se elige siempre. Examen en 7.1 |
+| CA2.2 Documentación | 1.2, 1.3, 1.5, 3.1, 3.2, 3.5, 4.2, 4.3, 4.4, 5.2, 7.2, 7.4, 8.1 |
+| CA2.3 Chasis y fijaciones | 1.4, 3.4, 3.5, 4.1, 7.1 |
+| CA2.4 Placa, CPU, refrigeración | 2.1, 2.2, 2.3, 4.5, 4.6, 7.1, 7.2 |
+| CA2.5 Memoria, discos y resto | 1.1, 1.5, 3.1–3.6, 4.1–4.4, 4.6, 4.7, 7.1, 7.2 |
+| CA2.6 UEFI | 5.1–5.5, 7.4 |
+| CA2.7 Diagnóstico | 1.1, 2.2, 2.4, 3.3, 3.4, 3.6, 4.7, 5.5, 6.1–6.3, 7.3, 7.5 |
+| CA2.8 Informe | 1.5, 2.4, 3.6, 6.2, 6.3, 7.3, 7.5, 8.1, 8.3 |
+
+8.2 los junta todos menos el informe, que se cierra en 8.3.
 
 ### Lo que yo quería dejar fuera
 
 | Tema | Cómo entra | Peso |
 | --- | --- | --- |
-| Refrigeración líquida | 4.4, el capricho de Lino | Una misión |
+| Refrigeración líquida | 4.5, el capricho de Lino | Una misión |
 | CPU con pines (PGA) | 2.3, la caja de Jaime | Una misión |
 | Actualizar la BIOS | 5.2, con la luz parpadeando | Una misión |
-| Portátil | 3.3, visto desde arriba, como un mapa. Se trabaja el orden y dónde va cada tornillo, no la fuerza | Una misión |
-| Mini PC | Aviso del surtidor | Aviso |
+| Portátil | 3.4, visto desde arriba, como un mapa. Se trabaja el orden y dónde va cada tornillo, no la fuerza | Una misión |
+| Mini PC | 3.5, el surtidor de Radia | Una misión |
 | Secure Boot y TPM | 5.3, la clínica | Una misión |
-| Lector óptico y de tarjetas | 3.2 y aviso de Claudio | Media misión |
-| Bridas y cables | 4.5 como recorrido, y aviso de Tino | Dentro de otra |
+| Lector óptico y de tarjetas | 3.2 (Ada) y 4.4 (Claudio) | Dentro de dos |
+| Wifi y captura | 4.4 (Claudio) y 7.2 (la final de Lino) | Dentro de dos |
+| Bridas y cables | 4.6, las bridas de Tino | Dentro de otra |
 | Programas reales | En el juego son inventados. Cada misión acaba con «En la vida real»: cómo se llama y qué pestaña es. El informe descargado deja una columna vacía para las medidas del taller | Transversal |
 
 **Lo que el juego no puede enseñar** y conviene hacer en el taller: la fuerza justa, soltar pestañas de plástico, buscar y descargar manuales de verdad, manejar los programas reales y redactar.
 
 ---
 
-## 6. El modelo del laboratorio
+## 8. El modelo del laboratorio
 
 Un solo modelo en `src/lab.js`, sin dibujo. La mesa, la UEFI, las medidas, la radio y las pruebas leen de él. **Ninguna misión escribe una temperatura ni un código de error**: dice con qué se empieza y qué hay que conseguir.
 
-### 6.1 Piezas
+### 8.1 Piezas
 Cada pieza tiene **datos**, que no cambian y son los que salen en su ficha y su manual, y **estado**, que depende de cómo está montada.
 
 | Pieza | Datos | Estado |
@@ -370,7 +472,7 @@ Cada pieza tiene **datos**, que no cambian y son los que salen en su ficha y su 
 | Chasis | formatos, huecos (gráfica, disipador, radiador), rosca, ventiladores | separadores, sentido de cada ventilador, recorrido de cables |
 | Tarjetas y lectores | ranura o conector | asiento, antenas |
 
-### 6.2 Uniones: una sola regla para todo
+### 8.2 Uniones: una sola regla para todo
 Todo encaje es una **unión** entre dos conectores: memoria y ranura, cable y gráfica, tornillo y separador. Una unión pide:
 
 1. **Mismo tipo.** Una DDR4 no entra en una ranura DDR5, ni un cable de CPU en una gráfica.
@@ -380,7 +482,7 @@ Todo encaje es una **unión** entre dos conectores: memoria y ranura, cable y gr
 
 Y tiene un **asiento**: suelta, a medias o hasta el fondo. «A medias» es una de las averías más útiles: se ve casi igual y no funciona.
 
-### 6.3 El orden tiene consecuencias
+### 8.3 El orden tiene consecuencias
 Cada pieza montada dice **qué tapa**. No hay lista de pasos correctos:
 
 - El disipador de torre tapa el conector de CPU de la esquina.
@@ -389,7 +491,7 @@ Cada pieza montada dice **qué tapa**. No hay lista de pasos correctos:
 
 Si vas a algo tapado, no llegas, y el juego señala **qué** lo tapa. Un orden peor cuesta pasos de más, que se apuntan. Con cualquier orden, el equipo terminado da las mismas lecturas.
 
-### 6.4 De montaje a lecturas
+### 8.4 De montaje a lecturas
 
 ```
 corriente → arranque → qué se detecta → a qué velocidad → calor → rendimiento → estabilidad
@@ -430,12 +532,12 @@ Si pasa del límite, el procesador baja su potencia hasta no pasarlo, y con ella
 
 Son valores **de ejemplo**, y el juego lo dice. Se afinarán al construirlo.
 
-### 6.5 Corriente, herramientas y estática
+### 8.5 Corriente, herramientas y estática
 - **Corriente:** enchufado, interruptor, encendido, y batería en el portátil. Con corriente no se toca nada.
 - **Herramienta en la mano:** cada unión dice cuál admite. Con otra, no sale o se marca.
 - **Estática:** sin pulsera ni tocar el chasis, queda anotado. No rompe al azar.
 
-### 6.6 La mesa de Nerea
+### 8.6 La mesa de Nerea
 Es **otra copia del mismo modelo**. No hay un guion de averías:
 
 1. Cada línea del informe es una acción del laboratorio: qué, dónde, cómo.
@@ -443,12 +545,14 @@ Es **otra copia del mismo modelo**. No hay un guion de averías:
 3. Donde falta un dato, ella hace **lo razonable para quien no lo sabe**, y lo dice. Eso está escrito una vez por dato: sin ranuras, usa las dos primeras; sin aviso del plástico, no lo quita.
 4. Sus lecturas salen de ahí. Preguntarle es leer el modelo; pedirle algo es actuar sobre él.
 
+En 7.5 hay **tres copias a la vez**, y cada persona rellena los huecos a su manera. Si una línea es ambigua, las tres mesas salen distintas y se ve cuál es.
+
 Si tu informe es perfecto, su equipo va bien, y entonces la conversación es otra: algo que solo pasa arriba (el frío, la condensación, un ratón) o una pregunta suya: «¿Y cómo sé que va bien?». Acertar nunca te deja sin misión.
 
-### 6.7 La UEFI y las pruebas
+### 8.7 La UEFI y las pruebas
 La UEFI lee el modelo y cambia solo sus ajustes: perfil de memoria, orden de arranque, curvas, TPM, arranque seguro. Un ajuste que no se sostiene da un equipo que no arranca, y el borrado de CMOS lo devuelve. Los programas de medida son inventados, con una pantalla limpia cada uno.
 
-### 6.8 Cómo se prueba
+### 8.8 Cómo se prueba
 Sin navegador, para cada equipo del juego:
 
 - Toda misión se resuelve con `sol`, y también con al menos **otra** solución cuando el diseño dice que la hay.
@@ -456,20 +560,25 @@ Sin navegador, para cada equipo del juego:
 - Quitar y volver a poner una pieza deja todo igual.
 - Mejor contacto nunca da más temperatura; más canales nunca dan menos ancho de banda.
 - **Toda avería se puede distinguir** de las demás con las preguntas disponibles. Si dos dan las mismas lecturas, la misión no vale.
+- Ninguna misión da por sabido algo que no haya salido antes, el capítulo 7 no trae ideas nuevas y toda la materia está en la historia obligatoria.
+- Cada fórmula vuelve en tantas misiones como dice la tabla del punto 5, en al menos tres formatos.
+- El repaso siempre termina, aunque se falle todo.
 - Todo informe que se pueda escribir, bueno o malo, lleva a un final sin bloqueo.
 
-### 6.9 El equipo gemelo
+### 8.9 El equipo gemelo
 Marcas inventadas, estándares reales: zócalo AM5, placa micro-ATX, DDR5 2×16 GB con perfil EXPO a 6000, CPU de 65 W de TDP, disipador de torre, M.2 PCIe 4.0 de 1 TB, gráfica mediana con conector PCIe de 8 pines y fuente de 650 W. El del mostrador, más viejo, es DDR4.
 
 ---
 
-## 7. El pueblo
+## 9. El pueblo
 
-**El refugio.** Una casita con antena en la montaña del norte, visible desde la plaza. Su luz cuenta la historia: tiembla, se apaga al acabar el capítulo 1, vuelve poco a poco y acaba en la baliza. No se puede subir hasta el final.
+**El refugio.** Una casita con antena en la montaña del norte, visible desde la plaza. Su luz cuenta la historia: tiembla, se apaga al acabar el capítulo 1, vuelve poco a poco y acaba en la baliza. Se puede subir cuando abren el puerto, en el capítulo 7.
 
 **El invierno avanza.** Más nieve en tejados y bordes en cada capítulo, y noche con ventisca en el 6. Si la nieve afecta a la fluidez, se simplifica.
 
-**TodoListo llega.** Un cartel en el capítulo 1, la furgoneta en el 2, el puesto en la plaza en el 6.
+**TodoListo llega.** Un cartel en el capítulo 1, la furgoneta en el 2, el puesto en la plaza en el 6, y la furgoneta aparcada en la tienda, para aprender, en el 7.
+
+**La fama se nota.** En el capítulo 7 se derrite la nieve, el tren trae gente nueva y hay cola en la puerta.
 
 | De la lista de herencia | Propuesta |
 | --- | --- |
@@ -480,21 +589,21 @@ Marcas inventadas, estándares reales: zócalo AM5, placa micro-ATX, DDR5 2×16 
 | Cromos | Historia de la informática |
 | Fuente de la plaza, PC abierto del taller | Se quedan |
 | Presa, molinos, faro | Se quedan. Son el paisaje, y la presa explica los parpadeos |
-| Radio, logros, recreativa, bromas | Fase 5 |
+| Radio, logros, recreativa, bromas | Fase 5. Los logros, solo de explorar y divertirse |
 
 En la fase 1 solo se toca lo que se ve en el capítulo 1. El resto sigue con su aspecto actual hasta que le toque.
 
 ---
 
-## 8. Qué se construye y cuándo
+## 10. Qué se construye y cuándo
 
 | Fase del plan | Capítulos | Qué hay de nuevo en el modelo |
 | --- | --- | --- |
-| **1** | **1** | Uniones con asiento, corriente, herramientas, compatibilidad, separadores, memoria, informe y mesa de Nerea |
+| **1** | **1** | Uniones con asiento, corriente, herramientas, compatibilidad, separadores, memoria, informe, mesa de Nerea y repaso de fórmulas |
 | 2 | 2, 3 y 4 | Calor, discos, líneas compartidas, orden y acceso, cables, aire |
 | 3 | 5 y 6 | UEFI, estabilidad, montaje mínimo |
-| 4 | 7 | Catálogo, presupuesto, informe descargable |
-| 5 y 6 | — | Pueblo y pulido |
+| 4 | 7 y 8 | Averías combinadas, varias mesas a la vez, catálogo, presupuesto, informe descargable |
+| 5 y 6 | — | Lo que quede del pueblo, y pulido |
 
 Dentro de cada fase, capítulo a capítulo, y me paro en cada uno para que lo juegues.
 
@@ -502,7 +611,7 @@ Dentro de cada fase, capítulo a capítulo, y me paro en cada uno para que lo ju
 
 ---
 
-## 9. Datos que no cuadran con el temario
+## 11. Datos que no cuadran con el temario
 
 Para que decidas. No he tocado `contenidos.md`.
 
@@ -517,7 +626,7 @@ El TDP tampoco es el consumo máximo: una CPU puede gastar más de forma sosteni
 
 ---
 
-## 10. Fuentes
+## 12. Fuentes
 
 - Tornillos y separadores: [Computer case screws](https://www.wikiwand.com/en/articles/Jackposts), [CGDirector](https://www.cgdirector.com/motherboard-standoffs-guide)
 - Formatos de placa: [MSI](https://www.msi.com/blog/atx-vs-micro-atx-vs-mini-itx-which-motherboard-size-should-you-choose), [microATX](https://en.wikipedia.com/wiki/MicroATX)
@@ -534,4 +643,4 @@ El TDP tampoco es el consumo máximo: una CPU puede gastar más de forma sosteni
 - Portátiles: [iFixit](https://www.ifixit.com/Guide/Battery+Disconnection/142551), [Inside my laptop](https://www.insidemylaptop.com/?p=7932)
 - Condensación: [IBM](https://www.ibm.com/docs/P9ESS/p9ebe/p9ebe_acclimation.htm)
 
-**Por contrastar antes de escribir su misión:** velocidades de disco y perfiles de memoria del catálogo, luces de aviso y su orden, polaridad del panel frontal, conector de la bomba, requisitos de TPM y arranque seguro, y los valores SMART que se enseñen.
+**Por contrastar antes de escribir su misión:** velocidades de disco y perfiles de memoria del catálogo, luces de aviso y su orden, polaridad del panel frontal, conector de la bomba, requisitos de TPM y arranque seguro, margen recomendado de la fuente, y los valores SMART que se enseñen.
