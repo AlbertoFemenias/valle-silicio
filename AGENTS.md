@@ -2,7 +2,7 @@
 
 Guía para personas y asistentes de IA. JavaScript sin frameworks, three.js y esbuild. Sale un único HTML sin nada externo.
 
-**Antes de escribir código, lee:** [docs/plan.md](docs/plan.md) (qué hay que hacer y en qué orden), [docs/valoracion.md](docs/valoracion.md) (qué se enseña y qué no) y [docs/contenidos.md](docs/contenidos.md) (el temario oficial de la unidad).
+**Antes de escribir código, lee:** [docs/diseno.md](docs/diseno.md) (el juego: historia, misiones y modelo), [docs/produccion.md](docs/produccion.md) (cómo se construye y por dónde va), [docs/plan.md](docs/plan.md) (fases), [docs/valoracion.md](docs/valoracion.md) (qué se enseña y qué no) y [docs/contenidos.md](docs/contenidos.md) (el temario oficial de la unidad).
 
 ## Privado hasta nuevo aviso
 
@@ -31,6 +31,7 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 |---|---|
 | `src/config.js` | Nombre del juego, del pueblo y clave del guardado |
 | `src/lab.js` | **El laboratorio sin dibujo**: piezas, huecos, normas, lecturas y etapas. Es un ejemplo que hay que ampliar |
+| `src/equipo.js` · `src/catalogo.js` · `src/informe.js` | **El modelo nuevo**: el equipo y sus lecturas, las fichas de las piezas y el informe que sigue Nerea. Aún sin conectar: sustituirá a `lab.js` en el hito 2 |
 | `src/labview.js` | Vista 3D del laboratorio: modelos, cámara y gestos. No decide nada |
 | `src/levels.js` | Misiones, capítulos y vecinos |
 | `src/story.js` | Trama y diálogos |
@@ -44,7 +45,7 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/hueco.js` | Abre un hueco en lo que tapa a quien juega |
 | `src/audio.js` | Sonido y música, sintetizados |
 
-`lab`, `levels`, `story`, `jobs`, `extras`, `terrain`, `town`, `finds` y `util` no importan three.js: corren en Node y así se prueban. Que siga siendo así.
+`equipo`, `catalogo`, `informe`, `lab`, `levels`, `story`, `jobs`, `extras`, `terrain`, `town`, `finds` y `util` no importan three.js: corren en Node y así se prueban. Que siga siendo así.
 
 `window.__cdw` da acceso al juego desde la consola y las pruebas.
 

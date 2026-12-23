@@ -1,6 +1,6 @@
 # Diseño del juego
 
-**Estado: propuesta, pendiente del visto bueno de Alberto.** Aún no hay código. El nombre del juego se decide más adelante; aquí se le llama «el juego».
+**Estado: aprobado por Alberto el 23/12/2026.** Cómo se construye: [produccion.md](produccion.md). El nombre del juego se decide más adelante; aquí se le llama «el juego».
 
 Decidido por Alberto: fusión de las historias «Al otro lado» y «Se arregla», solo en castellano, sin objetivo de horas, que entre todo el temario de forma natural, que **todo lo que enseña sea obligatorio**, un tramo final en el que la tienda se hace famosa y que las fórmulas se presenten bien y se repitan hasta dominarlas. Y que sea divertido de explorar y de completar.
 
