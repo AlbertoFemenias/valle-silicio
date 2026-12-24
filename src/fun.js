@@ -151,9 +151,10 @@ const road = (id, a, b, step) => {
 export const RACES = {
   barro: {
     n: 'El Barrizal',
-    d: 'Tres vueltas al circuito de tierra, con sus rampas.',
+    d: 'Tres vueltas al circuito de tierra, con sus saltos.',
     laps: 3,
     pts: () => road('barrizal', 8, 86, 11),
+    linea: () => road('barrizal', 8, 87, 1).concat(road('barrizal', 0, 7, 1)),
     t: { bici: [46, 37, 31], moto: [42, 34, 28] },
   },
   bajada: {
@@ -166,16 +167,100 @@ export const RACES = {
       ...road('ronda', 142, 114, 14),
       ...road('muelle', 8, 30, 11),
     ],
+    linea: () => [
+      ...road('radio', 82, 0, 1),
+      ...road('mayor', 218, 204, 1),
+      ...road('ronda', 146, 114, 1),
+      ...road('muelle', 0, 30, 1),
+    ],
     t: { bici: [29, 23, 19], moto: [21, 16.5, 13.5] },
   },
   vuelta: {
     n: 'Vuelta al pueblo',
-    d: 'Una vuelta por el Paseo del Lago y la calle Mayor. Ojo con los coches.',
+    d: 'Sales de aquí, recorres el Paseo del Lago, cruzas el pueblo por la calle Mayor y vuelves a este mismo cruce. Ojo con los coches.',
     laps: 1,
-    pts: () => [...road('ronda', 142, 4, 17), ...road('mayor', 122, 196, 18)],
-    t: { bici: [42, 34, 29], moto: [32, 25, 20.5] },
+    pts: () => [...road('ronda', 142, 4, 17), ...road('mayor', 122, 196, 18), ...road('ronda', 142, 142, 1)],
+    vuelve: 1,
+    linea: () => [...road('ronda', 142, 2, 1), ...road('mayor', 124, 203, 1)],
+    t: { bici: [44, 36, 31], moto: [33.5, 26.5, 22] },
   },
 };
+/** Plano del recorrido: las calles en gris, la carrera en rojo con su sentido, y la salida. */
+export function plano(x, r, a, b, w, h) {
+  const P = r.pts(),
+    c = P.map(p => p[0]),
+    d = P.map(p => p[1]),
+    m = 14,
+    [x0, x1, z0, z1] = [Math.min(...c) - m, Math.max(...c) + m, Math.min(...d) - m, Math.max(...d) + m],
+    k = Math.min(w / (x1 - x0), h / (z1 - z0)),
+    q = p => [a + w / 2 + (p[0] - (x0 + x1) / 2) * k, b + h / 2 + (p[1] - (z0 + z1) / 2) * k],
+    linea = (L, g, col, cierra) => {
+      x.strokeStyle = col;
+      x.lineWidth = g;
+      x.lineCap = x.lineJoin = 'round';
+      x.beginPath();
+      L.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p)));
+      if (cierra) x.closePath();
+      x.stroke();
+    };
+  x.save();
+  x.beginPath();
+  x.rect(a, b, w, h);
+  x.clip();
+  for (const o of ROADS)
+    if (o.id !== 'refugio')
+      linea(
+        o.S.map(p => q([p.x, p.z])),
+        o.kind === 'dirt' ? 7 : 13,
+        '#c9bfa6',
+        o.closed,
+      );
+  // la línea va por la calle, no a saltos de arco en arco
+  const L = r.linea().map(q),
+    cierra = r.laps > 1 || r.vuelve;
+  linea(L, 9, '#c7362c', cierra);
+  x.fillStyle = '#c7362c';
+  const cada = Math.round(L.length / 5);
+  for (let i = Math.round(cada / 2); i < L.length - 3; i += cada) {
+    const [u, v] = L[i],
+      t = Math.atan2(L[i + 3][1] - v, L[i + 3][0] - u);
+    x.save();
+    x.translate(u, v);
+    x.rotate(t);
+    x.beginPath();
+    x.moveTo(22, 0);
+    x.lineTo(-12, -17);
+    x.lineTo(-12, 17);
+    x.fill();
+    x.restore();
+  }
+  const cartel = (p, t, col) => {
+    x.font = '700 34px "Barlow Condensed"';
+    x.textAlign = 'center';
+    const an = x.measureText(t).width + 26,
+      cx = Math.min(a + w - an / 2, Math.max(a + an / 2, p[0])),
+      cy = p[1] - 38 < b + 24 ? p[1] + 44 : p[1] - 38;
+    x.fillStyle = '#fff';
+    x.beginPath();
+    x.arc(p[0], p[1], 13, 0, 7);
+    x.fill();
+    x.lineWidth = 6;
+    x.strokeStyle = col;
+    x.stroke();
+    x.fillStyle = col;
+    x.beginPath();
+    x.roundRect(cx - an / 2, cy - 22, an, 42, 8);
+    x.fill();
+    x.fillStyle = '#fff';
+    x.fillText(t, cx, cy + 11);
+  };
+  if (cierra) cartel(L[0], 'SALIDA Y META', '#1c222c');
+  else {
+    cartel(L[0], 'SALIDA', '#1c222c');
+    cartel(L.at(-1), 'META', '#1c222c');
+  }
+  x.restore();
+}
 export function makeFun(X) {
   const { $, el, on, esc, close, toast, snd, world: W } = X,
     S = () => X.save(),
@@ -822,16 +907,21 @@ export function makeFun(X) {
   };
   // ── carreras
   F.race = k => {
-    if (!S().bici && !S().all && !(S().rides > 1))
-      return toast('Aquí se corre en bici o en minimoto. En monopatín, mejor que no.', null, false, 5000);
     const r = RACES[k],
       s = S(),
       v = W.me.ride;
     if (busy) return;
     const have = s.rides > 1 || 'moto' in s.jobs || s.all,
+      bici = s.bici || s.all || s.rides > 1,
       m = el(
-        `<div class="modal"><div class="sheet paper" style="width:500px"><button class="x" aria-label="Cerrar">×</button><span class="dymo g">Carrera</span><h2>${r.n}</h2><p style="margin:4px 0 12px">${r.d}</p><table class="rt"><tr><th></th><th>🥉</th><th>🥈</th><th>🥇</th><th>Tu mejor</th></tr>${['bici', 'moto'].map(q => `<tr><td>${q === 'moto' ? 'Minimoto' : 'Bici'}</td>${r.t[q].map(t => `<td>${fmt(t, 1)}</td>`).join('')}<td><b>${s.best[k + q] ? fmt(s.best[k + q], 2) : '—'}</b></td></tr>`).join('')}</table><div style="display:flex;gap:10px;margin-top:18px"><button class="btn b1">En bici</button>${have ? '<button class="btn b2">En minimoto</button>' : ''}</div></div></div>`,
+        `<div class="modal"><div class="sheet paper" style="width:560px"><button class="x" aria-label="Cerrar">×</button><span class="dymo g">Carrera contrarreloj</span><h2>${r.n}</h2><p style="margin:4px 0 8px">${r.d}</p><canvas class="pl" width="1000" height="420" style="width:100%;display:block;border-radius:8px"></canvas><p style="margin:10px 0 12px">Corres tú solo contra el reloj. Pasa por los <b>${r.pts().length * r.laps} arcos</b> en orden${r.laps > 1 ? ` (${r.laps} vueltas)` : ''}: el <b style="color:#b85a12">naranja</b> es el que toca y el <b style="color:#256f94">azul</b>, el siguiente. Cuanto menos tardes, mejor medalla.${bici ? '' : ' ¿No tienes bici? Te la prestan para la carrera.'}</p><table class="rt"><tr><th>Para ganar, en segundos</th><th>🥉</th><th>🥈</th><th>🥇</th><th>Tu mejor</th></tr>${['bici', 'moto'].map(q => `<tr><td>${q === 'moto' ? 'Minimoto' : 'Bici'}</td>${r.t[q].map(t => `<td>${fmt(t, 1)}</td>`).join('')}<td><b>${s.best[k + q] ? fmt(s.best[k + q], 2) : '—'}</b></td></tr>`).join('')}</table><div style="display:flex;gap:10px;margin-top:16px;align-items:center"><button class="btn b1">Correr en bici</button>${have ? '<button class="btn b2">Correr en minimoto</button>' : ''}</div></div></div>`,
       );
+    {
+      const x = m.querySelector('.pl').getContext('2d');
+      x.fillStyle = '#e9dfc4';
+      x.fillRect(0, 0, 1000, 420);
+      plano(x, r, 40, 20, 920, 380);
+    }
     close(m);
     on(m, '.b1', () => {
       m.remove();
@@ -866,6 +956,8 @@ export function makeFun(X) {
         live = false;
         busy = null;
         W.life.raceEnd();
+        // la bici prestada se queda en la salida
+        if (v === 'bici' && !(S().bici || S().all || S().rides > 1)) W.ride(null);
         W.frozen = false;
         document.body.classList.remove('play');
         h.remove();
@@ -1034,9 +1126,9 @@ export function makeFun(X) {
           cisne: 'Coger una barca cisne',
           arcade: 'Jugar a «Electrón»',
           bazar: 'Entrar en el bazar',
-          barro: 'Correr: El Barrizal',
-          bajada: 'Correr: Descenso de la Radio',
-          vuelta: 'Correr: Vuelta al pueblo',
+          barro: 'Carrera contrarreloj: El Barrizal',
+          bajada: 'Carrera contrarreloj: Descenso de la Radio',
+          vuelta: 'Carrera contrarreloj: Vuelta al pueblo',
           faro: 'Mirar el faro',
           barca: 'Volver al muelle en barca',
           cabina: 'Llamar por teléfono',

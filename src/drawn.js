@@ -116,7 +116,9 @@ const SHOW = {
       x.fillStyle = '#fff';
       x.fillText(s, 314 + i * 84, 184);
     }
+    x = ante(x);
     shelf(x, 318, W);
+    R(x, '#8a5f3c', 0, 329, W, 31);
     R(x, '#d9d0ba', 40, 226, 120, 92, 9);
     R(x, '#1d3a33', 54, 238, 92, 62, 7);
     Lp(x, '#7dff9a', 4, [66, 256], [100, 256]);
@@ -133,7 +135,6 @@ const SHOW = {
     room(x, W, H, '#ffe6b0', '#e6b877');
     shelf(x, 120, W);
     shelf(x, 230, W);
-    shelf(x, 330, W);
     const loaf = (a, b, w, h, c) => {
       O(x, c, a, b, w, h);
       for (let i = -1; i < 2; i++) Lp(x, '#f0cf96', 5, [a + i * w * 0.4 - 7, b - h * 0.5], [a + i * w * 0.4 + 9, b + h * 0.2]);
@@ -153,11 +154,15 @@ const SHOW = {
       R(x, '#fffaf0', a - 36, 172, 72, 16, 8);
       O(x, '#c7362c', a, 166, 8);
     }
+    x = ante(x);
+    R(x, '#7a5434', 0, 326, W, 34);
+    R(x, '#8f6440', 0, 322, W, 8);
     for (let i = 0; i < 14; i++) Lp(x, '#c58440', 20, [54 + i * 68, 322], [74 + i * 68, 250]);
   },
   omar(x, W, H) {
     room(x, W, H, '#16163a', '#2a1c52', '#141230');
     for (let i = 0; i < 6; i++) {
+      x = i % 2 ? ante(x) : atras(x);
       const a = 60 + i * 164,
         c = ['#ff5a8a', '#58d7ff', '#ffd257', '#7dff9a', '#c58bff', '#ff9a4a'][i];
       R(x, '#0d0d20', a, 60, 116, 270, 12);
@@ -185,6 +190,9 @@ const SHOW = {
     F(x, 20);
     x.fillStyle = '#2f8f89';
     x.fillText('UN CUERPO: ~1 kΩ', 428, 230);
+    x = ante(x);
+    R(x, '#1f6f6a', 660, 226, 16, 110);
+    R(x, '#1f6f6a', 930, 226, 16, 110);
     R(x, '#2f8f89', 640, 200, 330, 26, 8);
     for (let i = 0; i < 4; i++) R(x, '#3aa6a0', 646 + i * 82, 150, 74, 56, 12);
     R(x, '#a86d4a', 906, 240, 56, 62, 6);
@@ -201,6 +209,9 @@ const SHOW = {
     x.textAlign = 'center';
     x.fillText('EN EL AIRE', 512, 66);
     x.textAlign = 'left';
+    x = ante(x);
+    R(x, '#54386a', 150, 276, 22, 84);
+    R(x, '#54386a', 850, 276, 22, 84);
     R(x, '#6d4a86', 120, 250, 784, 26, 8);
     R(x, '#17122a', 610, 180, 250, 72, 8);
     for (let i = 0; i < 9; i++) {
@@ -221,10 +232,12 @@ const SHOW = {
       R(x, '#8a5c3a', a, 40, 180, 130, 10);
       R(x, '#f2f9ff', a + 10, 50, 160, 110, 6);
       Pg(x, 'rgba(255,255,255,.9)', [a + 30, 150], [a + 90, 60], [a + 116, 60], [a + 56, 150]);
+      x = ante(x);
       R(x, '#c7362c', a + 50, 210, 90, 66, 16);
       R(x, '#c7362c', a + 64, 158, 62, 64, 14);
       R(x, '#c9ced4', a + 86, 274, 18, 40);
       R(x, '#c9ced4', a + 60, 308, 70, 12, 5);
+      x = atras(x);
     }
     for (let i = 0; i < 8; i++) R(x, ['#58a7d8', '#e0b04a', '#7fbf7a'][i % 3], 300 + i * 22 + (i > 3 ? 230 : 0), 130, 13, 42, 5);
   },
@@ -241,6 +254,11 @@ const SHOW = {
       'Modo Avión',
     ];
     for (let i = 0; i < 16; i++) {
+      if (i === 8) {
+        x = ante(x);
+        R(x, '#7a5434', 0, 322, W, 38);
+        R(x, '#93683f', 0, 316, W, 9);
+      }
       const a = 26 + (i % 8) * 124,
         b = 20 + Math.floor(i / 8) * 164,
         c = `hsl(${(i * 67) % 360} 60% ${44 + (i % 3) * 10}%)`;
@@ -268,6 +286,7 @@ const SHOW = {
     room(x, W, H, '#f0dcc0', '#cfae86');
     for (let r = 0; r < 3; r++) {
       const y = 112 + r * 108;
+      if (r === 2) x = ante(x);
       shelf(x, y, W, '#5f7f62');
       for (let i = 0; i < 9; i++)
         shoe(x, 34 + i * 110, y, 0.95, ['#a8433a', '#33588f', '#5e4230', '#efb62c', '#2f8f89', '#22262e'][(i + r * 2) % 6]);
@@ -280,6 +299,9 @@ const SHOW = {
         R(x, '#a97d3e', 20 + i * 46, 24 + j * 52, 42, 46, 3);
         if ((i * 7 + j * 3) % 4) R(x, ['#fff8e6', '#e3d2a4', '#c7dbe8'][(i + j) % 3], 25 + i * 46, 42 + j * 52, 32, 26);
       }
+    x = ante(x);
+    R(x, '#8a5c3a', 590, 306, 434, 54, 3);
+    R(x, '#a5714a', 580, 300, 444, 12, 3);
     for (const [a, b, w, h] of [
       [620, 220, 130, 90],
       [760, 190, 160, 120],
@@ -294,7 +316,6 @@ const SHOW = {
   bazar(x, W, H) {
     room(x, W, H, '#5b3d86', '#3b2560');
     shelf(x, 170, W, '#a87b4f');
-    shelf(x, 326, W, '#a87b4f');
     O(x, '#4aa3c8', 110, 112, 44);
     Pg(x, '#6fbf6a', [90, 84], [122, 80], [130, 112], [104, 130]);
     R(x, '#8a5c3a', 96, 156, 28, 14);
@@ -318,6 +339,9 @@ const SHOW = {
     x.textAlign = 'left';
     R(x, '#c7362c', 900, 84, 84, 86, 8);
     O(x, '#fff', 942, 126, 20);
+    x = ante(x);
+    R(x, '#7a5434', 0, 330, W, 30);
+    shelf(x, 322, W, '#a87b4f');
     for (let i = 0; i < 8; i++) R(x, `hsl(${i * 47} 55% 55%)`, 40 + i * 46, 246 - (i % 3) * 12, 38, 80 + (i % 3) * 12, 3);
     R(x, '#e2712a', 460, 262, 140, 62, 30);
     O(x, '#fff', 494, 286, 8);
@@ -329,6 +353,12 @@ const SHOW = {
   },
   cine(x, W, H) {
     room(x, W, H, '#ffd79a', '#a8433a', '#6d1f2a');
+    for (const a of [60, 760]) {
+      R(x, '#4a1520', a, 40, 200, 250, 8);
+      R(x, '#120a10', a + 16, 58, 168, 214, 4);
+      R(x, '#ffe2a8', a + 90, 160, 20, 6);
+    }
+    x = ante(x);
     R(x, '#7a2430', 340, 190, 344, 130, 14);
     R(x, '#d9a441', 340, 184, 344, 16, 6);
     for (let i = 0; i < 4; i++) {
@@ -336,23 +366,34 @@ const SHOW = {
       for (let k = 0; k < 3; k++) R(x, '#c7362c', 384 + i * 74 + k * 16, 116, 8, 70);
       for (let k = 0; k < 6; k++) O(x, '#fff3c0', 388 + i * 74 + k * 7, 112 - (k % 2) * 8, 9);
     }
-    for (const a of [60, 760]) {
-      R(x, '#4a1520', a, 40, 200, 250, 8);
-      R(x, '#120a10', a + 16, 58, 168, 214, 4);
-      R(x, '#ffe2a8', a + 90, 160, 20, 6);
-    }
   },
   cafeteria(x, W, H) {
     room(x, W, H, '#ffe8c8', '#f0c79a', '#b5463c');
+    // al fondo, la barra con su cafetera, las baldas y la pizarra
+    R(x, '#23302b', 60, 40, 250, 130, 8);
+    F(x, 34);
+    R(x, '#8a5c3a', 360, 92, W - 380, 11, 3);
+    x.fillStyle = '#f4efe4';
+    x.fillText('CAFÉ', 84, 88);
+    x.fillText('BOLLOS', 84, 132);
+    for (let i = 0; i < 13; i++) R(x, ['#fff', '#2f8f89', '#efb62c', '#c7362c'][i % 4], 380 + i * 48, 92 - 34, 28, 34, 6);
+    R(x, '#7a3a2e', 0, 210, W, 100, 4);
+    R(x, '#f4efe4', 0, 200, W, 14, 4);
+    R(x, '#aeb6bd', 560, 128, 150, 74, 10);
+    R(x, '#7d8790', 580, 146, 110, 30, 5);
+    O(x, '#c7362c', 604, 136, 6);
+    O(x, '#ffd257', 624, 136, 6);
+    x = ante(x);
     for (let i = 0; i < 4; i++) {
       const a = 40 + i * 250;
-      R(x, '#c7362c', a, 170, 56, 130, 16);
-      R(x, '#c7362c', a + 150, 170, 56, 130, 16);
-      R(x, '#f4efe4', a + 40, 212, 126, 14, 6);
-      R(x, '#9aa3ad', a + 97, 226, 12, 74);
-      R(x, '#fff', a + 66, 188, 30, 24, 6);
-      Lp(x, '#6b4a2e', 4, [a + 72, 178], [a + 78, 168], [a + 72, 158]);
-      O(x, '#e58fa6', a + 128, 200, 15, 11);
+      R(x, '#c7362c', a, 190, 56, 170, 16);
+      R(x, '#a82a22', a + 8, 250, 40, 110, 6);
+      R(x, '#c7362c', a + 150, 190, 56, 170, 16);
+      R(x, '#a82a22', a + 158, 250, 40, 110, 6);
+      R(x, '#f4efe4', a + 40, 236, 126, 14, 6);
+      R(x, '#9aa3ad', a + 97, 250, 12, 110);
+      R(x, '#fff', a + 66, 212, 30, 24, 6);
+      O(x, '#e58fa6', a + 128, 226, 15, 10);
       Lp(x, '#555', 4, [a + 103, 0], [a + 103, 60]);
       Pg(x, '#2f8f89', [a + 70, 96], [a + 136, 96], [a + 118, 58], [a + 88, 58]);
       O(x, '#fff3c0', a + 103, 98, 13);
@@ -362,6 +403,7 @@ const SHOW = {
     room(x, W, H, '#f4e2bf', '#d9b987');
     for (let r = 0; r < 3; r++) {
       const y = 110 + r * 106;
+      if (r === 2) x = ante(x);
       shelf(x, y, W, '#c9702e');
       for (let i = 0; i < 15; i++) {
         const c = ['#c7362c', '#33588f', '#efb62c', '#2e8a57', '#f4efe4'][(i * 3 + r) % 5];
@@ -378,6 +420,7 @@ const SHOW = {
     x.fillText('1 KB = 1.024 B', 170, 160);
     F(x, 30, 600);
     x.fillText('para mañana: pág. 22', 590, 215);
+    x = ante(x);
     for (let i = 0; i < 4; i++) {
       R(x, '#c98a52', 90 + i * 240, 280, 130, 14, 4);
       R(x, '#7a5434', 104 + i * 240, 294, 10, 60);
@@ -385,64 +428,163 @@ const SHOW = {
     }
   },
   banco(x, W, H) {
-    room(x, W, H, '#c9d3da', '#8fa0ac');
-    for (let i = 0; i < 17; i++) R(x, i % 2 ? '#e8eef2' : '#b9c6cf', 0, i * 21, W, 17);
-    Lp(x, '#6a7884', 4, [340, 0], [340, H]);
-    Lp(x, '#6a7884', 4, [700, 0], [700, H]);
+    room(x, W, H, '#d9cfb8', '#b3a68a', '#6e5a48');
+    R(x, '#7a6a55', W * 0.1, H * 0.2, W * 0.26, H * 0.36, 6);
+    R(x, '#c9b98f', W * 0.12, H * 0.24, W * 0.22, H * 0.28, 4);
+    R(x, '#5e4230', W * 0.3, H * 0.62, W * 0.6, H * 0.3, 6);
+    R(x, '#2f5f4a', W * 0.42, H * 0.5, W * 0.16, H * 0.05, 8);
+    R(x, '#c9a24a', W * 0.49, H * 0.54, W * 0.02, H * 0.1);
+    x = ante(x);
+    // persiana a medio subir
+    for (let i = 0; i < 9; i++) R(x, i % 2 ? '#f0f3f5' : '#cfd8de', 0, i * 21, W, 13);
+    Lp(x, '#8b98a3', 5, [W * 0.32, 0], [W * 0.32, 186]);
+    Lp(x, '#8b98a3', 5, [W * 0.68, 0], [W * 0.68, 186]);
   },
   central(x, W, H) {
     room(x, W, H, '#cfe6f2', '#8fb4c6', '#5a7382');
+    R(x, '#5a4a3f', 60, 90, 170, 220, 8);
+    for (let i = 0; i < 6; i++)
+      O(x, ['#7dff9a', '#ff5a4a', '#ffd257'][i % 3], 92 + (i % 3) * 52, 130 + Math.floor(i / 3) * 60, 16);
+    x = ante(x);
     R(x, '#2f8f89', 330, 150, 380, 150, 70);
     R(x, '#25716c', 470, 130, 100, 190, 12);
     O(x, '#efb62c', 330, 225, 46, 74);
     for (let i = 0; i < 6; i++) R(x, '#1f5f5b', 590 + i * 18, 170, 8, 110);
-    R(x, '#5a4a3f', 60, 90, 170, 220, 8);
-    for (let i = 0; i < 6; i++)
-      O(x, ['#7dff9a', '#ff5a4a', '#ffd257'][i % 3], 92 + (i % 3) * 52, 130 + Math.floor(i / 3) * 60, 16);
   },
   taller(x, W, H) {
     SHOW.gasolinera(x, W, H);
   },
   casa(x, W, H, i = 0) {
-    room(x, W, H, '#c9b48e', '#a08a66');
-    R(x, '#8a6a4a', W * 0.34, H * 0.62, W * 0.32, H * 0.38, 6);
-    O(x, '#ffe9b0', W * 0.5, H * 0.44, W * 0.075, H * 0.1);
-    R(x, '#d9a441', W * 0.49, H * 0.52, W * 0.02, H * 0.1);
     const c = ['#c7564a', '#5f86a8', '#e6d2a0', '#7f9f7a'][i % 4];
+    room(x, W, H, ['#d8c7a4', '#c9d2c4', '#dcc3a8', '#cfc6d6'][i % 4], '#a8946e', '#7a5a3c');
+    // al fondo: cuadro, estantería, sofá y lámpara de pie
+    R(x, '#6d4a30', W * 0.3, H * 0.12, W * 0.24, H * 0.24, 4);
+    R(x, ['#7fb0c9', '#e0b35a', '#7a9f6a', '#d98a7a'][i % 4], W * 0.32, H * 0.15, W * 0.2, H * 0.18);
+    R(x, '#7a5434', W * 0.62, H * 0.16, W * 0.26, H * 0.7, 4);
+    for (let r = 0; r < 3; r++) {
+      R(x, '#50341f', W * 0.635, H * (0.2 + r * 0.21), W * 0.23, H * 0.17);
+      for (let k = 0; k < 7; k++)
+        R(
+          x,
+          ['#c7564a', '#efb62c', '#5f86a8', '#7f9f7a'][(k + r + i) % 4],
+          W * (0.64 + k * 0.03),
+          H * (0.235 + r * 0.21),
+          W * 0.024,
+          H * 0.135,
+        );
+    }
+    R(x, c, W * 0.14, H * 0.58, W * 0.44, H * 0.3, 14);
+    R(x, 'rgba(0,0,0,.16)', W * 0.17, H * 0.7, W * 0.38, H * 0.13, 10);
+    R(x, '#5a4a3a', W * 0.095, H * 0.36, W * 0.012, H * 0.52);
+    Pg(x, '#ffe9b0', [W * 0.04, H * 0.4], [W * 0.16, H * 0.4], [W * 0.13, H * 0.22], [W * 0.07, H * 0.22]);
+    x = ante(x);
+    // cortinas recogidas a los lados y una maceta en el alféizar
     for (const k of [0, 1])
-      for (let j = 0; j < 5; j++) {
-        x.fillStyle = j % 2 ? c : 'rgba(0,0,0,.14)';
-        if (!(j % 2)) {
-          x.fillStyle = c;
-        }
-        const w = W * 0.062,
+      for (let j = 0; j < 4; j++) {
+        const w = W * 0.05,
           a = k ? W - (j + 1) * w : j * w;
-        x.fillRect(a, 0, w + 1, H * (1 - 0.0 * j));
+        x.fillStyle = c;
+        x.fillRect(a, 0, w + 1, H);
         if (j % 2) {
-          x.fillStyle = 'rgba(0,0,0,.13)';
+          x.fillStyle = 'rgba(0,0,0,.15)';
           x.fillRect(a, 0, w, H);
         }
       }
     R(x, c, 0, 0, W, H * 0.1);
     R(x, 'rgba(0,0,0,.15)', 0, H * 0.1, W, 6);
+    if (i % 2) {
+      R(x, '#b8653a', W * 0.44, H * 0.84, W * 0.12, H * 0.16, 4);
+      for (let k = -2; k < 3; k++)
+        O(x, k % 2 ? '#4f8a46' : '#3f7a3c', W * (0.5 + k * 0.03), H * (0.76 - (k % 2 ? 0.03 : 0)), W * 0.035, H * 0.09);
+    }
   },
 };
-/** Material de escaparate: se ve algo de día y brilla de noche. */
+/** Los dibujos van en dos capas: lo que está al fondo y lo que está cerca del cristal. */
+function ante(x) {
+  return x.ante;
+}
+function atras(x) {
+  return x.atras;
+}
+/** Convierte un material en un cristal con una habitación detrás: se sigue la mirada hasta el fondo, las paredes o lo que haya delante. */
+function vidriera(m) {
+  m.onBeforeCompile = s => {
+    s.uniforms.hondo = { value: m.userData.hondo };
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <map_pars_fragment>',
+        `#include <map_pars_fragment>
+        uniform float hondo;
+        vec4 capa(vec2 p, float k, vec2 a, vec2 b) {
+          p = clamp(p, vec2(.002, .006), vec2(.998, .994));
+          return textureGrad(map, vec2(p.x, p.y * .5 + k), a * vec2(1., .5), b * vec2(1., .5));
+        }`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `vec3 dentro = vec3(0.);
+        {
+          vec3 P = -vViewPosition, dx = dFdx(P), dy = dFdy(P), n = normalize(cross(dx, dy)), r = normalize(P);
+          vec2 q = vMapUv, ax = dFdx(q), ay = dFdy(q);
+          if (dot(n, r) > 0.) n = -n;
+          float de = ax.x * ay.y - ax.y * ay.x, k = max(-dot(r, n), .07);
+          vec3 T = (dx * ay.y - dy * ax.y) / de, B = (dy * ax.x - dx * ay.x) / de;
+          // lo que se corre el dibujo por cada metro hacia dentro
+          vec2 m = vec2(dot(r, T) / dot(T, T), dot(r, B) / dot(B, B)) / k;
+          vec2 c = vec2(m.x > 0. ? (1. - q.x) / m.x : m.x < 0. ? -q.x / m.x : 99., m.y > 0. ? (1. - q.y) / m.y : m.y < 0. ? -q.y / m.y : 99.);
+          float t = min(hondo, min(c.x, c.y)), f = t / hondo;
+          vec2 h = q + m * t;
+          if (t >= hondo) {
+            dentro = capa(h, .5, ax, ay).rgb * .9;
+            dentro *= 1. - .4 * capa(h + vec2(.015, .03), 0., ax * 5., ay * 5.).a;
+          } else if (c.x < c.y) dentro = capa(vec2(m.x > 0. ? .985 : .015, h.y), .5, ax, ay).rgb * mix(.8, .6, f);
+          else dentro = capa(vec2(h.x, m.y > 0. ? .97 : .03), .5, ax, ay).rgb * mix(.95, .66, f);
+          float g = hondo * .26;
+          if (g < t) {
+            vec4 e = capa(q + m * g, 0., ax, ay);
+            dentro = dentro * (1. - e.a) + e.rgb;
+          }
+          // el cristal: refleja más cuanto más de lado se mira
+          float re = .05 + .6 * pow(1. - k, 4.), d = q.x - q.y * .22;
+          re += .07 * (smoothstep(.07, .075, d) - smoothstep(.15, .155, d)) + .04 * (smoothstep(.18, .185, d) - smoothstep(.2, .205, d));
+          diffuseColor.rgb *= mix(dentro, vec3(.78, .88, .97), re);
+          dentro *= 1. - re;
+        }`,
+      )
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= dentro;');
+  };
+  m.customProgramCacheKey = () => 'vidriera';
+  m.clone = () => vidriera(new THREE.MeshStandardMaterial().copy(m));
+  return m;
+}
+/** Material de escaparate: cristal con fondo de verdad (hondo, en metros); se ve algo de día y brilla de noche. */
 export function showcase(id, i) {
   const k = SHOW[id] ? id : 'casa',
-    t = canvasTex(1024, 360, (x, W, H) => {
+    W = k === 'casa' ? 512 : 1024,
+    H = 360,
+    t = canvasTex(W, H * 2, x => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const y = c.getContext('2d');
+      x.ante = y.ante = y;
+      x.atras = y.atras = x;
       SHOW[k](x, W, H, i);
-      Pg(x, 'rgba(255,255,255,.10)', [W * 0.08, H], [W * 0.3, 0], [W * 0.38, 0], [W * 0.16, H]);
+      x.clearRect(0, H, W, H);
+      x.drawImage(c, 0, H);
     });
-  return new THREE.MeshStandardMaterial({
-    color: '#8b8f96',
-    map: t,
-    emissive: '#ffd9a0',
-    emissiveMap: t,
-    emissiveIntensity: 0,
-    roughness: 0.16,
-    metalness: 0.05,
-  });
+  t.premultiplyAlpha = true;
+  return vidriera(
+    new THREE.MeshStandardMaterial({
+      color: '#a3a7ad',
+      map: t,
+      emissive: '#ffd9a0',
+      emissiveIntensity: 0,
+      roughness: 0.16,
+      metalness: 0.05,
+      userData: { hondo: k === 'casa' || k === 'banco' ? 1.1 : k === 'central' ? 1.4 : 1.7 },
+    }),
+  );
 }
 
 const wrapT = (x, s, a, b, w, lh) => {
@@ -633,6 +775,11 @@ const SG = {
       R(x, '#1f5f9e', 18, 18, 220, 220, 18);
       R(x, '#fff', 110, 96, 36, 130);
       R(x, '#c7362c', 70, 62, 116, 38);
+    },
+    prohibido: x => {
+      O(x, '#fff', 128, 128, 120);
+      O(x, '#c7362c', 128, 128, 112);
+      R(x, '#fff', 46, 106, 164, 44, 4);
     },
     hosp: x => {
       R(x, '#fff', 8, 8, 240, 240, 24);

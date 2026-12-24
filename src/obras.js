@@ -10,6 +10,8 @@ import {
   CIMA,
   ARROYO,
   RAIL,
+  monte,
+  resD,
   BOCAS,
   FONDO,
   RAMPS,
@@ -19,8 +21,12 @@ import {
   nearestRoad,
   perfil,
 } from './terrain.js';
-import { FARERO, CENTRAL } from './town.js';
+import { FARERO, CENTRAL, FUN } from './town.js';
 import { fall } from './water.js';
+import { clamp } from './util.js';
+import { flor } from './flores.js';
+import { RACES, plano } from './fun.js';
+import { roadSign } from './drawn.js';
 import { person } from './models.js';
 const V3 = THREE.Vector3,
   tau = Math.PI * 2;
@@ -56,10 +62,62 @@ function rejilla(n, m, f, mt, uv) {
 }
 
 // ───── túneles ─────
+/** El monte encima de la boca: tierra del mismo material que el suelo, desde la albardilla hasta donde el terreno ya sube solo. */
+function lomo(W, b, w) {
+  const { mt, paint } = W.tierra,
+    s = Math.sin(b.yaw),
+    c = Math.cos(b.yaw),
+    A = w + 1.1,
+    nx = Math.round(A * 2.5),
+    nz = 15,
+    P = [],
+    N = [],
+    K = [],
+    I = [],
+    // u: a lo ancho · d: hacia dentro del monte
+    alt = (u, d) => {
+      const x = b.x + c * u - s * d,
+        z = b.z - s * u - c * d,
+        t = land(x, z),
+        m = monte(b, Math.abs(u), d, resD(x, z));
+      return [x, Math.max(m, t < m + 3 ? t : m) + 0.05, z];
+    };
+  for (let j = 0; j <= nz; j++)
+    for (let i = 0; i <= nx; i++) {
+      const u = (i / nx - 0.5) * 2 * A,
+        d = 0.42 + (j / nz) * 5.4,
+        p = alt(u, d),
+        a = alt(u + 0.3, d),
+        q = alt(u, d + 0.3),
+        n = new V3(q[0] - p[0], q[1] - p[1], q[2] - p[2]).cross(new V3(a[0] - p[0], a[1] - p[1], a[2] - p[2])).normalize();
+      // por los bordes se mete bajo el terreno, que ahí ya tiene su altura
+      p[1] -=
+        Math.max(0, Math.abs(u) - w - 0.05) * 1.3 +
+        Math.max(0, d - 5) * 1.2 +
+        clamp((Math.abs(u) - w) * 2.5) * Math.max(0, 1.6 - d) * 1.2;
+      if (n.y < 0) n.negate();
+      P.push(...p);
+      N.push(n.x, n.y, n.z);
+      const k = paint(p[0], p[2], p[1], n.y);
+      K.push(k.r, k.g, k.b);
+      if (i < nx && j < nz) {
+        const v = j * (nx + 1) + i;
+        I.push(v, v + 1, v + nx + 1, v + 1, v + nx + 2, v + nx + 1);
+      }
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
+  g.setIndex(I);
+  const o = new THREE.Mesh(g, mt);
+  o.castShadow = o.receiveShadow = true;
+  o.userData.apoyado = true;
+  W.scene.add(o);
+}
 /** Boca de túnel de fábrica, metida en el monte: arco de dovelas, bóveda, aletas a los lados y remate. */
 export function tuneles(W) {
-  const piedra = tmat('brick', '#a39c90'),
-    fuera = col('#8f897f', 0.95);
+  const piedra = tmat('brick', '#a39c90');
   for (const b of BOCAS) {
     const { r, h } = b,
       w = r + 2.6,
@@ -79,10 +137,8 @@ export function tuneles(W) {
     f.position.z = -2.6;
     const g = group(
       f,
-      // tapa maciza por detrás: ahí empieza la tierra
-      box(w * 2, h + 4.2, 3, fuera, 0, -2.5, -4.6),
-      box(w * 2, 0.4, 1.9, C.grass2, 0, h + 1.68, -3.75),
-      box(w * 2 + 0.5, 0.45, 3.4, C.curb, 0, H, -1.1),
+      // albardilla: solo el canto del muro; por detrás ya es monte
+      box(w * 2 + 0.5, 0.36, 0.95, C.curb, 0, H - 0.04, 0.02),
       box(w * 2 + 0.2, 0.22, 0.3, C.curb, 0, H - 0.75, 0.42),
     );
     const bk = new THREE.Mesh(new THREE.PlaneGeometry(r * 2 + 0.2, h + 1), noche);
@@ -125,6 +181,18 @@ export function tuneles(W) {
     g.position.set(b.x, b.y, b.z);
     g.rotation.y = b.yaw;
     W.put(g);
+    lomo(W, b, w);
+    if (!b.coches) {
+      // por la vía no se entra: ni a pie ni en bici
+      W.box(b.x, b.z, b.yaw, r + 0.2, 1.4, b.y + h, 0, -1);
+      const u = r + 1.35,
+        [sx, sz] = [b.x + Math.cos(b.yaw) * u + Math.sin(b.yaw) * 1.5, b.z - Math.sin(b.yaw) * u + Math.cos(b.yaw) * 1.5],
+        se = roadSign('prohibido', 1.75, 'solo trenes');
+      se.position.set(sx, land(sx, sz) - 0.1, sz);
+      se.rotation.y = b.yaw;
+      W.put(se);
+      W.cir(sx, sz, 0.12);
+    }
     for (const k of [-1, 1]) {
       W.box(b.x, b.z, b.yaw, 1.3, 1.6, b.y + H, k * (r + 1.3), -1.1);
       W.box(b.x, b.z, b.yaw + k * 0.42, 0.4, 2.7, b.y + 4, k * (w + 1), 2.8);
@@ -1022,9 +1090,10 @@ export function glorieta(W) {
   const is = group(
     cyl(1.8, 1.86, 0.3, C.curb, 0, -0.1, 0, 36),
     cyl(1.62, 1.62, 0.1, col('#6d9150', 0.98), 0, 0.14, 0, 36),
-    Array.from({ length: 14 }, (_, i) => {
-      const a = (i / 14) * tau;
-      return sphere(0.13, col(['#e2574c', '#efb62c', '#e58fa6'][i % 3], 0.7), Math.cos(a) * 1.3, 0.32, Math.sin(a) * 1.3, 7);
+    Array.from({ length: 34 }, (_, i) => {
+      const a = i * 2.39996,
+        r = 0.55 + 0.95 * Math.sqrt(((i * 7) % 34) / 34);
+      return flor([1, 0, 2, 3][i % 4], Math.cos(a) * r, 0.235, Math.sin(a) * r, 0.9 + (i % 5) * 0.1, i * 1.3);
     }),
   );
   is.position.set(FONDO.x, FONDO.y, FONDO.z);
@@ -1086,4 +1155,74 @@ export function farero(W) {
   g.rotation.y = FARERO.yaw;
   W.put(g);
   W.box(FARERO.x, FARERO.z, FARERO.yaw, 2.4, 1.9, y + 4);
+}
+
+// ───── salidas de las carreras ─────
+/** Panel de salida: qué es, en qué se corre y por dónde va, y la raya a cuadros en el suelo. */
+export function salidas(W) {
+  const cuadros = canvasTex(256, 64, x => {
+    for (let i = 0; i < 16; i++)
+      for (let j = 0; j < 4; j++) {
+        x.fillStyle = (i + j) % 2 ? '#15181d' : '#f4f2ec';
+        x.fillRect(i * 16, j * 16, 16, 16);
+      }
+  });
+  for (const id in RACES) {
+    const r = RACES[id],
+      pts = r.pts(),
+      f = FUN[id],
+      [px, pz] = [f.x + Math.sin(f.panel) * -1.15, f.z + Math.cos(f.panel) * -1.15],
+      t = canvasTex(768, 640, (x, w, h) => {
+        x.fillStyle = '#f6efdd';
+        x.fillRect(0, 0, w, h);
+        x.fillStyle = '#c7362c';
+        x.fillRect(0, 0, w, 132);
+        x.textAlign = 'center';
+        x.fillStyle = '#fff';
+        x.font = '700 88px "Barlow Condensed"';
+        x.fillText(r.n.toUpperCase(), w / 2, 97, w - 50);
+        x.fillStyle = '#1c222c';
+        x.font = '700 47px "Barlow Condensed"';
+        x.fillText('CARRERA CONTRARRELOJ', w / 2, 190);
+        x.font = '600 40px "Barlow Condensed"';
+        x.fillText('En bici o en minimoto', w / 2, 238);
+        plano(x, r, 60, 262, w - 120, h - 290);
+      }),
+      g = group(
+        cyl(0.05, 0.06, 2.5, C.wood, -0.86, -0.4, 0, 8),
+        cyl(0.05, 0.06, 2.5, C.wood, 0.86, -0.4, 0, 8),
+        box(1.84, 1.56, 0.06, C.wood, 0, 0.62, 0),
+      ),
+      c = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 1.45), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })),
+      ba = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.9, 0.22),
+        new THREE.MeshStandardMaterial({ map: cuadros, roughness: 0.8, side: THREE.DoubleSide }),
+      );
+    c.position.set(0, 1.4, 0.035);
+    ba.position.set(0, 2.3, 0.02);
+    g.add(c, ba);
+    g.position.set(px, land(px, pz), pz);
+    g.rotation.y = f.panel;
+    W.put(g);
+    W.box(px, pz, f.panel, 0.95, 0.12, land(px, pz) + 2.3);
+    // en asfalto, la raya de salida; El Barrizal ya tiene su arco
+    if (id === 'barro') continue;
+    const [a, b] = pts,
+      R = nearestRoad(a[0], a[1]),
+      s = new THREE.Mesh(
+        new THREE.PlaneGeometry(R.r.w * 2 - 0.3, 0.9),
+        new THREE.MeshStandardMaterial({ map: cuadros, roughness: 0.9 }),
+      );
+    s.rotation.x = -Math.PI / 2;
+    const l = group(s);
+    l.position.set(a[0], R.p.y + 0.066, a[1]);
+    l.rotation.order = 'YXZ';
+    l.rotation.y = Math.atan2(R.p.tx, R.p.tz);
+    const q = R.r.S[Math.min(R.r.S.length - 1, R.i + 1)],
+      o = R.r.S[Math.max(0, R.i - 1)];
+    l.rotation.x = -Math.atan2(q.y - o.y, 2);
+    l.userData.apoyado = true;
+    W.put(l);
+    void b;
+  }
 }

@@ -805,27 +805,45 @@ function bocas() {
       p = S[(i + d + n) % n];
     BOCAS.push({ x: p.x, y: p.y, z: p.z, yaw: Math.atan2(-p.tx * d, -p.tz * d), r: 2.5, h: 4.6 });
   }
-  for (const b of BOCAS) {
+  // primero el monte de todas y después los huecos: hay dos bocas tan juntas que una tapaba a la otra
+  for (const [b, hueco] of [...BOCAS.map(b => [b, false]), ...BOCAS.map(b => [b, true])]) {
     const s = Math.sin(b.yaw),
-      c = Math.cos(b.yaw),
-      w = b.r + 2.6,
-      top = b.y + b.h + 2;
+      c = Math.cos(b.yaw);
     for (let j = 0; j < NZ; j++)
       for (let i = 0; i < NX; i++) {
         const dx = i + X0 - b.x,
-          dz = j + Z0 - b.z;
-        if (Math.abs(dx) > 26 || Math.abs(dz) > 26 || resD(i + X0, j + Z0) < 1.03) continue;
+          dz = j + Z0 - b.z,
+          e = resD(i + X0, j + Z0);
+        if (Math.abs(dx) > 26 || Math.abs(dz) > 26) continue;
         const v = -(dx * s + dz * c),
           u = Math.abs(dx * c - dz * s),
           k = id(i, j);
-        // por delante, solo por fuera de las aletas
-        if (v < 3.9 && (u < b.r + 1.5 || (K[k] && K[k] < 5))) continue;
-        if (v < 1 && u < w + 1 + Math.max(0, -v) * 0.45) continue;
-        const y = top - Math.max(0, u - w) * 0.62 - Math.max(0, 3.9 - v) * 0.8 - Math.max(0, v - 12) * 0.5;
+        // el hueco: suelo llano hasta el fondo oscuro, y ahí el monte sube de golpe, detrás de la pared
+        if (u < b.r + 1.5 && v < 3.9) {
+          if (hueco && v > -2.5 && u < b.r + 0.9) H[k] = H2[k] = Math.min(H[k], b.y - (b.coches ? 0.16 : 0.1));
+          continue;
+        }
+        if (hueco || (e < 1.02 && (v > 10 || v < 0))) continue;
+        if (v < 0.35 && (u < b.r + 2.5 + Math.max(0, -v) * 0.46 || (K[k] && K[k] < 5))) continue;
+        const y = monte(b, u, v, e);
         if (y > H[k]) H[k] = H2[k] = y;
       }
   }
 }
+/** Altura del monte que tapa una boca: a ras de la albardilla, cayendo por los lados y, por delante, a la par que las aletas. */
+export const monte = (b, u, v, e = 9) => {
+  const w = b.r + 2.6,
+    y =
+      b.y +
+      b.h +
+      2.5 -
+      Math.max(0, u - w) * 0.62 -
+      Math.max(0, 0.35 - v) * 1.2 -
+      clamp((0.35 - v) * 0.8, 0, 0.5) -
+      Math.max(0, v - 9) * 0.45;
+  // la que da al embalse le gana unos metros a la orilla y baja al agua en talud
+  return y - clamp((1.45 - e) * 5) * Math.max(0, v - 6.2) * 1.7;
+};
 const raw = (x, z, H1 = H) => {
   const H = H1;
   const i = clamp(x - X0, 0, NX - 1.001),

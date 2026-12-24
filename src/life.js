@@ -175,7 +175,7 @@ export class Life {
       ['#d9b45a', 'familiar', 'v1'],
       ['#4b7ea8', 'redondo', 'v3'],
       ['#b3443a', 'turismo', 'v4'],
-      ['#e9e2d2', 'furgon'],
+      ['#e9e2d2', 'furgon', 'v6'],
       ['#5f8f6a', 'camioneta', 'v7'],
       ['#e58fa6', 'redondo', 'v5'],
     ];

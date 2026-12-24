@@ -738,6 +738,34 @@ const KIND = {
     ],
   },
 };
+/** Quien conduce: cabeza, hombros y brazos al volante. */
+function conductor(driver, y = 0, z = 0) {
+  const h = face(driver, 0.3, false);
+  h.scale.setScalar(0.215);
+  h.position.set(-0.36, 1.235, -0.14);
+  const ro = mat(WHO[driver].top),
+    sh = sphere(0.2, ro, -0.36, 0.93, -0.16, 14);
+  sh.scale.set(1.05, 0.72, 0.7);
+  const g = group(
+    h,
+    sh,
+    [-1, 1].map(k => [
+      tube(
+        [
+          [-0.36 + k * 0.17, 0.99, -0.13],
+          [-0.36 + k * 0.21, 0.99, 0.12],
+          [-0.36 + k * 0.13, 1.12, 0.33],
+        ],
+        0.045,
+        ro,
+        8,
+      ),
+      sphere(0.045, mat(WHO[driver].skin || '#e0b08a'), -0.36 + k * 0.125, 1.14, 0.36, 8),
+    ]),
+  );
+  g.position.set(0, y, z);
+  return g;
+}
 export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, lema = 'REPARTO' } = {}) {
   const p = mat(c, 0.28, 0.15),
     ch = M.steel,
@@ -747,13 +775,16 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, 
     T = tl || mat('#c7362c', 0.3);
   if (kind === 'furgon') {
     g.add(
+      // caja y morro en una pieza; la cabina va encima, abierta y con cristales
       side(
         [
           [-2.05, 0.36],
           [-2.05, 1.95],
-          [1.02, 1.98],
-          [1.42, 1.3],
-          [1.94, 1.12],
+          [0.36, 1.98],
+          [0.42, 1.12],
+          [1.42, 1.1],
+          [1.9, 0.98],
+          [2, 0.72],
           [2, 0.36],
           [1.68, 0.36],
           [1.25, 0.36, 0.43, 0, Math.PI],
@@ -764,21 +795,90 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, 
         p,
         0.08,
       ),
+      box(0.02, 1.35, 0.03, C.dark, 0, 0.5, -2.13),
+      [-1, 1].map(k => [
+        box(0.02, 0.05, 2.2, ch, k * 0.89, 1.02, -0.75),
+        // puerta, tirador y retrovisor
+        box(0.012, 0.62, 0.018, C.dark, k * 0.882, 0.46, 0.46),
+        box(0.012, 0.5, 0.018, C.dark, k * 0.882, 0.6, 1.36),
+        rbox(0.03, 0.035, 0.16, ch, k * 0.892, 0.92, 0.6, 0.01),
+        rbox(0.06, 0.2, 0.12, C.dark, k * 0.98, 1.2, 1.3, 0.02),
+        tube(
+          [
+            [k * 0.8, 1.16, 1.34],
+            [k * 0.96, 1.28, 1.3],
+          ],
+          0.012,
+          C.dark,
+          1,
+        ),
+      ]),
+      // techo de la cabina
       side(
         [
-          [0.72, 1.32],
-          [0.72, 1.8],
-          [1, 1.82],
-          [1.4, 1.3],
+          [0.3, 1.9],
+          [0.3, 1.99],
+          [0.92, 1.97],
+          [1.06, 1.88],
         ],
-        1.79,
-        C.dark,
-        0.01,
+        1.66,
+        p,
+        0.05,
       ),
-      at(box(1.42, 0.62, 0.03, C.dark, 0, -0.31, 0), 0, 1.6, 1.3, -0.56),
-      box(0.02, 1.35, 0.03, C.dark, 0, 0.5, -2.13),
-      [-1, 1].map(k => box(0.02, 0.05, 2.2, ch, k * 0.89, 1.02, -0.7)),
+      // salpicadero, volante y asientos
+      box(1.56, 0.04, 0.95, mat('#2c2a2e', 0.9), 0, 1.08, 0.9),
+      rbox(1.5, 0.13, 0.24, mat('#33363d', 0.85), 0, 1.1, 1.3, 0.04),
+      at(torus(0.16, 0.02, C.dark, 0, 0, 0, false), -0.36, 1.28, 1.12, -0.6),
+      [-0.36, 0.36].map(k => rbox(0.5, 0.52, 0.13, mat('#5a4a3f'), k, 1.1, 0.5, 0.05)),
+      // limpiaparabrisas
+      [-0.3, 0.34].map(x =>
+        tube(
+          [
+            [x, 1.13, 1.47],
+            [x + 0.36, 1.24, 1.42],
+          ],
+          0.009,
+          C.dark,
+          1,
+        ),
+      ),
     );
+    const vi = side(
+      [
+        [0.44, 1.1],
+        [0.44, 1.92],
+        [1.0, 1.92],
+        [1.47, 1.1],
+      ],
+      1.52,
+      glassM,
+      0.02,
+    );
+    vi.castShadow = false;
+    g.add(
+      vi,
+      [-1, 1].map(k => [
+        tube(
+          [
+            [k * 0.76, 1.08, 1.48],
+            [k * 0.74, 1.93, 0.99],
+          ],
+          0.045,
+          p,
+          1,
+        ),
+        tube(
+          [
+            [k * 0.77, 1.08, 0.43],
+            [k * 0.75, 1.95, 0.43],
+          ],
+          0.05,
+          p,
+          1,
+        ),
+      ]),
+    );
+    if (driver) g.add(conductor(driver, 0.14, 0.76));
     const s = sign(lema, 2, 0.42, '#c7362c'),
       s2 = sign(lema, 2, 0.42, '#c7362c');
     g.add(at(s, 0.9, 1.5, -0.75, 0, Math.PI / 2), at(s2, -0.9, 1.5, -0.75, 0, -Math.PI / 2));
@@ -862,31 +962,7 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, 
       [-0.36, 0.36].map(k => rbox(0.5, 0.62, 0.14, mat('#5a4a3f'), k, 0.7, -0.4, 0.05)),
       at(torus(0.15, 0.02, C.dark, 0, 0, 0, false), -0.36, 1.1, 0.38, -0.5),
     );
-    if (driver) {
-      const h = face(driver, 0.3, false);
-      h.scale.setScalar(0.215);
-      h.position.set(-0.36, 1.235, -0.14);
-      const ro = mat(WHO[driver].top),
-        sh = sphere(0.2, ro, -0.36, 0.93, -0.16, 14);
-      sh.scale.set(1.05, 0.72, 0.7);
-      g.add(
-        h,
-        sh,
-        [-1, 1].map(k => [
-          tube(
-            [
-              [-0.36 + k * 0.17, 0.99, -0.13],
-              [-0.36 + k * 0.21, 0.99, 0.12],
-              [-0.36 + k * 0.13, 1.12, 0.33],
-            ],
-            0.045,
-            ro,
-            8,
-          ),
-          sphere(0.045, mat(WHO[driver].skin || '#e0b08a'), -0.36 + k * 0.125, 1.14, 0.36, 8),
-        ]),
-      );
-    }
+    if (driver) g.add(conductor(driver));
     g.add(
       [-1, 1].map(k => [
         box(0.012, 0.5, 0.018, C.dark, k * (W / 2 + 0.002), 0.44, 0.62),
@@ -1469,9 +1545,20 @@ export const cow = i => {
   );
   if (i === 0) {
     // la que manda lleva el cencerro
-    const a = at(torus(0.172, 0.02, mat('#9a3a2c', 0.8)), 0, 0.075, 0.17, 1.12);
-    a.scale.set(0.86, 1.4, 1.34);
-    cuello.add(a, cyl(0.045, 0.07, 0.12, M.brass, 0, -0.21, 0.27, 14), sphere(0.02, M.black, 0, -0.215, 0.27, 8));
+    // la correa se ciñe al cuello: el mismo contorno, un dedo más ancho
+    const a = bulto(
+      [
+        [0.225, 0.103, 0.11, 0.15],
+        [0.227, 0.104, 0.134, 0.182],
+        [0.25, 0.117, 0.131, 0.177],
+        [0.275, 0.13, 0.127, 0.171],
+        [0.277, 0.131, 0.1, 0.14],
+      ],
+      () => '#9a3a2c',
+      12,
+      26,
+    );
+    cuello.add(a, cyl(0.045, 0.07, 0.12, M.brass, 0, -0.175, 0.262, 14), sphere(0.02, M.black, 0, -0.18, 0.262, 8));
   }
   giro(testa, 0, 0.23, 0.4);
   cuello.add(testa);
@@ -1603,6 +1690,129 @@ export const sheep = (i = 0) => {
   const rabo = giro(group(giro(vellon(0.05, 0.11, 0.05, 5, ...lana), 0, -0.07, 0)), 0, 0.74, -0.5);
   return anda(group(cuerpo, patas, cuello, rabo), { patas, cuello, testa, rabo, gira: 1.55, cabeza: [0.22, -0.35] });
 };
+/** Silo de grano: chapa ondulada en anillos sobre patas, tolva abajo, techo cónico con su tapa, escalera y tubo de carga. */
+export function silo(x, y, z) {
+  const R = 1.6,
+    y0 = 2.35,
+    y1 = 6.6,
+    ch = mat('#c3c9cf', 0.42, 0.55),
+    os = mat('#8d959d', 0.5, 0.5),
+    ro = mat('#b4bbc2', 0.45, 0.55),
+    P = [[0.16, 0.95]];
+  P.push([0.2, 1.0], [R - 0.02, y0]);
+  // ondas de la chapa
+  const n = 34;
+  for (let i = 0; i <= n; i++) P.push([R + (i % 2 ? 0.035 : 0), y0 + ((y1 - y0) * i) / n]);
+  const cu = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        P.map(p => new THREE.Vector2(...p)),
+        36,
+      ),
+      ch,
+    ),
+    te = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        [
+          [R + 0.14, y1 - 0.04],
+          [R + 0.14, y1 + 0.02],
+          [0.34, y1 + 0.98],
+          [0.34, y1 + 1.12],
+          [0.4, y1 + 1.14],
+          [0.3, y1 + 1.24],
+          [0, y1 + 1.28],
+        ].map(p => new THREE.Vector2(...p)),
+        36,
+      ),
+      ro,
+    );
+  cu.castShadow = te.castShadow = cu.receiveShadow = te.receiveShadow = true;
+  te.material.side = THREE.DoubleSide;
+  const g = group(
+    cu,
+    te,
+    // nervios del techo y juntas de la chapa
+    Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * tau;
+      return tube(
+        [
+          [Math.cos(a) * (R + 0.12), y1 + 0.03, Math.sin(a) * (R + 0.12)],
+          [Math.cos(a) * 0.36, y1 + 0.99, Math.sin(a) * 0.36],
+        ],
+        0.022,
+        os,
+        1,
+      );
+    }),
+    [y0, y0 + 1.42, y0 + 2.84].map(h => cyl(R + 0.05, R + 0.05, 0.07, os, 0, h, 0, 36)),
+    // patas arriostradas
+    Array.from({ length: 6 }, (_, i) => {
+      const a = ((i + 0.5) / 6) * tau,
+        b = a + tau / 6,
+        p = (q, h) => [Math.cos(q) * (R - 0.02), h, Math.sin(q) * (R - 0.02)];
+      return [
+        cyl(0.065, 0.065, y0 + 0.75, os, ...(q => [q[0] * 1.03, 0, q[2] * 1.03])(p(a, 0)), 10),
+        cyl(0.15, 0.15, 0.05, os, ...(q => [q[0] * 1.03, 0.14, q[2] * 1.03])(p(a, 0)), 10),
+        i === 2 ? null : tube([p(a, 0.3), p(b, y0 - 0.15)], 0.022, os, 1),
+        i === 2 ? null : tube([p(b, 0.3), p(a, y0 - 0.15)], 0.022, os, 1),
+      ];
+    }),
+    // boca de la tolva
+    cyl(0.17, 0.17, 0.2, os, 0, 0.8, 0, 14),
+    box(0.5, 0.04, 0.3, mat('#c7362c', 0.5), 0.12, 0.84, 0),
+    // tubo de carga, del suelo a la tapa
+    tube(
+      [
+        [-R - 0.42, 0.3, 0.5],
+        [-R - 0.42, y1 + 0.5, 0.5],
+        [-R - 0.2, y1 + 1.25, 0.34],
+        [-0.12, y1 + 1.3, 0],
+      ],
+      0.075,
+      ro,
+      26,
+    ),
+    rbox(0.42, 0.34, 0.42, os, -R - 0.42, 0.06, 0.5, 0.04),
+    [2.9, 4.6, 6.2].map(h => box(0.46, 0.04, 0.05, os, -R - 0.2, h, 0.45)),
+    // escalera con aros
+    [-0.2, 0.2].map(k => cyl(0.02, 0.02, y1 - 0.2, os, k, 0.3, R + 0.2, 6)),
+    Array.from({ length: 21 }, (_, i) =>
+      tube(
+        [
+          [-0.2, 0.5 + i * 0.29, R + 0.2],
+          [0.2, 0.5 + i * 0.29, R + 0.2],
+        ],
+        0.014,
+        os,
+        1,
+      ),
+    ),
+    [2.7, 3.7, 4.7, 5.7, 6.45].map(h =>
+      tube(
+        Array.from({ length: 9 }, (_, i) => {
+          const a = (i / 8) * Math.PI;
+          return [Math.cos(a) * 0.33, h, R + 0.2 + Math.sin(a) * 0.5];
+        }),
+        0.016,
+        os,
+        14,
+      ),
+    ),
+    [0.3, Math.PI / 2, Math.PI - 0.3].map(a =>
+      tube(
+        [
+          [Math.cos(a) * 0.33, 2.7, R + 0.2 + Math.sin(a) * 0.5],
+          [Math.cos(a) * 0.33, 6.45, R + 0.2 + Math.sin(a) * 0.5],
+        ],
+        0.012,
+        os,
+        1,
+      ),
+    ),
+  );
+  fuse(g);
+  g.position.set(x, y, z);
+  return g;
+}
 /** Tractor de los de toda la vida: capó estrecho, ruedas de tacos, asiento de chapa y arco de seguridad. */
 export function tractor() {
   const az = mat('#2f6fa8', 0.42),

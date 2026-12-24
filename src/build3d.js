@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { poster, clockFace } from './drawn.js';
 import { ground } from './terrain.js';
+import { flor } from './flores.js';
 import { mat, lbox as rbox, cyl, sphere, ltorus as torus, tube, group, canvasTex, glow, M } from './kit3d.js';
 export { rbox, cyl, sphere, torus, tube, group, canvasTex, glow, M };
 const V3 = THREE.Vector3,
@@ -255,13 +256,25 @@ export function gable(w, d, h, m, y, wall, over = 0.45) {
 export const planter = (x, z) =>
   group(
     box(1, 0.38, 0.45, C.wood, x, 0, z),
-    [-0.3, 0, 0.3].map(i => {
-      const o = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), i ? C.leaf2 : C.leaf);
-      o.position.set(x + i, 0.5, z);
+    box(0.9, 0.02, 0.36, col('#5b4030', 1), x, 0.375, z),
+    [-0.32, -0.02, 0.3].map((i, k) => {
+      const o = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), k % 2 ? C.leaf2 : C.leaf);
+      o.scale.set(1.05, 0.8, 0.9);
+      o.position.set(x + i, 0.44, z - 0.03);
       o.castShadow = true;
       return o;
     }),
-    [-0.32, 0.05, 0.34].map((i, k) => sphere(0.06, col(['#e25a6a', '#f2c14a', '#f4ead6'][k]), x + i, 0.68, z + 0.08, 6)),
+    // las flores nacen de la mata, no encima de ella
+    [-0.4, -0.27, -0.12, 0.03, 0.16, 0.29, 0.41].map((i, k) =>
+      flor(
+        [1, 0, 2][(k + Math.round(Math.abs(x) * 3)) % 3],
+        x + i,
+        0.41,
+        z + (k % 2 ? 0.09 : -0.02),
+        0.85 + (k % 3) * 0.13,
+        k * 1.7 + x,
+      ),
+    ),
   );
 export const bench = (x, z, r = 0) => {
   const g = group(

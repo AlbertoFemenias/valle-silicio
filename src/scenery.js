@@ -3,7 +3,7 @@ import { PUEBLO, ROTULO } from './config.js';
 import * as THREE from 'three';
 import { bake } from './kit3d.js';
 import { box, rbox, cyl, sphere, torus, tube, group, canvasTex, glow, M, C, col, tmat, sign, gable, bench } from './build3d.js';
-import { swanBoat, rowboat, person, fuse, tractor } from './models.js';
+import { swanBoat, rowboat, person, fuse, tractor, silo } from './models.js';
 import {
   X0,
   X1,
@@ -25,9 +25,10 @@ import {
   RAMPS,
   relieve,
 } from './terrain.js';
+import { florGeo } from './flores.js';
 import { mallaCalles, suelo } from './calles.js';
 import { waters as W0 } from './water.js';
-import { puenteTren, pasarela, tuneles, presa, torrente, sendero, corte, barrizal, glorieta, farero } from './obras.js';
+import { puenteTren, pasarela, tuneles, presa, torrente, sendero, corte, barrizal, glorieta, salidas, farero } from './obras.js';
 import { roadSign, arrows, paper, showcase } from './drawn.js';
 import { SPOTS, FUN, BUILDINGS } from './town.js';
 import { clamp, lerp } from './util.js';
@@ -82,6 +83,7 @@ export function terrainMesh(W) {
     if (k === 5) c.lerp(P.lawn, 0.6);
     return c;
   };
+  W.tierra = { mt, paint };
   const N = 40;
   for (let cx = X0; cx < X1; cx += N)
     for (let cz = Z0; cz < Z1; cz += 50) {
@@ -1013,7 +1015,7 @@ export function landmarks(W) {
     const rf = gable(11, 9, 3.4, tmat('shingle', '#5a5f68'), 5, red);
     rf.rotation.y = Math.PI / 2;
     g.add(cimiento(9.3, 11.3, x, z, r, y), cyl(1.85, 1.95, 3, C.stone, 7.4, -2.85, -2, 20));
-    g.add(rf, cyl(1.7, 1.7, 8.4, tmat('metal', '#c9ced4'), 7.4, 0, -2, 20), sphere(1.7, C.metal, 7.4, 8.4, -2, 18));
+    g.add(rf, silo(7.4, 0, -2));
     at(g, x, z, r, y);
     W.box(x, z, r, 4.6, 5.6, y + 8);
     cir(x + 2, z + 7.4, 1.9);
@@ -1272,6 +1274,7 @@ export function landmarks(W) {
   }
   barrizal(W);
   glorieta(W);
+  salidas(W);
   // fútbol
   {
     const y = ground(-24, 67.8);
@@ -1791,20 +1794,40 @@ export function forest(W) {
     0,
     45,
   );
-  const fc = ['#f2c14a', '#e25a6a', '#f4ead6', '#a98be0'];
-  inst(
-    new THREE.SphereGeometry(0.1, 6, 4),
-    new THREE.MeshStandardMaterial({ roughness: 0.8 }),
-    F.flatMap(([x, z, k]) =>
-      [0, 1, 2, 3].map(i => [x + Math.cos(i * 2.2) * 0.35 * (i ? 1 : 0), z + Math.sin(i * 2.2) * 0.35 * (i ? 1 : 0), k]),
-    ),
-    (o, j, [x, z, k]) => {
-      o.setMatrixAt(j, m4.compose(new V3(x, Y(x, z) + 0.24, z), q.identity(), new V3(1, 0.7, 1)));
-      o.setColorAt(j, cl.set(fc[k]));
+  // cada mata, de cinco a siete flores de la misma clase, cada una a su altura y mirando a su aire
+  const azf = (i, n) => {
+      const v = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453;
+      return v - Math.floor(v);
     },
-    0,
-    60,
-  );
+    mf = new THREE.MeshStandardMaterial({ roughness: 0.85, vertexColors: true, side: THREE.DoubleSide });
+  for (let k = 0; k < 4; k++)
+    inst(
+      florGeo(k),
+      mf,
+      F.flatMap(([x, z, t], i) =>
+        t === k
+          ? Array.from({ length: 5 + (i % 3) }, (_, j) => {
+              const a = j * 2.4 + i,
+                r = j ? 0.14 + 0.13 * Math.sqrt(j) + azf(i + j * 31, 1) * 0.1 : 0;
+              return [x + Math.cos(a) * r, z + Math.sin(a) * r];
+            })
+          : [],
+      ),
+      (o, j, [x, z]) => {
+        const u = azf(x * 9 + z, 2),
+          s = 0.75 + azf(x + z * 7, 3) * 0.55;
+        o.setMatrixAt(
+          j,
+          m4.compose(
+            new V3(x, Y(x, z), z),
+            q.setFromEuler(e.set((u - 0.5) * 0.4, u * 6.28, (azf(x, 4) - 0.5) * 0.4)),
+            new V3(s, s, s),
+          ),
+        );
+      },
+      0,
+      60,
+    );
   const T = W.TREES,
     P = T.filter(t => t[3] === 0),
     Rn = T.filter(t => t[3] !== 0);
