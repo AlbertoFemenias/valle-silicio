@@ -2017,6 +2017,9 @@ export function forest(W) {
     else if (r < 0.42 && noise(x * 2 + 80, z * 2) > 0.5) F.push([x, z, Math.floor(rn() * 4)]);
     else G.push([x, z]);
   }
+  // ni flores ni hierba encima de las piedras
+  for (const L of [F, G])
+    for (let i = L.length; i--;) if (Rk.some(([x, z, s]) => Math.hypot(L[i][0] - x, L[i][1] - z) < s + 0.55)) L.splice(i, 1);
   W.flowers = F;
   const m4 = new THREE.Matrix4(),
     q = new THREE.Quaternion(),

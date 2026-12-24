@@ -205,6 +205,8 @@ function tick(dt) {
 function draw() {
   pass.scene = where === 'bench' ? view.scene : world.scene;
   pass.camera = where === 'bench' ? view.camera : world.camera;
+  // en la mesa solo brillan las luces de verdad, no lo blanco bien iluminado
+  bloom.threshold = where === 'bench' ? 1.75 : 1.15;
   comp.render();
 }
 let fading = 0;

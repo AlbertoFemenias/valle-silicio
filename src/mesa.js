@@ -14,20 +14,20 @@ const VISTAS = {
   mostrador: {
     placa: [-1.4, 0],
     caja: true,
-    banco: [3.7, 1.55],
-    boton: [3.7, -1.6],
-    toma: [6.6, 1.6],
+    banco: [3.7, 2],
+    boton: [3.7, -1.7],
+    toma: [6.6, 2.2],
     piezas: [-6, 0],
     lim: [-6.4, 7.2, -4, 4],
   },
   placa: { placa: [0, 0], lim: [-4, 4, -3.6, 3.6] },
-  pedido: { lim: [-5, 5, -3.4, 3.4] },
+  pedido: { lim: [-5, 5, -3.6, 3.2] },
   caja: {
     placa: [-1.4, 0],
     caja: true,
-    banco: [3.7, 1.7],
-    boton: [3.7, -2],
-    toma: [6.6, 1.8],
+    banco: [3.7, 2.5],
+    boton: [3.7, -1.7],
+    toma: [6.6, 2.7],
     fuera: [-9.2, 0],
     piezas: [-6, 0],
     lim: [-5.2, 7.2, -4.8, 4.8],
@@ -35,21 +35,28 @@ const VISTAS = {
   cpu: { placa: [1.6, 0], piezas: [-3.6, 0], lim: [-5.6, 5.2, -3.6, 3.8] },
   disipador: {
     placa: [-0.2, 0],
-    banco: [5.4, 1.7],
-    boton: [5.4, -1.2],
-    toma: [5.4, -2.9],
+    banco: [5.4, 2.25],
+    boton: [4.75, -1.75],
+    toma: [6.25, -2.6],
     piezas: [-5.4, 0],
     lim: [-7, 7, -3.8, 3.8],
   },
   pines: {
     placa: [-0.2, 0],
-    banco: [5.4, 1.7],
-    boton: [5.4, -1.2],
-    toma: [5.4, -2.9],
+    banco: [5.4, 2.25],
+    boton: [4.75, -1.75],
+    toma: [6.25, -2.6],
     piezas: [-5.4, 0],
     lim: [-7, 7, -3.8, 3.8],
   },
-  gemelo: { placa: [-0.6, 0], banco: [5, 1.7], boton: [5, -1.2], toma: [5, -2.9], piezas: [-5, 0], lim: [-4.6, 6.6, -3.8, 3.8] },
+  gemelo: {
+    placa: [-0.6, 0],
+    banco: [5, 2.25],
+    boton: [4.35, -1.75],
+    toma: [5.85, -2.6],
+    piezas: [-5, 0],
+    lim: [-4.6, 6.6, -3.8, 3.8],
+  },
 };
 const DIR = [0, 0.9]; // giro e inclinación de partida (radianes)
 
@@ -127,8 +134,8 @@ export class Mesa {
       },
       { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping },
     );
-    w.repeat.set(3, 3);
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), new THREE.MeshStandardMaterial({ map: w, roughness: 0.62 }));
+    w.repeat.set(7.5, 7.5);
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(200, 150), new THREE.MeshStandardMaterial({ map: w, roughness: 0.62 }));
     t.rotation.x = -Math.PI / 2;
     t.position.y = -0.26;
     t.receiveShadow = true;
@@ -410,7 +417,7 @@ export class Mesa {
           alto = CATALOGO[D.modelo].alto > 80,
           de = alto
             ? [zc.x + 1.1, 1.2, zc.z + (k === 'CPU_FAN' ? -1.5 : 1.5)]
-            : [zc.x + 0.6, 0.7, zc.z + (k === 'CPU_FAN' ? -0.9 : 0.9)],
+            : [zc.x + 0.72, 1.2, zc.z + (k === 'CPU_FAN' ? -0.92 : 0.92)],
           m = P3.mazo([de, [(de[0] + x) / 2 + 0.15, 0.95, (de[2] + z) / 2], [x, 0.7, z], [x, 0.26, z]], 4, 0.022, [
             '#1b1f27',
             '#e0a52c',
@@ -426,11 +433,13 @@ export class Mesa {
     }
     // corriente
     if (V.banco) {
-      const f = P3.fuente(),
-        [fx, fz] = V.banco,
+      const [fx, fz] = V.banco,
+        zc = V.toma[1] > fz ? 0.3 : -0.9,
+        f = P3.fuente(zc),
         y = 0;
       f.position.set(fx, y, fz);
       this.root.add(f);
+      O.fuente = f;
       const [bx, bz] = V.boton,
         b = P3.boton();
       b.position.set(bx, y, bz);
@@ -459,7 +468,8 @@ export class Mesa {
       O.toma = [tx, tz];
       // cable de la clavija: se rehace al moverse
       O.cordon = new THREE.Mesh(new THREE.BufferGeometry(), P3.negro);
-      O.cordonA = [fx + 1.1, 0.5, fz + (tz > fz ? 0.3 : -0.9)];
+      O.cordonA = [fx + 1.55, 1.03, fz + zc];
+      this.root.add(box(0.42, 0.34, 0.5, P3.negro, fx + 1.76, 0.86, fz + zc, 0.05));
       // el cable sale mirando hacia la fuente
       T.cl.rotation.y = Math.atan2(O.cordonA[2] - tz, tx - O.cordonA[0]);
       this.root.add(O.cordon);
@@ -471,8 +481,9 @@ export class Mesa {
       O.mazos = group(
         P3.mazo(
           [
-            [fx - 1.3, 0.9, fz - 0.6],
-            [px + ax + 1.1, 1.15, fz - 1.4],
+            [fx - 1.55, 0.87, fz - 0.6],
+            [fx - 1.8, 0.88, fz - 0.62],
+            [px + ax + 0.95, 1.2, fz - 1.5],
             [px + ax + 0.75, 1.05, pz + az + 0.2],
             [px + ax, Y + 0.25, pz + az],
             [px + ax, Y - 0.1, pz + az],
@@ -483,8 +494,9 @@ export class Mesa {
         box(PLANO.ATX24.w * U + 0.03, 0.26, PLANO.ATX24.h * U + 0.03, P3.negro2, px + ax, Y - 0.02, pz + az, 0.03),
         P3.mazo(
           [
-            [fx - 1.3, 0.6, fz - 0.9],
-            [px + 3.75, 0.5, pz - 1.2],
+            [fx - 1.55, 0.57, fz - 1.12],
+            [fx - 1.8, 0.56, fz - 1.14],
+            [Math.min(px + 3.75, fx - 1.95), 0.5, pz - 1.2],
             [px + 3.6, 0.5, borde + 0.25],
             [px + 2.4, 0.45, borde],
             [px + ex + 1, 0.45, borde],
@@ -503,21 +515,19 @@ export class Mesa {
   /** Las cinco piezas de Margarita, expuestas. */
   pedido(L) {
     const g = group();
-    const pl = P3.placa('placa-b650m');
-    pl.scale.setScalar(0.5);
-    pl.position.set(-3.3, 0, 0.2);
-    pl.partes.palanca.visible = true;
-    const m = P3.memoria('ddr4-16');
-    m.rotation.z = Math.PI / 2;
-    m.position.set(2.3, 0.06, 0.4);
-    const c = P3.procesador('cpu-7600');
-    c.position.set(1.6, 0, 2.3);
-    const d = P3.disipador('disi-darkrock');
-    d.scale.setScalar(0.62);
-    d.position.set(4, 0, 0.2);
-    const cj = group(box(2, 1.7, 2.2, mat('#5a606a', 0.7)), box(1.7, 1.3, 0.04, mat('#2a2f38', 0.4), 0, 0.2, 1.1));
-    cj.position.set(0.2, 0, -0.6);
-    g.add(pl, m, c, d, cj);
+    // todo a la misma escala: la memoria no puede salir más larga que la placa
+    const E = 0.56,
+      pon = (o, x, y, z) => {
+        o.scale.setScalar(E);
+        o.position.set(x, y, z);
+        g.add(o);
+        return o;
+      };
+    pon(P3.placa('placa-b650m'), -3, 0, 0.9).partes.palanca.visible = true;
+    pon(P3.memoria('ddr4-16'), 0.2, 0.04, 1.6).rotation.z = Math.PI / 2;
+    pon(P3.procesador('cpu-7600'), 1.75, 0, 2.2);
+    pon(P3.disipador('disi-darkrock'), 3.7, 0, 1.5);
+    pon(P3.torreNR200(), 1.1, 0, -2.2);
     this.root.add(g);
   }
 
@@ -1131,6 +1141,8 @@ export class Mesa {
     }
     // corriente
     if (O.boton) {
+      O.vf = lerp(O.vf || 0, on ? 9 : 0, k * 0.12);
+      O.fuente.aspas.rotation.y += O.vf * dt;
       O.boton.luz.emissiveIntensity = lerp(O.boton.luz.emissiveIntensity, on ? 3 : e.enchufado ? 0.35 : 0, k);
       const [tx, tz] = O.toma,
         f = e.enchufado ? 0 : 1;
@@ -1150,7 +1162,9 @@ export class Mesa {
         O.cordon.geometry = new THREE.TubeGeometry(
           new THREE.CatmullRomCurve3([
             new V3(ax, ay, az),
-            new V3(ax + 0.35, 0.06, lerp(az, E.z, 0.25) + 0.12),
+            new V3(ax + 0.42, ay, az),
+            new V3(ax + 0.72, ay - 0.45, lerp(az, E.z, 0.08)),
+            new V3(ax + 0.62, 0.02, lerp(az, E.z, 0.3) + 0.12),
             new V3(lerp(ax, E.x, 0.6) + u.z * 0.16, -0.12, lerp(az, E.z, 0.6) - u.x * 0.16),
             E.clone()
               .addScaledVector(u, Math.min(0.4, L * 0.25))

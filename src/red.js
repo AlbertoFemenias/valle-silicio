@@ -1,7 +1,7 @@
 // La red de calles como una sola pieza. En vez de una cinta por calle, se calcula a qué distancia está cada punto del borde de todas a la vez:
 // así los cruces salen unidos y con las esquinas redondeadas. Sin dibujo: también corre en las pruebas.
 import { clamp, lerp } from './util.js';
-import { ROADS, RAIL, FONDO, X0, X1, Z0, Z1, land, piso, kindAt } from './terrain.js';
+import { ROADS, RAIL, RIVER, FONDO, X0, X1, Z0, Z1, land, piso, kindAt } from './terrain.js';
 
 export const sm = (a, b, x) => {
   const t = clamp((x - a) / (b - a));
@@ -210,8 +210,9 @@ export function asienta() {
       if (dentro) {
         const t = c.y - 0.16;
         piso(x, z, Math.min(h, t) < t - 0.5 && k === 0 ? h : t, c.a < 0 ? c.y + 0.05 : c.y + 0.13, pq < 0.8 ? 5 : 0);
-      } else if (h < c.y - 0.03 && h > c.y - 0.6) {
-        const t = Math.min(c.y - 0.03, h + 0.22 * (1 - sm(1.6, 4.5, Math.min(c.a, c.e))));
+      } else if (h < c.y - 0.03 && h > c.y - 1.3 && !RIVER.S.some(p => Math.hypot(p.x - x, p.z - z) < 7)) {
+        // si la hierba queda más baja, sube en rampa hasta el canto: nada de escalón ni zanja junto a la calzada
+        const t = lerp(c.y - 0.03, h, sm(0.5, 4.5, Math.min(c.a, c.e)));
         piso(x, z, t, t);
       }
     }

@@ -493,6 +493,20 @@ export class World {
           box(1.6, 2.3, 0.12, C.metal, 0, 0, 1.52),
           [0, 1, 2, 3].map(i => box(1.3, 0.08, 0.08, C.dark, 0, 1.5 + i * 0.17, 1.6)),
           warn(0.72, 1.28, 1.85, 1.53),
+          // por detrás y a los lados también es una caseta: zócalo, rejillas de ventilación, aisladores y la bajada del cable
+          box(3.72, 0.9, 3.12, C.curb, 0, -0.9, 0, 0),
+          [-1, 1].map(k => [
+            box(0.04, 0.9, 1.5, C.dark, k * 1.8, 1.5, 0),
+            [0, 1, 2, 3, 4].map(i => box(0.12, 0.05, 1.4, C.metal, k * 1.86, 1.58 + i * 0.17, 0)),
+          ]),
+          box(1.9, 0.8, 0.04, C.dark, 0, 1.6, -1.5),
+          [0, 1, 2, 3].map(i => box(1.8, 0.05, 0.12, C.metal, 0, 1.68 + i * 0.19, -1.56)),
+          (o => ((o.rotation.y = Math.PI), o))(warn(0.5, -1.35, 1.75, -1.53)),
+          [-1, 0, 1].map(k => [
+            cyl(0.07, 0.1, 0.3, C.white, k * 0.6, 3.24, 0, 10),
+            cyl(0.13, 0.13, 0.05, C.white, k * 0.6, 3.34, 0, 10),
+          ]),
+          box(0.09, 3, 0.09, C.metal, 1.5, 0, -1.55),
         ),
         s.x,
         s.z,

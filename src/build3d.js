@@ -450,7 +450,7 @@ export function building(b, W, W2 = W) {
   // locales: escaparates, puerta, cornisa y rótulo
   const flat = !['cinema', 'gas', 'diner', 'school', 'garage', 'station'].includes(b.kind),
     dx = b.kind === 'garage' ? w * 0.36 : flat ? (b.two ? w * 0.3 : w * 0.28) : 0;
-  if (b.kind !== 'gas' && b.kind !== 'station') add(box(w + 0.3, 0.25, d + 0.3, C.trim, 0, h, -d / 2));
+  if (!['gas', 'station', 'diner'].includes(b.kind)) add(box(w + 0.3, 0.25, d + 0.3, C.trim, 0, h, -d / 2));
   add(box(w + 0.1, 1.6, d + 0.1, C.stone, 0, -1.58, -d / 2));
   add(box(w + 0.02, 0.5, 0.14, C.stone, 0, 0, F));
   if (flat && b.kind !== 'bank') {

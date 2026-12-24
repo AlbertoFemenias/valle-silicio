@@ -405,7 +405,16 @@ export class Life {
         o.castShadow = true;
       });
       S.add(g);
-      this.cows.push({ g, c, r: c ? 0.75 : 0.5, x: 74 + (i % 4) * 2.7, z: 29 + Math.floor(i / 4) * 5, a: i, w: i, v: 0 });
+      this.cows.push({
+        g,
+        c,
+        r: c ? 0.75 : 0.5,
+        x: 73.6 + (i % 4) * 2.9 + (c ? 0 : 1.5),
+        z: 28.6 + (c ? 0 : 5) + ((i * 3) % 4) * 0.8,
+        a: i * 1.7,
+        w: i,
+        v: 0,
+      });
     }
     this.ducks = [];
     for (let i = 0; i < 11; i++) {

@@ -758,7 +758,6 @@ export function corte(W) {
   o.material.side = THREE.DoubleSide;
   W.put(o, NIEVE.x, NIEVE.z);
   for (const [dx, dz, e] of [
-    [2.9, -2.1, 0.5],
     [3.1, 2.6, 0.42],
     [2.7, -3, 0.5],
   ]) {
