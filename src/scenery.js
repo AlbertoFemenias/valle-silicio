@@ -218,23 +218,55 @@ export function rails(W) {
     strip(W, S, k * 0.72 - 0.05, k * 0.72 - 0.051, 0.2, K.rail, { ...o, db: -0.16 });
     strip(W, S, k * 0.72 + 0.05, k * 0.72 + 0.051, 0.2, K.rail, { ...o, db: -0.16 });
   }
-  // en los pasos a nivel, tablones entre los carriles y por fuera
-  const liso = i => !(cross(i, S[i]) && !o.skip(i, S[i]) && cross((i + 1) % n, S[(i + 1) % n]));
-  for (const [a, b] of [
-    [-0.62, 0.62],
-    [-1.55, -0.82],
-    [0.82, 1.55],
-  ]) {
-    strip(W, S, a, b, 0.15, K.plank, { closed: true, skip: liso });
-    for (const [q, e] of [
-      [a, -0.12],
-      [b, 0.12],
-    ])
-      strip(W, S, Math.min(q, q + e), Math.max(q, q + e), 0.15, K.plank, {
-        closed: true,
-        skip: liso,
-        [e < 0 ? 'da' : 'db']: -0.2,
-      });
+  // en los pasos a nivel, un tablero de goma negra entre los carriles y por fuera, con su bordillo y una rampa de asfalto
+  const enPaso = i => cross(i, S[i]) && !o.skip(i, S[i]) && cross((i + 1) % n, S[(i + 1) % n]),
+    liso = i => !enPaso(i),
+    goma = col('#4a4c51', 0.92),
+    canto = col('#c9c3b4', 0.85),
+    asf = C.road,
+    // la rampa, solo en la calzada: en la acera y la hierba no pinta nada
+    enCalle = i => {
+      const q = nearestRoad(S[i].x, S[i].z);
+      return q.d < q.r.w - 0.3;
+    },
+    junta = col('#2c2d31', 0.95);
+  strip(W, S, -0.6, 0.6, 0.175, goma, { closed: true, skip: liso });
+  for (const k of [-1, 1]) {
+    const tira = (a, b, y, m, op = {}) =>
+      strip(W, S, Math.min(k * a, k * b), Math.max(k * a, k * b), y, m, { closed: true, skip: liso, ...op });
+    // hueco por donde pasa la pestaña de la rueda
+    tira(0.6, 0.67, 0.175, junta, { [k < 0 ? 'da' : 'db']: -0.09 });
+    tira(0.77, 0.84, 0.175, junta, { [k < 0 ? 'db' : 'da']: -0.09 });
+    tira(0.84, 1.5, 0.175, goma);
+    tira(1.5, 1.64, 0.182, canto);
+    tira(1.64, 2.5, 0.18, asf, { [k < 0 ? 'da' : 'db']: -0.2, skip: i => liso(i) || !enCalle(i) || !enCalle((i + 1) % n) });
+  }
+  // juntas entre las placas
+  {
+    const J = [];
+    let l = 0;
+    S.forEach((p, i) => {
+      const q = S[(i + 1) % n],
+        d = Math.hypot(q.x - p.x, q.z - p.z);
+      if (!enPaso(i)) return void (l = 0);
+      for (let t = 0.6 - (l % 0.6); t < d; t += 0.6)
+        J.push([lerp(p.x, q.x, t / d), lerp(p.y, q.y, t / d), lerp(p.z, q.z, t / d), Math.atan2(p.tx, p.tz)]);
+      l += d;
+    });
+    for (const [x0, w] of [
+      [0, 1.2],
+      [-1.17, 0.66],
+      [1.17, 0.66],
+    ]) {
+      const m = new THREE.InstancedMesh(new THREE.BoxGeometry(w, 0.012, 0.03).translate(x0, 0.172, 0), junta, J.length),
+        M = new THREE.Matrix4(),
+        Q = new THREE.Quaternion();
+      J.forEach(([x, y, z, r], i) =>
+        m.setMatrixAt(i, M.compose(new V3(x, y, z), Q.setFromAxisAngle(new V3(0, 1, 0), r), new V3(1, 1, 1))),
+      );
+      m.receiveShadow = true;
+      W.scene.add(m);
+    }
   }
   const T = [];
   S.forEach((p, i) => {
@@ -280,6 +312,177 @@ const letter = (t, h, c) => {
   }
   return g;
 };
+/** Señal de paso a nivel: mástil con el aspa, dos focos con visera, campana, armario y la barrera con su contrapeso. */
+function pasoNivel(w) {
+  const gris = col('#aab0b6', 0.45, 0.35),
+    osc = col('#23262c', 0.6),
+    rojo = col('#c7302a', 0.5),
+    blanco = col('#f4f2ec', 0.55),
+    hor = col('#b5afa2', 0.95);
+  // brazo del aspa: punta en flecha, fondo rojo y franja blanca encima
+  const pala = (L, an, g, z, m) => {
+      const s = new THREE.Shape(),
+        h = an / 2;
+      s.moveTo(-L + h, -h);
+      s.lineTo(L - h, -h);
+      s.lineTo(L, 0);
+      s.lineTo(L - h, h);
+      s.lineTo(-L + h, h);
+      s.lineTo(-L, 0);
+      const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: g, bevelEnabled: false }), m);
+      o.position.z = z;
+      return o;
+    },
+    aspa = group(
+      [0.52, -0.52].map((r, i) => {
+        const g = group(
+          pala(0.625, 0.175, 0.012, i * 0.03 - 0.013, gris),
+          pala(0.62, 0.17, 0.022, i * 0.03, rojo),
+          pala(0.545, 0.105, 0.026, i * 0.03 + 0.001, blanco),
+        );
+        g.rotation.z = r;
+        return g;
+      }),
+    );
+  aspa.position.set(0, 2.92, 0.065);
+  const foco = x => [
+    cyl(0.135, 0.135, 0.05, osc, x, 2.27, 0.1, 22, 'z'),
+    // visera: media caña por encima del foco
+    (() => {
+      const m = osc.clone();
+      m.side = THREE.DoubleSide;
+      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.125, 0.2, 20, 1, true, -1.75, 3.5), m);
+      v.rotation.x = Math.PI / 2;
+      v.rotation.y = Math.PI;
+      const g = group(v);
+      g.position.set(x, 2.27, 0.2);
+      return g;
+    })(),
+  ];
+  const fijo = group(
+    rbox(0.62, 0.22, 0.86, hor, 0, -0.08, 0.16, 0.03),
+    cyl(0.12, 0.12, 0.05, osc, 0, 0.14, 0, 16),
+    [0, 1, 2, 3].map(i =>
+      cyl(0.018, 0.018, 0.05, gris, Math.sin(i * 1.571 + 0.785) * 0.095, 0.17, Math.cos(i * 1.571 + 0.785) * 0.095, 6),
+    ),
+    cyl(0.052, 0.062, 3.2, gris, 0, 0.14, 0, 14),
+    cyl(0.058, 0.03, 0.05, gris, 0, 3.34, 0, 14),
+    aspa,
+    rbox(0.09, 0.3, 0.07, gris, 0, 2.77, 0.045, 0.01),
+    // tablero de los focos, con ribete blanco
+    rbox(0.86, 0.42, 0.045, blanco, 0, 2.06, 0.052, 0.09),
+    rbox(0.8, 0.36, 0.045, osc, 0, 2.09, 0.062, 0.08),
+    foco(-0.21),
+    foco(0.21),
+    // campana
+    cyl(0.03, 0.11, 0.08, gris, 0, 3.42, 0, 18),
+    sphere(0.024, gris, 0, 3.51, 0, 8),
+    // cartelito con el número del paso
+    rbox(0.34, 0.2, 0.02, col('#1f5f9e', 0.6), 0, 1.6, 0.065, 0.02),
+    rbox(0.24, 0.03, 0.006, blanco, 0, 1.71, 0.076, 0.002),
+    rbox(0.18, 0.03, 0.006, blanco, 0, 1.65, 0.076, 0.002),
+    // máquina de la barrera
+    rbox(0.32, 0.84, 0.3, gris, 0, 0.14, 0.32, 0.03),
+    rbox(0.36, 0.05, 0.34, col('#8d949b', 0.45, 0.35), 0, 0.97, 0.32, 0.02),
+    rbox(0.24, 0.5, 0.012, col('#969da4', 0.5, 0.3), 0, 0.28, 0.473, 0.01),
+    [0, 1, 2].map(i => rbox(0.16, 0.012, 0.008, osc, 0, 0.62 + i * 0.035, 0.479, 0.002)),
+    cyl(0.012, 0.012, 0.02, osc, 0.08, 0.5, 0.482, 8, 'z'),
+  );
+  // armario de mandos, al lado
+  const arm2 = group(
+    rbox(0.62, 0.1, 0.42, hor, 0, 0, 0, 0.02),
+    rbox(0.56, 0.98, 0.36, gris, 0, 0.1, 0, 0.02),
+    rbox(0.64, 0.05, 0.44, col('#8d949b', 0.45, 0.35), 0, 1.07, 0, 0.015),
+    box(0.012, 0.86, 0.008, osc, 0, 0.16, 0.182),
+    [-0.14, 0.14].map(x => [0, 1, 2, 3].map(i => box(0.17, 0.012, 0.01, osc, x, 0.84 + i * 0.035, 0.182))),
+    rbox(0.02, 0.09, 0.02, osc, 0.04, 0.55, 0.19, 0.006),
+  );
+  arm2.position.set(0.95, 0, -0.35);
+  fijo.add(arm2);
+  const luces = new THREE.Group(),
+    L = [-0.21, 0.21].map(x => {
+      const m = glow('#ff2a1a', 0);
+      m.color.set('#6e1511');
+      m.roughness = 0.25;
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), m);
+      o.rotation.x = Math.PI / 2;
+      o.scale.y = 0.35;
+      o.position.set(x, 2.27, 0.125);
+      luces.add(o);
+      return m;
+    });
+  // barrera: tubo que se afina, a franjas, con la luz de la punta y el contrapeso detrás
+  const LG = w * 1.12,
+    tr = 9,
+    ra = i => 0.052 - 0.022 * (i / tr),
+    arm = group(
+      Array.from({ length: tr }, (_, i) =>
+        cyl(ra(i + 1), ra(i), LG / tr, i % 2 ? rojo : blanco, 0.16 + ((i + 0.5) * LG) / tr, 0, 0, 12, 'x'),
+      ),
+      [0.28, 0.55, 0.82].map(t => rbox(0.05, 0.05, 0.012, col('#ff5a3a', 0.25), 0.16 + LG * t, -0.025, 0.045, 0.008)),
+      sphere(0.036, col('#ff5a3a', 0.25), 0.18 + LG, 0, 0, 10),
+      cyl(0.085, 0.085, 0.36, osc, 0, 0, 0, 18, 'z'),
+      [-1, 1].map(s => [
+        rbox(0.5, 0.07, 0.02, gris, -0.13, -0.035, s * 0.185, 0.01),
+        rbox(0.2, 0.24, 0.07, osc, -0.36, -0.12, s * 0.23, 0.02),
+      ]),
+    );
+  for (const c of [arm]) fuse(c, true);
+  arm.traverse(o => (o.castShadow = true));
+  return { fijo, luces, L, arm };
+}
+/** Lo que va pintado en el suelo antes de las vías: línea de detención y aspa. */
+function pintaPaso(W, r, i0, k, lejos) {
+  const N = r.S.length,
+    PASO = Math.hypot(r.S[1].x - r.S[0].x, r.S[1].z - r.S[0].z), // metros entre muestra y muestra
+    m = new THREE.MeshStandardMaterial({
+      color: '#efece2',
+      roughness: 0.9,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+    }),
+    P = [],
+    I = [],
+    // u: metros a lo largo desde el paso · v: metros desde el eje, hacia el lado de quien llega
+    pt = (u, v) => {
+      const f = clamp(i0 + (k * u) / PASO, 0, N - 1.001),
+        a = r.S[Math.floor(f)],
+        b = r.S[Math.floor(f) + 1],
+        t = f - Math.floor(f),
+        x = lerp(a.x, b.x, t) + a.tz * v * k,
+        z = lerp(a.z, b.z, t) - a.tx * v * k;
+      P.push(x, ground(x, z) + 0.035, z);
+      return P.length / 3 - 1;
+    },
+    banda = (u0, v0, u1, v1, an, n) => {
+      const l = Math.hypot(u1 - u0, v1 - v0),
+        nu = (-(v1 - v0) / l) * (an / 2),
+        nv = ((u1 - u0) / l) * (an / 2);
+      for (let j = 0; j <= n; j++) {
+        const t = j / n,
+          u = lerp(u0, u1, t),
+          v = lerp(v0, v1, t),
+          a = pt(u + nu, v + nv);
+        pt(u, v);
+        pt(u - nu, v - nv);
+        if (j) for (const e of [0, 1]) I.push(a - 3 + e, a - 2 + e, a + e, a - 2 + e, a + 1 + e, a + e);
+      }
+    };
+  const d = lejos * PASO;
+  banda(d - 0.4, 0.15, d - 0.4, r.w - 0.2, 0.32, 8);
+  if (N * PASO > 20) {
+    banda(d + 2.2, 0.45, d + 5, r.w - 0.5, 0.14, 12);
+    banda(d + 2.2, r.w - 0.5, d + 5, 0.45, 0.14, 12);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  const o = new THREE.Mesh(g, m);
+  o.receiveShadow = true;
+  W.scene.add(o);
+}
 export function landmarks(W) {
   const S = W.scene,
     put = W.put,
@@ -796,21 +999,28 @@ export function landmarks(W) {
   at(bench(0, 0), 47.6, 95.8, Math.PI, 1.5);
   cir(45, 95.8, 0.6);
   cir(47.6, 95.8, 0.6);
-  // pesca
+  // pesca: noray, nevera con hielo, cubo y una caja de aparejos
   at(
     group(
-      cyl(0.32, 0.32, 0.8, C.wood, -0.9, 0, 0.8, 12),
-      box(0.7, 0.4, 0.5, K.blue, 0.8, 0, 0.9),
+      cyl(0.13, 0.15, 0.5, C.wood, -0.95, 0, 0.95, 12),
+      cyl(0.17, 0.17, 0.06, C.wood, -0.95, 0.46, 0.95, 12),
+      rbox(0.62, 0.34, 0.4, K.blue, 0.95, 0, 0.55, 0.05),
+      rbox(0.66, 0.09, 0.44, C.white, 0.95, 0.33, 0.55, 0.035),
       tube(
         [
-          [1.1, 0, 0.2],
-          [1.3, 1.3, 1],
-          [1.4, 1.9, 2.2],
+          [0.66, 0.3, 0.55],
+          [0.72, 0.56, 0.55],
+          [1.18, 0.56, 0.55],
+          [1.24, 0.3, 0.55],
         ],
-        0.025,
-        C.wood,
-        6,
+        0.012,
+        C.metal,
+        12,
       ),
+      cyl(0.15, 0.115, 0.28, C.metal, 0.92, 0, -0.05, 18),
+      cyl(0.135, 0.135, 0.01, col('#3f7f97', 0.15), 0.92, 0.22, -0.05, 18),
+      rbox(0.4, 0.14, 0.24, K.red, 0.9, 0, -0.55, 0.02),
+      rbox(0.12, 0.025, 0.03, C.dark, 0.9, 0.14, -0.55, 0.01),
     ),
     4,
     87,
@@ -1585,43 +1795,20 @@ export function landmarks(W) {
         sx = q.x + q.tz * w * k,
         sz = q.z - q.tx * w * k,
         y = q.y;
-      const yaw = Math.atan2(q.tx * k, q.tz * k);
-      at(
-        group(
-          cyl(0.09, 0.11, 3, C.white, 0, 0, 0, 8),
-          (() => {
-            const a = box(1.3, 0.16, 0.05, C.white, 0, 0, 0),
-              b = box(1.3, 0.16, 0.05, C.white, 0, 0, 0.02),
-              g = group(group(a), group(b));
-            g.children[0].rotation.z = 0.7;
-            g.children[1].rotation.z = -0.7;
-            g.position.set(0, 2.75, 0.1);
-            return g;
-          })(),
-          box(0.8, 0.3, 0.12, C.dark, 0, 2, 0.08),
-        ),
-        sx,
-        sz,
-        yaw,
-        y,
-      );
-      cir(sx, sz, 0.3);
-      const L = [-0.24, 0.24].map(e => {
-          const m = glow('#ff2a1a', 0),
-            o = sphere(0.11, m, sx + Math.cos(yaw) * e, y + 2.15, sz - Math.sin(yaw) * e, 10);
-          o.position.x += Math.sin(yaw) * 0.16;
-          o.position.z += Math.cos(yaw) * 0.16;
-          S.add(o);
-          return m;
-        }),
-        arm = group(
-          box(r.w * 1.9, 0.12, 0.08, C.white, r.w * 0.95, -0.06, 0),
-          [0, 1, 2].map(i => box(r.w * 0.3, 0.14, 0.1, K.red, r.w * (0.25 + i * 0.6), -0.07, 0)),
-        ),
+      const yaw = Math.atan2(q.tx * k, q.tz * k),
+        P = pasoNivel(r.w);
+      at(P.fijo, sx, sz, yaw, y);
+      cir(sx, sz, 0.42);
+      P.luces.position.set(sx, y, sz);
+      P.luces.rotation.y = yaw;
+      S.add(P.luces);
+      const { arm, L } = P,
         hold = group(arm);
-      hold.position.set(sx, y + 1, sz);
-      hold.rotation.y = yaw + (k > 0 ? Math.PI : Math.PI);
+      hold.position.set(sx + Math.sin(yaw) * 0.3, y + 0.92, sz + Math.cos(yaw) * 0.3);
+      hold.rotation.y = yaw + Math.PI;
       S.add(hold);
+      // línea de detención y aspa pintada en el carril
+      if (r.kind !== 'dirt') pintaPaso(W, r, n.i, k, 5);
       W.gates.push({ arm, L, x: p.x, z: p.z, k: 1, hx: q.x, hz: q.z });
     }
   }

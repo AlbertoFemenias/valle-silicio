@@ -10,7 +10,7 @@ import { Lab, MARGEN } from './lab.js';
 import { Mesa } from './mesa.js';
 import { World } from './world.js';
 import { escena } from './escena.js';
-import { portraits } from './bust.js';
+import { portraits, bodegon } from './gente.js';
 import { TOMAS } from './tomas.js';
 import { LEVELS, CHAPTERS, CAPS, PRONTO, JUEGOS, CAST, CONOCES } from './levels.js';
 import { CHATS } from './extras.js';
@@ -32,7 +32,7 @@ import { JOBS } from './jobs.js';
 import { nameOf, shortOf, routeTo, FUN } from './town.js';
 import * as TR from './terrain.js';
 import { land, RIVER } from './terrain.js';
-import { ACH, makeFun } from './fun.js';
+import { ACH, RACES, makeFun } from './fun.js';
 import { makeJuegos } from './juegos.js';
 import * as MD from './models.js';
 import * as map from './map.js';
@@ -2107,6 +2107,8 @@ async function epilogue(l) {
     $('#toast')?.remove();
   });
   await talk(l.end);
+  if (l.id === '2.3' && !(l.id in save.done))
+    toast('Ya tienes caña. En el embarcadero de pesca, pasado el muelle, puedes estrenarla cuando quieras.', null, false, 9000);
 }
 /** Para seguir por cuenta propia: qué escribir en un buscador. */
 const masWeb = l =>
@@ -2514,6 +2516,8 @@ function tamano() {
   snd.setOn(save.snd);
   snd.setMusic(save.mus);
   FACE = portraits(R, env);
+  const gorros = new Map(),
+    fotoGorro = v => gorros.get(v) || gorros.set(v, bodegon(R, env, world.sombrero(v))).get(v);
   world = new World(env, gl);
   escena(world);
   view = new Mesa(env, gl, CB);
@@ -2569,6 +2573,8 @@ function tamano() {
       t.innerHTML = h;
       return t.content.firstElementChild;
     },
+    cara: w => FACE[w],
+    fotoGorro,
     refresh: () => {
       if ($('#hub') && where === 'world') {
         near(null);
@@ -2624,6 +2630,7 @@ function tamano() {
   fotoMapa();
   window.__cdw = {
     ART,
+    RACES,
     averia,
     rng,
     ACH,

@@ -2,7 +2,7 @@
 import { NIVELES1 } from './capitulos/c1.js';
 import { NIVELES2 } from './capitulos/c2.js';
 
-/** Ficha de cada vecino. El id es el de su muñeco (models.js), su retrato (bust.js) y su sitio (town.js): viene de la base y no se ve nunca.
+/** Ficha de cada vecino. El id es el de su muñeco (models.js), su cara (cabezas.js) y su sitio (town.js): viene de la base y no se ve nunca.
  *  hace: su afición · vive: dónde encontrarle · uno: lo que apuntas al conocerle · dos: lo que añades después de ayudarle (tras la misión «tras»). */
 export const CAST = {
   amparo: {

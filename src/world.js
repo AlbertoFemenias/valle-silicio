@@ -28,6 +28,7 @@ import {
 import { showcase, roadSign, warn } from './drawn.js';
 import { TOMAS } from './tomas.js';
 import { fuse, person, idle, car, hero, gato, FOLKS } from './models.js';
+import { detalle, alcanza, gorroDe } from './gente.js';
 import { BUILDINGS, SPOTS, FUN, PLAZA, layout, routeTo } from './town.js';
 import { ROADS, BOCAS, ground, land, water, onDeck, nearestRoad, enSendero } from './terrain.js';
 import { terrainMesh, roads, waters, rails, landmarks, forest } from './scenery.js';
@@ -832,71 +833,78 @@ export class World {
     const P = this.hero.parts,
       m = P.mats;
     m.co.color.set(o.jacket || '#e8912d');
-    m.hat.color.set(o.hatc || '#2f7f8c');
+    m.hat.color.set(o.hat?.startsWith('lana:') ? o.hat.slice(5) : '#2f7f8c');
+    m.bu.color.set(o.scarf || '#b5453c');
+    m.pk.color.set(o.pack || '#3c6a86');
+    m.pk2.color.copy(m.pk.color).multiplyScalar(0.66);
+    this.rides.mono.paint.color.set(o.board || '#c7362c');
+    this.sinGorro = o.hat === 'nada';
     m.hm.color.set(o.helmet || '#c7362c');
     P.jet.children.forEach(q => q.material?.userData.own && q.material.color.copy(m.hm.color));
     this.rides.bici.paint.color.set(o.bike || '#2f9fa8');
-    this.rides.moto.paint.color.set(o.bike || '#c7362c');
-    this.trailC = o.trail || null;
+    this.rides.moto.paint.color.set(o.moto || '#c7362c');
+    this.trailC = null;
     if (P.xhat) {
-      P.body.remove(P.xhat);
+      P.cabeza.remove(P.xhat);
       P.xhat = null;
     }
-    const y = 1.21,
-      z = -0.012,
-      mk = {
-        gorra: () => {
-          const r = col('#c7362c'),
-            o = new THREE.Mesh(new THREE.SphereGeometry(0.222, 20, 10, 0, tau, 0, 1.5), r);
-          o.position.set(0, 1.17, z);
-          return group(o, rbox(0.25, 0.022, 0.2, col('#a02a22'), 0, 1.19, 0.25, 0.01), sphere(0.02, C.white, 0, 1.395, z, 6));
-        },
-        vaquero: () =>
-          group(
-            cyl(0.38, 0.38, 0.025, C.wood, 0, y, z, 26),
-            cyl(0.15, 0.215, 0.2, C.wood, 0, y, z, 20),
-            torus(0.21, 0.018, col('#efb62c'), 0, y + 0.04, z),
-          ),
-        chistera: () =>
-          group(
-            cyl(0.31, 0.31, 0.022, C.dark, 0, y, z, 26),
-            cyl(0.205, 0.195, 0.36, C.dark, 0, y, z, 22),
-            cyl(0.2, 0.2, 0.055, col('#c7362c'), 0, y + 0.03, z, 22),
-          ),
-        obra: () => {
-          const m = col('#efb62c', 0.4),
-            o = new THREE.Mesh(new THREE.SphereGeometry(0.236, 22, 10, 0, tau, 0, 1.5), m);
-          o.position.set(0, 1.18, z);
-          return group(o, cyl(0.27, 0.27, 0.02, m, 0, 1.185, 0.02, 24), rbox(0.045, 0.03, 0.36, m, 0, 1.4, z, 0.012));
-        },
-        corona: () => {
-          const m = col('#e6b53c', 0.25, 0.9);
-          return group(
-            cyl(0.215, 0.205, 0.1, m, 0, y, z, 22),
-            [0, 1, 2, 3, 4, 5, 6].map(i => {
-              const a = (i / 7) * tau;
-              return [
-                cyl(0, 0.045, 0.12, m, Math.cos(a) * 0.19, y + 0.09, z + Math.sin(a) * 0.19, 6),
-                sphere(0.02, col(i % 2 ? '#c7362c' : '#58d7ff', 0.2), Math.cos(a) * 0.19, y + 0.22, z + Math.sin(a) * 0.19, 6),
-              ];
-            }),
-          );
-        },
-        bombilla: () =>
-          group(
-            torus(0.215, 0.022, C.dark, 0, 1.18, z),
-            cyl(0.05, 0.05, 0.1, C.metal, 0, 1.32, z, 12),
-            sphere(0.13, glow('#ffd77a', 2.2), 0, 1.52, z, 16),
-          ),
-      }[o.hat];
+    const mk = !o.hat || this.sinGorro || o.hat.startsWith('lana:') ? null : this.sombrero(o.hat);
     if (mk) {
-      P.xhat = mk();
+      P.xhat = mk;
       P.xhat.traverse(q => {
         q.castShadow = true;
       });
-      P.body.add(P.xhat);
+      P.cabeza.add(P.xhat);
     }
     this.hats();
+  }
+  /** Un gorro del bazar, suelto. */
+  sombrero(v) {
+    const y = 1.21,
+      z = -0.012;
+    if (!v || v.startsWith('lana:')) return gorroDe('lana', v ? v.slice(5) : '#2f7f8c');
+    if (v === 'corona') {
+      const m = col('#e6b53c', 0.25, 0.9),
+        g = group(
+          cyl(0.215, 0.205, 0.07, m, 0, y, z, 40),
+          torus(0.212, 0.012, m, 0, y + 0.004, z),
+          torus(0.218, 0.01, m, 0, y + 0.07, z),
+          [0, 1, 2, 3, 4, 5, 6, 7].map(i => {
+            const a = (i / 8) * tau;
+            return [
+              cyl(0.004, 0.05, 0.12, m, Math.cos(a) * 0.206, y + 0.06, z + Math.sin(a) * 0.206, 4),
+              sphere(0.02, col(i % 2 ? '#c7362c' : '#58d7ff', 0.2), Math.cos(a) * 0.206, y + 0.19, z + Math.sin(a) * 0.206, 10),
+              sphere(
+                0.014,
+                col(i % 2 ? '#58d7ff' : '#c7362c', 0.2),
+                Math.cos(a + 0.39) * 0.222,
+                y + 0.036,
+                z + Math.sin(a + 0.39) * 0.222,
+                8,
+              ),
+            ];
+          }),
+        );
+      g.traverse(o => o.isMesh && (o.material.side = 2));
+      return g;
+    }
+    if (v === 'bombilla')
+      return group(
+        tube(
+          Array.from({ length: 13 }, (_, i) => [
+            Math.cos((i / 12) * Math.PI) * 0.214,
+            1.13 + Math.sin((i / 12) * Math.PI) * 0.222,
+            z,
+          ]),
+          0.013,
+          C.dark,
+          30,
+        ),
+        [0, 1, 2].map(i => cyl(0.04 - i * 0.002, 0.038 - i * 0.002, 0.02, C.metal, 0, 1.352 + i * 0.021, z, 18)),
+        sphere(0.092, glow('#ffd77a', 2.2), 0, 1.5, z, 22),
+        cyl(0.066, 0.04, 0.07, glow('#ffd77a', 1.6), 0, 1.41, z, 20),
+      );
+    return gorroDe(v);
   }
   hats() {
     const P = this.hero.parts,
@@ -904,7 +912,7 @@ export class World {
     P.helmet.visible = this.me.ride === 'bici' || this.me.ride === 'mono';
     P.jet.visible = this.me.ride === 'moto';
     P.tl.visible = !k;
-    P.cap.visible = !k && !P.xhat;
+    P.cap.visible = !k && !P.xhat && !this.sinGorro;
     if (P.xhat) P.xhat.visible = !k;
   }
   ride(k) {
@@ -1241,6 +1249,8 @@ export class World {
       const r = this.rides[m.ride];
       P.body.position.set(...r.seat);
       if (m.ride === 'mono') {
+        P.A.dobla = P.B.dobla = P.L.dobla = P.R.dobla = null;
+        P.L.rotation.z = P.R.rotation.z = 0;
         // de pie; al arrancar, un pie empuja
         const e = clamp(1.4 - m.v / 4) * Math.min(1, m.v * 2);
         P.body.rotation.x = 0.1;
@@ -1249,11 +1259,27 @@ export class World {
         P.L.rotation.x = 0.22;
         P.R.rotation.x = -0.25 + Math.sin(m.ph * 1.6) * 0.8 * e;
       } else {
-        P.body.rotation.x = 0.22;
-        P.A.rotation.x = P.B.rotation.x = -1.15;
-        const c = m.ride === 'bici' ? Math.sin(m.ph) * 0.45 : 0;
-        P.L.rotation.x = -1.1 + c;
-        P.R.rotation.x = -1.1 - c;
+        // sentado: el cuerpo se inclina con la marcha, y manos y pies van a su sitio de verdad
+        const q = r.inclina + clamp(Math.abs(m.v) / 16) * 0.16,
+          c = Math.cos(q),
+          n = Math.sin(q),
+          e = 1 / 1.3,
+          // el giro es alrededor de la cadera, no de los pies
+          hy = 0.546,
+          [bx, by, bz] = [r.seat[0], r.seat[1] + hy - hy * c, r.seat[2] - hy * n],
+          al = (u, [x, y, z], br) => {
+            const dy = y - by,
+              dz = z - bz;
+            alcanza(u, [(x - bx) * e, (dy * c + dz * n) * e, (dz * c - dy * n) * e], br);
+          };
+        P.body.position.set(bx, by, bz);
+        P.body.rotation.x = q;
+        const [pd, pi] = r.pies();
+        al(P.R, pd);
+        al(P.L, pi);
+        al(P.B, r.manos, true);
+        al(P.A, [-r.manos[0], r.manos[1], r.manos[2]], true);
+        P.cuello.rotation.x = -q * 0.8;
       }
       for (const w of r.w) w.spin.rotation.z -= ((m.v < 0 ? -1 : 1) * mv) / r.r;
       if (r.crank) r.crank.rotation.x += mv * 1.6;
@@ -1261,14 +1287,15 @@ export class World {
     } else {
       P.body.position.set(0, 0, 0);
       P.body.rotation.x = 0;
+      P.cuello.rotation.x = 0;
+      P.A.dobla = P.B.dobla = P.L.dobla = P.R.dobla = null;
+      P.L.rotation.z = P.R.rotation.z = 0;
       if (m.air) {
         P.L.rotation.x = -0.6;
         P.R.rotation.x = 0.5;
         P.A.rotation.x = P.B.rotation.x = -2.2;
       } else {
-        P.L.rotation.x = s;
-        P.R.rotation.x = -s;
-        P.A.rotation.x = -s * 0.8;
+        h.pasos(m.ph, a * 1.1);
         P.B.rotation.x = P.hel ? -1.35 + s * 0.08 : lerp(s * 0.8, -0.9, this.dark ? 1 : 0);
       }
       if (m.v > 1 && on && !m.air) {
@@ -1765,6 +1792,7 @@ export class World {
     const t = (this.t += dt),
       S = this.scene,
       U = (a, b, r) => lerp(a, b, 1 - Math.exp(-dt * r));
+    detalle(this.camera);
     this.night = U(this.night, this.nightT, 1.4);
     const N = this.night;
     this.life.update(dt, t, N);
@@ -1778,7 +1806,9 @@ export class World {
       this.beacon.rotation.y = t * 0.5;
       this.beacon.material.opacity = 0.26 + 0.1 * Math.sin(t * 3);
     }
-    if (this.walk && !this.toma) this.walkCam(dt);
+    // quien pone su propia cámara andando (la pesca) manda sobre la de siempre
+    if (this.walk && this.cine) this.pasoExtra?.(dt);
+    if (this.walk && !this.toma && !this.cine) this.walkCam(dt);
     else {
       this.ct = null;
       const cam = (this._c ||= new V3()),

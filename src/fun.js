@@ -7,6 +7,8 @@ import { ROADS } from './terrain.js';
 import { HELADERA, TAQUILLERO, BALCON } from './guion.js';
 import { clamp, lerp, fmt, bytes } from './util.js';
 import { PUEBLO } from './config.js';
+import { pesca } from './pesca.js';
+import { bazar } from './bazar.js';
 
 export const FISH = [
   { id: 'trucha', n: 'Trucha', a: 25, b: 48, w: 26, t: 'Le gusta el agua fría y movida, cerca del río.', c: '#8a9a6a' },
@@ -14,7 +16,7 @@ export const FISH = [
   { id: 'perca', n: 'Perca', a: 15, b: 32, w: 22, t: 'Rayada y muy curiosa.', c: '#7fa05a' },
   { id: 'lucio', n: 'Lucio', a: 50, b: 105, w: 9, t: 'Espera quieto entre las plantas y sale como un rayo.', c: '#5f7f4a' },
   { id: 'cangrejo', n: 'Cangrejo de río', a: 8, b: 14, w: 9, t: 'Se soltó en cuanto lo miraste.', c: '#b5463c' },
-  { id: 'bota', n: 'Bota vieja', a: 26, b: 28, w: 6, t: 'Número 42. Walter lleva años buscándola.', c: '#5e4230' },
+  { id: 'bota', n: 'Bota vieja', a: 26, b: 28, w: 6, t: 'Número 42. Tino lleva años buscándola.', c: '#5e4230' },
   {
     id: 'bombilla',
     n: 'Bombilla fundida',
@@ -24,7 +26,7 @@ export const FISH = [
     t: 'Las bombillas van al punto limpio, no al lago.',
     c: '#cfd6de',
   },
-  { id: 'llave', n: 'Llave inglesa', a: 20, b: 20, w: 3, t: 'Lleva grabado «Ferretería Amparo».', c: '#8f98a3' },
+  { id: 'llave', n: 'Llave inglesa', a: 20, b: 20, w: 3, t: 'Lleva grabado «Se Arregla».', c: '#8f98a3' },
   {
     id: 'anguila',
     n: 'Anguila eléctrica',
@@ -34,75 +36,6 @@ export const FISH = [
     t: 'Nadie sabe cómo llegó aquí: vive en Sudamérica. Una de sus especies suelta descargas de hasta 860 voltios. ¡Al agua otra vez!',
     c: '#efb62c',
   },
-];
-export const SHOP = [
-  [
-    'jacket',
-    'Chaquetas',
-    [
-      ['#e8912d', 'Naranja aprendiz', 0],
-      ['#2f8f89', 'Verde lago', 768],
-      ['#c7362c', 'Rojo fase', 1024],
-      ['#8d6bd1', 'Morado radio', 1024],
-      ['#f2efe6', 'Blanco nieve', 1280],
-      ['#22262e', 'Negro noche', 1280],
-      ['#e58fa6', 'Rosa feria', 1280],
-    ],
-  ],
-  [
-    'hat',
-    'Gorros',
-    [
-      ['', 'Gorro de lana', 0],
-      ['gorra', 'Gorra roja', 768],
-      ['obra', 'Casco de obra', 1024],
-      ['vaquero', 'Sombrero vaquero', 1536],
-      ['chistera', 'Chistera', 2304],
-      ['bombilla', 'Diadema bombilla', 2816],
-      ['corona', 'Corona del bit', 5632],
-    ],
-  ],
-  [
-    'helmet',
-    'Cascos',
-    [
-      ['#c7362c', 'Rojo', 0],
-      ['#efb62c', 'Amarillo', 512],
-      ['#33588f', 'Azul', 512],
-      ['#f2efe6', 'Blanco', 512],
-    ],
-  ],
-  [
-    'bike',
-    'Bici y minimoto',
-    [
-      ['', 'De serie', 0],
-      ['#efb62c', 'Amarillo cable', 1024],
-      ['#8d6bd1', 'Violeta', 1024],
-      ['#22262e', 'Negro mate', 1280],
-      ['#e58fa6', 'Rosa chicle', 1280],
-    ],
-  ],
-  [
-    'trail',
-    'Estelas',
-    [
-      ['', 'Ninguna', 0],
-      ['#ffb52e', 'Chispas', 2048],
-      ['#6fdcff', 'Arco azul', 2560],
-      ['arco', 'Arcoíris', 5120],
-    ],
-  ],
-  [
-    'horn',
-    'Bocinas',
-    [
-      ['', 'Timbre normal', 0],
-      ['pato', 'Pato', 512],
-      ['tren', 'Silbato de tren', 1536],
-      ['robot', 'Robot', 1280],
-    ],
-  ],
 ];
 export const ACH = {
   luz: ['Primeros pasos', 'Termina la primera misión'],
@@ -173,7 +106,7 @@ export const RACES = {
       ...road('ronda', 146, 114, 1),
       ...road('muelle', 0, 30, 1),
     ],
-    t: { bici: [29, 23, 19], moto: [21, 16.5, 13.5] },
+    t: { mono: [39, 31, 25], bici: [29, 23, 19], moto: [21, 16.5, 13.5] },
   },
   vuelta: {
     n: 'Vuelta al pueblo',
@@ -182,7 +115,7 @@ export const RACES = {
     pts: () => [...road('ronda', 142, 4, 17), ...road('mayor', 122, 196, 18), ...road('ronda', 142, 142, 1)],
     vuelve: 1,
     linea: () => [...road('ronda', 142, 2, 1), ...road('mayor', 124, 203, 1)],
-    t: { bici: [44, 36, 31], moto: [33.5, 26.5, 22] },
+    t: { mono: [66, 54, 46], bici: [44, 36, 31], moto: [33.5, 26.5, 22] },
   },
 };
 /** Plano del recorrido: las calles en gris, la carrera en rojo con su sentido, y la salida. */
@@ -417,14 +350,15 @@ export function makeFun(X) {
         RACES,
       )
         .map(([k, r]) =>
-          ['bici', 'moto']
+          ['mono', 'bici', 'moto']
+            .filter(v => r.t[v])
             .map(
               (v, j) =>
-                `<tr><td>${j ? '' : `<b>${r.n}</b>`} <small>${v === 'moto' ? 'minimoto' : 'bici'}</small></td>${r.t[v].map(t => `<td>${fmt(t, 1)} s</td>`).join('')}<td><b>${s.best[k + v] ? fmt(s.best[k + v], 2) + ' s ' + medal(k, v, s.best[k + v]) : '—'}</b></td></tr>`,
+                `<tr><td>${j ? '' : `<b>${r.n}</b>`} <small>${{ mono: 'monopatín', bici: 'bici', moto: 'minimoto' }[v]}</small></td>${r.t[v].map(t => `<td>${fmt(t, 1)} s</td>`).join('')}<td><b>${s.best[k + v] ? fmt(s.best[k + v], 2) + ' s ' + medal(k, v, s.best[k + v]) : '—'}</b></td></tr>`,
             )
             .join(''),
         )
-        .join('')}</table><p class="hint">Cada carrera da una medalla: cuenta la mejor que tengas en bici o en minimoto.</p>`;
+        .join('')}</table><p class="hint">Cada carrera da una medalla: cuenta la mejor que tengas, vayas con lo que vayas.</p>`;
     if (tab === 'logros') {
       const C = cuenta();
       bd.innerHTML = `<div class="achs">${Object.entries(ACH)
@@ -437,7 +371,8 @@ export function makeFun(X) {
   };
   const lvl = (k, v, t) => RACES[k].t[v].filter(q => t <= q).length,
     medal = (k, v, t) => ['', '🥉', '🥈', '🥇'][lvl(k, v, t)],
-    bestOf = k => Math.max(0, ...['bici', 'moto'].map(v => (S().best[k + v] ? lvl(k, v, S().best[k + v]) : 0))),
+    bestOf = k =>
+      Math.max(0, ...['mono', 'bici', 'moto'].map(v => (RACES[k].t[v] && S().best[k + v] ? lvl(k, v, S().best[k + v]) : 0))),
     medals = () => Object.keys(RACES).reduce((a, k) => a + bestOf(k), 0);
   F.progress = () => {
     const s = S();
@@ -450,229 +385,59 @@ export function makeFun(X) {
     ];
   };
   // ── tienda
-  F.shop = (cat = 0) => {
-    $('.modal')?.remove();
-    const s = S(),
-      [k, , items] = SHOP[cat],
-      has = (k, v, p) => !p || s.own.includes(k + v);
-    const m = el(
-      `<div class="modal"><div class="sheet paper shop"><button class="x" aria-label="Cerrar">×</button><span class="dymo" style="background:#7a4fb5">Bazar de Simón</span> <span class="pur">${bolt} <b>${bytes(s.sp)}</b></span><p class="say">${['«Todo legal, casi todo nuevo y nada que dé calambre.»', '«Si no te queda bien, es que el espejo está mal enchufado.»', '«Cobro en bytes. En billetes no: se los come el gato.»'][Math.floor(Math.random() * 3)]}</p><div class="tabs">${SHOP.map(([, n], i) => `<button data-c="${i}" class="${i === cat ? 'on' : ''}">${n}</button>`).join('')}</div><div class="its">${items
-        .map(([v, n, p], i) => {
-          const h = has(k, v, p),
-            w = (s.wear[k] || items[0][0]) === v;
-          return `<button data-i="${i}" class="${w ? 'on' : ''}" ${!h && s.sp < p ? 'data-no' : ''}><i style="background:${v[0] === '#' ? v : k === 'trail' && v ? 'linear-gradient(90deg,#f55,#fb3,#5d8,#5bf,#a7f)' : '#d9c9a5'}">${v[0] === '#' ? '' : { gorra: '🧢', obra: '⛑️', vaquero: '🤠', chistera: '🎩', bombilla: '💡', corona: '👑', pato: '🦆', tren: '🚂', robot: '🤖' }[v] || ''}</i><b>${n}</b><small>${w ? 'Puesto' : h ? 'Ponértelo' : bytes(p)}</small></button>`;
-        })
-        .join('')}</div></div></div>`,
-    );
-    close(m, () => X.refresh());
-    m.querySelectorAll('[data-c]').forEach(b => on(b, null, () => F.shop(+b.dataset.c)));
-    m.querySelectorAll('[data-i]').forEach(b =>
-      on(b, null, () => {
-        const [v, n, p] = items[+b.dataset.i];
-        if (!has(k, v, p)) {
-          if (s.sp < p) {
-            snd.play.no();
-            toast(
-              `Te faltan ${bytes(p - s.sp)}. Hay por todo el valle, y las misiones y carreras también dan.`,
-              null,
-              true,
-              4000,
-            );
-            return;
-          }
-          s.sp -= p;
-          s.own.push(k + v);
-          snd.play.buy();
-          F.ach('estreno');
-        }
-        s.wear[k] = v;
-        store();
-        W.dress(s.wear);
-        if (k === 'horn') F.horn();
-        F.shop(cat);
-      }),
-    );
-  };
-  F.horn = () => {
-    const h = S().wear.horn;
+  const suena = h =>
     snd.play[{ pato: 'quack', tren: 'whistle', robot: 'robot' }[h] || (W.me.ride === 'moto' ? 'horn' : 'bell')](1);
-  };
-  // ── pesca
-  F.fish = () => {
-    if (busy) return;
-    W.frozen = true;
-    busy = 'pesca';
-    document.body.classList.add('play');
-    W.put2(4.1, 86.6, 0);
-    W.cy = 0.3;
-    W.cp = 0.3;
-    W.life.bob(0);
-    const p = el(
-        `<div class="mg paper"><button class="x" aria-label="Dejar de pescar">×</button><span class="dymo b">Pesca</span><p class="st"></p><div class="ten"><i class="zone"></i><i class="ned"></i></div><div class="prog"><i style="width:0"></i></div><button class="btn act">Lanzar</button></div>`,
-      ),
-      st = p.querySelector('.st'),
-      act = p.querySelector('.act'),
-      zone = p.querySelector('.zone'),
-      ned = p.querySelector('.ned'),
-      bar = p.querySelector('.prog i');
-    let ph = 'idle',
-      t = 0,
-      need = 0,
-      hold = false,
-      y = 30,
-      vy = 0,
-      z = 50,
-      zt = 50,
-      pr = 0.3,
-      f,
-      last = performance.now(),
-      alive = true;
-    const say = x => {
-      st.innerHTML = x;
-    };
-    const idle = q => {
-      ph = 'idle';
-      W.life.bob(0);
-      p.classList.remove('reel');
-      act.textContent = 'Lanzar';
-      say(q || 'Lanza el anzuelo y espera. Cuando pique, pulsa.');
-    };
-    const press = () => {
-      if (ph === 'idle') {
-        ph = 'wait';
-        W.life.bob(1);
-        t = 0;
-        need = 1.4 + Math.random() * 3.6;
-        snd.play.splash(0.5);
-        act.textContent = 'Recoger';
-        say('Silencio… se mueve el agua.');
-      } else if (ph === 'wait') {
-        idle('Demasiado pronto. El anzuelo ha vuelto vacío.');
-      } else if (ph === 'bite') {
-        const tot = FISH.reduce((a, q) => a + q.w, 0);
-        let r = Math.random() * tot;
-        f = FISH.find(q => (r -= q.w) < 0) || FISH[0];
-        const falta = FISH.filter(q => !S().fish[q.id]);
-        if (falta.length && Math.random() < Math.min(0.6, (S().rep || 0) * 0.12)) {
-          r = Math.random() * falta.reduce((a, q) => a + q.w, 0);
-          f = falta.find(q => (r -= q.w) < 0) || falta[0];
-        }
-        /* cuantas más repetidas seguidas, más fácil que salga una nueva */ ph = 'reel';
-        W.life.bob(1);
-        p.classList.add('reel');
-        y = 30;
-        vy = 0;
-        z = 45;
-        pr = 0.3;
-        act.textContent = 'Mantén pulsado';
-        say('¡Ha picado! Mantén la <b>tensión</b> del hilo dentro de la zona verde.');
-        snd.play.reel();
-      }
-    };
-    const down = e => {
-        e?.preventDefault?.();
-        hold = true;
-        press();
-      },
-      up = () => {
-        hold = false;
-      };
-    act.addEventListener('pointerdown', down);
-    addEventListener('pointerup', up);
-    const kd = e => {
-        if ((e.key === ' ' || e.key.toLowerCase() === 'e') && !e.repeat) down(e);
-        else if (e.key === ' ') e.preventDefault();
-        else if (e.key === 'Escape') quit();
-      },
-      ku = e => {
-        if (e.key === ' ' || e.key.toLowerCase() === 'e') up();
-      };
-    addEventListener('keydown', kd);
-    addEventListener('keyup', ku);
-    const quit = () => {
-      alive = false;
-      W.life.bob(-1);
-      p.remove();
+  F.shop = bazar({
+    W,
+    S,
+    snd,
+    el,
+    on,
+    toast,
+    bolt,
+    suena,
+    guarda: store,
+    logro: id => F.ach(id),
+    monedas: coins,
+    cana: () => F.cana(),
+    foto: v => X.fotoGorro(v),
+    cara: w => X.cara(w),
+    ocupa: () => (busy ? false : (busy = 'bazar')),
+    libre: () => {
       busy = null;
-      W.frozen = false;
-      document.body.classList.remove('play');
-      removeEventListener('pointerup', up);
-      removeEventListener('keydown', kd);
-      removeEventListener('keyup', ku);
       X.refresh();
-    };
-    on(p, '.x', quit);
-    const win = () => {
-      const s = S(),
-        cm = Math.round(f.a + Math.random() * (f.b - f.a)),
-        nw = !s.fish[f.id],
-        rec = cm > (s.fish[f.id] || 0);
-      if (rec) s.fish[f.id] = cm;
-      s.rep = nw ? 0 : (s.rep || 0) + 1;
-      const g = nw ? 512 : 64;
-      F.earn(g);
-      snd.play.ok();
-      idle(
-        `<span class="ct">${fishSvg(f)}</span><b>${f.n}, ${cm} cm.</b> ${nw ? f.t : rec ? '¡Es tu récord!' : 'De vuelta al agua.'} <b>+${bytes(g)}</b> ${bolt}`,
-      );
-      F.ach('pez');
-      if (f.id === 'anguila') F.ach('anguila');
-      if (Object.keys(s.fish).length >= FISH.length) F.ach('peces');
-    };
-    idle();
-    const step = now => {
-      if (!alive) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      F._fish = {
-        ph,
-        get z() {
-          return z;
-        },
-        y,
-        press: down,
-        up,
-      };
-      t += dt;
-      if (ph === 'wait' && t > need) {
-        ph = 'bite';
-        W.life.bob(2);
-        t = 0;
-        say('<b class="big">¡PICA!</b>');
-        act.textContent = '¡Tira!';
-        snd.play.splash(1);
-      } else if (ph === 'bite' && t > 1.1) idle('Se ha escapado con el cebo. Otra vez será.');
-      else if (ph === 'reel') {
-        const d = 14 + (f.w < 10 ? 13 : 5);
-        if (Math.random() < dt * 1.3) zt = 18 + Math.random() * 64;
-        z += clamp(zt - z, -d * dt * 1.7, d * dt * 1.7);
-        vy += (hold ? 150 : -130) * dt;
-        vy *= Math.exp(-dt * 2.4);
-        y += vy * dt;
-        if (y < 0) {
-          y = 0;
-          vy = 0;
-        }
-        if (y > 100) {
-          y = 100;
-          vy = -15;
-        }
-        const ok = Math.abs(y - z) < 14;
-        pr += (ok ? 0.23 : -0.15) * dt;
-        zone.style.left = z - 14 + '%';
-        ned.style.left = y + '%';
-        zone.classList.toggle('in', ok);
-        bar.style.width = clamp(pr) * 100 + '%';
-        if (ok && Math.random() < dt * 9) snd.play.reel();
-        if (pr >= 1) win();
-        else if (pr <= 0) {
-          snd.play.splash(0.7);
-          idle('El hilo se ha soltado. Era grande, seguro.');
-        }
-      }
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    },
+  });
+  F.horn = () => suena(S().wear.horn);
+  // ── pesca. La caña la da Jaime al arreglarle la caja (2.3)
+  F.cana = () => '2.3' in S().done || !!S().all;
+  const pescar = pesca({
+    W,
+    S,
+    snd,
+    el,
+    on,
+    FISH,
+    bolt,
+    gana: F.earn,
+    logro: F.ach,
+    guarda: store,
+    ocupa: () => (busy ? false : (busy = 'pesca')),
+    libre: () => {
+      busy = null;
+      X.refresh();
+    },
+    prueba: o => (F._fish = o),
+  });
+  F.fish = () => {
+    if (F.cana()) return pescar();
+    return say(
+      [
+        'Bajo el embarcadero pasan sombras de todos los tamaños. Van despacio. Saben que no tienes caña.',
+        'En el poste hay una nota escrita a mano: «Esto no es un acuario. Con las manos, tampoco. Jaime».',
+      ],
+      'pesca',
+    );
   };
   // ── recreativa
   F.setBusy = v => (busy = v);
@@ -906,15 +671,32 @@ export function makeFun(X) {
     requestAnimationFrame(step);
   };
   // ── carreras
+  /** Con qué se corre. En tierra, el monopatín no rueda. */
+  const RUEDAS = { mono: 'Monopatín', bici: 'Bici', moto: 'Minimoto' },
+    tienes = v => {
+      const s = S();
+      return !!(s.all || { mono: s.mono, bici: s.bici, moto: s.rides > 1 }[v]);
+    },
+    corre = k => Object.keys(RUEDAS).filter(v => RACES[k].t[v]);
   F.race = k => {
     const r = RACES[k],
-      s = S(),
-      v = W.me.ride;
+      s = S();
     if (busy) return;
-    const have = s.rides > 1 || 'moto' in s.jobs || s.all,
-      bici = s.bici || s.all || s.rides > 1,
+    const algo = corre(k).some(tienes),
+      falta = {
+        mono: 'Aún no lo tienes: llega en el capítulo 1',
+        bici: 'Aún no la tienes: llegará con la historia',
+        moto: 'Aún no la tienes: llegará con la historia',
+      },
       m = el(
-        `<div class="modal"><div class="sheet paper" style="width:560px"><button class="x" aria-label="Cerrar">×</button><span class="dymo g">Carrera contrarreloj</span><h2>${r.n}</h2><p style="margin:4px 0 8px">${r.d}</p><canvas class="pl" width="1000" height="420" style="width:100%;display:block;border-radius:8px"></canvas><p style="margin:10px 0 12px">Corres tú solo contra el reloj. Pasa por los <b>${r.pts().length * r.laps} arcos</b> en orden${r.laps > 1 ? ` (${r.laps} vueltas)` : ''}: el <b style="color:#b85a12">naranja</b> es el que toca y el <b style="color:#256f94">azul</b>, el siguiente. Cuanto menos tardes, mejor medalla.${bici ? '' : ' ¿No tienes bici? Te la prestan para la carrera.'}</p><table class="rt"><tr><th>Para ganar, en segundos</th><th>🥉</th><th>🥈</th><th>🥇</th><th>Tu mejor</th></tr>${['bici', 'moto'].map(q => `<tr><td>${q === 'moto' ? 'Minimoto' : 'Bici'}</td>${r.t[q].map(t => `<td>${fmt(t, 1)}</td>`).join('')}<td><b>${s.best[k + q] ? fmt(s.best[k + q], 2) : '—'}</b></td></tr>`).join('')}</table><div style="display:flex;gap:10px;margin-top:16px;align-items:center"><button class="btn b1">Correr en bici</button>${have ? '<button class="btn b2">Correr en minimoto</button>' : ''}</div></div></div>`,
+        `<div class="modal"><div class="sheet paper car"><button class="x" aria-label="Cerrar">×</button><span class="dymo g">Carrera contrarreloj</span><h2>${r.n}</h2><p style="margin:4px 0 8px">${r.d}</p><canvas class="pl" width="1000" height="420" style="width:100%;display:block;border-radius:8px"></canvas><p style="margin:10px 0 12px">Corres sin rivales, contra el reloj. Pasa por los <b>${r.pts().length * r.laps} arcos</b> en orden${r.laps > 1 ? ` (${r.laps} vueltas)` : ''}: el <b style="color:#b85a12">naranja</b> es el que toca y el <b style="color:#256f94">azul</b>, el siguiente. Cuanto menos tardes, mejor medalla.</p>${algo ? '' : `<p class="nop"><b>Todavía no puedes correr.</b> Se corre con ruedas propias, y aquí ni se venden ni se prestan: te las ganas ayudando a la gente. ${r.t.mono ? '' : 'En este circuito, que es de tierra, el monopatín no rueda.'}</p>`}<table class="rt"><tr><th></th><th>🥉</th><th>🥈</th><th>🥇</th><th>Tu mejor</th><th></th></tr>${corre(
+          k,
+        )
+          .map(
+            q =>
+              `<tr class="${tienes(q) ? '' : 'no'}"><td><b>${RUEDAS[q]}</b></td>${r.t[q].map(t => `<td>${fmt(t, 1)} s</td>`).join('')}<td><b>${s.best[k + q] ? fmt(s.best[k + q], 2) + ' s' : '—'}</b></td><td>${tienes(q) ? `<button class="btn" data-v="${q}">Correr</button>` : `<small>🔒 ${falta[q]}</small>`}</td></tr>`,
+          )
+          .join('')}</table></div></div>`,
       );
     {
       const x = m.querySelector('.pl').getContext('2d');
@@ -923,14 +705,12 @@ export function makeFun(X) {
       plano(x, r, 40, 20, 920, 380);
     }
     close(m);
-    on(m, '.b1', () => {
-      m.remove();
-      run(k, 'bici');
-    });
-    on(m, '.b2', () => {
-      m.remove();
-      run(k, 'moto');
-    });
+    m.querySelectorAll('[data-v]').forEach(b =>
+      on(b, null, () => {
+        m.remove();
+        run(k, b.dataset.v);
+      }),
+    );
   };
   const run = (k, v) => {
     const r = RACES[k],
@@ -956,8 +736,6 @@ export function makeFun(X) {
         live = false;
         busy = null;
         W.life.raceEnd();
-        // la bici prestada se queda en la salida
-        if (v === 'bici' && !(S().bici || S().all || S().rides > 1)) W.ride(null);
         W.frozen = false;
         document.body.classList.remove('play');
         h.remove();
@@ -1126,7 +904,7 @@ export function makeFun(X) {
           presa: 'Mirar la presa',
           molinos: 'Mirar los aerogeneradores',
           fuente: 'Mirar la fuente',
-          pesca: 'Pescar',
+          pesca: F.cana() ? 'Pescar' : 'Mirar el agua',
           cisne: 'Coger una barca cisne',
           arcade: 'Jugar a «Electrón»',
           bazar: 'Entrar en el bazar',
@@ -1604,7 +1382,7 @@ const fishSvg = (f, no) => {
       ),
     llave: () =>
       W(
-        `<g transform="rotate(-24 80 50)"><rect x="44" y="41" width="92" height="18" rx="7" fill="${c}"/><rect x="60" y="46" width="66" height="8" rx="3" fill="${dk}"/><circle cx="130" cy="50" r="4" fill="#3a4048"/><path d="M50 32Q22 16 8 28L22 40L20 54L6 66Q26 82 52 66Q60 50 50 32z" fill="${mix(c, 0.2)}"/><rect x="40" y="38" width="14" height="24" rx="3" fill="${dk}"/><path d="M43 41v18M47 41v18M51 41v18" stroke="#3a4048" stroke-width="1.4"/><text x="93" y="53.4" font-size="8.5" font-weight="700" text-anchor="middle" font-family="Barlow Condensed" fill="#fff">FERRETERÍA AMPARO</text></g>`,
+        `<g transform="rotate(-24 80 50)"><rect x="44" y="41" width="92" height="18" rx="7" fill="${c}"/><rect x="60" y="46" width="66" height="8" rx="3" fill="${dk}"/><circle cx="130" cy="50" r="4" fill="#3a4048"/><path d="M50 32Q22 16 8 28L22 40L20 54L6 66Q26 82 52 66Q60 50 50 32z" fill="${mix(c, 0.2)}"/><rect x="40" y="38" width="14" height="24" rx="3" fill="${dk}"/><path d="M43 41v18M47 41v18M51 41v18" stroke="#3a4048" stroke-width="1.4"/><text x="93" y="53.4" font-size="8.5" font-weight="700" text-anchor="middle" font-family="Barlow Condensed" fill="#fff">SE ARREGLA</text></g>`,
       ),
     anguila: () =>
       W(

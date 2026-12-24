@@ -1187,7 +1187,7 @@ export function salidas(W) {
         x.font = '700 47px "Barlow Condensed"';
         x.fillText('CARRERA CONTRARRELOJ', w / 2, 190);
         x.font = '600 40px "Barlow Condensed"';
-        x.fillText('En bici o en minimoto', w / 2, 238);
+        x.fillText('Con ruedas propias. Aquí no se presta nada.', w / 2, 238);
         plano(x, r, 60, 262, w - 120, h - 290);
       }),
       g = group(

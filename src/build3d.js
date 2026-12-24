@@ -654,16 +654,17 @@ export function building(b, W, W2 = W) {
   return g;
 }
 
-export function wheel(r, t, z) {
+export function wheel(r, t, z, { llanta = 0.35, radios = 9 } = {}) {
   const g = group(
     torus(r, t, C.dark, 0, 0, 0, false),
-    [0, 1, 2, 3, 4, 5].map(i => {
-      const s = cyl(0.008, 0.008, r * 2, C.metal, 0, -r, 0, 5);
-      const h = group(s);
-      h.rotation.z = (i * Math.PI) / 6;
+    torus(r - t * 0.75, t * llanta, C.metal, 0, 0, 0, false),
+    Array.from({ length: radios }, (_, i) => {
+      const s = cyl(0.0045, 0.0045, (r - t * 0.7) * 2, C.metal, 0, -(r - t * 0.7), 0, 4),
+        h = group(s);
+      h.rotation.set(0.05 * (i % 2 ? 1 : -1), 0, (i * Math.PI) / radios);
       return h;
     }),
-    cyl(0.05, 0.05, 0.12, C.metal, 0, 0, 0, 10, 'z'),
+    cyl(0.026, 0.026, 0.09, C.metal, 0, 0, 0, 10, 'z'),
   );
   const o = group(g);
   o.rotation.y = Math.PI / 2;
@@ -671,44 +672,175 @@ export function wheel(r, t, z) {
   o.spin = g;
   return o;
 }
+const recta = (a, b, r, m, n = 1) => tube([a, b], r, m, n);
+/** Guardabarros: una chapa curva que abraza la rueda entre dos ángulos (0 = delante, π/2 = arriba). */
+function guarda(R, w, y, z, a0, a1, m) {
+  const P = [],
+    I = [],
+    N = 14,
+    S = [
+      [-1, -0.35],
+      [-0.7, 0.55],
+      [0, 1],
+      [0.7, 0.55],
+      [1, -0.35],
+    ];
+  for (let i = 0; i <= N; i++) {
+    const a = a0 + ((a1 - a0) * i) / N;
+    for (const [u, v] of S) {
+      const r = R + v * w * 0.35;
+      P.push((u * w) / 2, y + Math.sin(a) * r, z + Math.cos(a) * r);
+    }
+    if (i < N)
+      for (let k = 0; k < 4; k++) {
+        const q = i * 5 + k;
+        I.push(q, q + 1, q + 5, q + 1, q + 6, q + 5);
+      }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  const o = new THREE.Mesh(g, m);
+  o.castShadow = true;
+  return o;
+}
+const pintura = (c, r, me) => {
+  const m = mat(c, r, me);
+  m.side = THREE.DoubleSide;
+  m.userData = { own: true };
+  return m;
+};
+/** Bici de reparto, a la medida de quien la lleva: cuadro bajo, guardabarros, luz y un cajón pequeño delante. */
 export function bike() {
-  const c = Object.assign(mat('#2f9fa8', 0.35, 0.3), { userData: { own: true } }),
-    T = (a, b, r = 0.035, m = c) => tube([a, b], r, m, 1),
-    w1 = wheel(0.4, 0.035, 0.72),
-    w2 = wheel(0.4, 0.035, -0.6);
+  const c = pintura('#2f9fa8', 0.35, 0.2),
+    R = 0.225,
+    T = 0.021,
+    Y = R + T,
+    za = 0.4,
+    zt = -0.36,
+    w1 = wheel(R, T, za),
+    w2 = wheel(R, T, zt),
+    cuero = mat('#7a4a2a', 0.6),
+    luz = glow('#fff0c0', 0),
+    ped = [0, 0.235, -0.02];
+  luz.color.set('#d9d3bf');
   const g = group(
     w1,
     w2,
-    T([0, 0.44, -0.6], [0, 0.42, 0]),
-    T([0, 0.42, 0], [0, 1.0, -0.22]),
-    T([0, 0.44, -0.6], [0, 0.95, -0.2], 0.025),
-    T([0, 0.92, -0.18], [0, 1.02, 0.5]),
-    T([0, 0.42, 0], [0, 0.95, 0.52]),
-    T([0, 0.44, 0.72], [0, 1.18, 0.46]),
-    T([-0.3, 1.22, 0.4], [0.3, 1.22, 0.4], 0.025, C.dark),
-    rbox(0.18, 0.08, 0.32, C.dark, 0, 1.0, -0.26, 0.03),
-    ...[0.94, 1.04, 1.14].flatMap(y => [
-      box(0.42, 0.075, 0.02, C.wood, 0, y, 0.54),
-      box(0.42, 0.075, 0.02, C.wood, 0, y, 0.84),
-      box(0.02, 0.075, 0.3, C.wood, -0.21, y, 0.69),
-      box(0.02, 0.075, 0.3, C.wood, 0.21, y, 0.69),
+    // cuadro abierto: un tubo gordo que baja de la dirección y sube al sillín
+    tube(
+      [
+        [0, 0.63, 0.265],
+        [0, 0.47, 0.215],
+        [0, 0.3, 0.1],
+        [0, 0.235, -0.02],
+      ],
+      0.02,
+      c,
+      14,
+    ),
+    tube(
+      [
+        [0, 0.555, 0.245],
+        [0, 0.42, 0.14],
+        [0, 0.36, 0.02],
+        [0, 0.36, -0.085],
+      ],
+      0.013,
+      c,
+      12,
+    ),
+    recta(ped, [0, 0.52, -0.155], 0.017, c),
+    recta([0, 0.5, -0.145], [0, 0.6, -0.193], 0.011, C.metal),
+    [-1, 1].map(s => [
+      recta([s * 0.012, 0.235, -0.03], [s * 0.034, Y, zt], 0.0095, c),
+      recta([s * 0.01, 0.49, -0.142], [s * 0.034, Y, zt], 0.0085, c),
+      tube(
+        [
+          [s * 0.018, 0.56, 0.262],
+          [s * 0.035, 0.47, 0.3],
+          [s * 0.036, 0.34, 0.352],
+          [s * 0.036, Y, za],
+        ],
+        0.0105,
+        c,
+        8,
+      ),
     ]),
-    box(0.42, 0.02, 0.32, C.wood, 0, 0.9, 0.69),
-    T([-0.07, 0.44, 0.72], [-0.15, 0.89, 0.76], 0.012, C.metal),
-    T([0.07, 0.44, 0.72], [0.15, 0.89, 0.76], 0.012, C.metal),
-    T([0, 0.96, 0.52], [0, 0.89, 0.6], 0.02, C.metal),
+    cyl(0.021, 0.021, 0.12, c, 0, 0.53, 0.257, 12),
+    // manillar de paseo, puños, potencia y timbre
+    recta([0, 0.62, 0.26], [0, 0.735, 0.232], 0.011, C.metal),
+    tube(
+      [
+        [-0.2, 0.745, 0.1],
+        [-0.19, 0.752, 0.16],
+        [-0.1, 0.745, 0.228],
+        [0, 0.735, 0.236],
+        [0.1, 0.745, 0.228],
+        [0.19, 0.752, 0.16],
+        [0.2, 0.745, 0.1],
+      ],
+      0.0095,
+      C.metal,
+      24,
+    ),
+    [-1, 1].map(s => recta([s * 0.196, 0.75, 0.145], [s * 0.201, 0.744, 0.07], 0.0145, cuero)),
+    sphere(0.02, M.brass, 0.095, 0.765, 0.226, 10),
+    // sillín con muelles
+    rbox(0.135, 0.036, 0.105, cuero, 0, 0.59, -0.245, 0.018),
+    rbox(0.06, 0.032, 0.13, cuero, 0, 0.592, -0.17, 0.015),
+    [-1, 1].map(s => cyl(0.011, 0.011, 0.035, C.metal, s * 0.04, 0.56, -0.245, 8)),
+    guarda(Y + 0.012, 0.06, Y, za, 0.35, 2.5, c),
+    guarda(Y + 0.012, 0.06, Y, zt, 0.75, 3.35, c),
+    // portabultos con su cajón de madera, sujeto a la rueda
+    [-1, 1].map(s => recta([s * 0.045, Y, za], [s * 0.085, 0.545, 0.42], 0.0055, C.metal)),
+    rbox(0.24, 0.012, 0.19, C.wood, 0, 0.545, 0.405, 0.004),
+    [0.565, 0.605, 0.645].map(y => [
+      rbox(0.255, 0.03, 0.01, C.wood, 0, y, 0.31, 0.003),
+      rbox(0.255, 0.03, 0.01, C.wood, 0, y, 0.5, 0.003),
+      [-1, 1].map(s => rbox(0.01, 0.03, 0.19, C.wood, s * 0.122, y, 0.405, 0.003)),
+    ]),
+    [-1, 1].map(s => [0.316, 0.494].map(z => rbox(0.014, 0.125, 0.014, mat('#8a5a34'), s * 0.112, 0.552, z, 0.003))),
+    cyl(0.03, 0.024, 0.045, C.metal, 0, 0.5, 0.345, 14, 'z'),
+    cyl(0.026, 0.026, 0.006, luz, 0, 0.5, 0.371, 14, 'z'),
+    rbox(0.034, 0.024, 0.012, M.red, 0, 0.36, -0.605, 0.004),
+    // cubrecadena
+    rbox(0.012, 0.045, 0.34, c, 0.044, 0.215, -0.19, 0.02),
   );
-  const cr = group(
-    cyl(0.12, 0.12, 0.03, C.metal, 0, 0, 0, 16, 'x'),
-    box(0.03, 0.3, 0.04, C.metal, 0.09, -0.3, 0),
-    box(0.03, 0.3, 0.04, C.metal, -0.09, 0, 0),
-  );
-  cr.position.set(0, 0.42, 0);
+  const L = 0.085,
+    cr = group(
+      cyl(0.05, 0.05, 0.008, C.metal, 0.036, 0, 0, 18, 'x'),
+      cyl(0.014, 0.014, 0.12, C.metal, 0, 0, 0, 8, 'x'),
+      rbox(0.01, L + 0.02, 0.018, C.metal, 0.062, -L - 0.01, 0, 0.004),
+      rbox(0.01, L + 0.02, 0.018, C.metal, -0.062, -0.01, 0, 0.004),
+    );
+  cr.position.set(...ped);
   g.add(cr);
+  // los pedales se quedan siempre horizontales
+  const pd = [1, -1].map(s => {
+    const o = rbox(0.075, 0.018, 0.065, C.dark, 0, -0.009, 0, 0.006),
+      q = group(o);
+    g.add(q);
+    q.userData.live = true;
+    q.s = s;
+    return q;
+  });
+  g.pies = () => {
+    const f = cr.rotation.x;
+    return pd.map(q => {
+      q.position.set(q.s * 0.105, ped[1] - q.s * L * Math.cos(f), ped[2] - q.s * L * Math.sin(f));
+      return [q.position.x, q.position.y + 0.009, q.position.z];
+    });
+  };
+  g.pies();
+  g.manos = [0.2, 0.752, 0.1];
+  g.inclina = 0.13;
   g.w = [w1, w2];
   g.crank = cr;
-  g.r = 0.43;
-  g.seat = [0, 0.52, -0.22];
+  g.r = Y;
+  g.seat = [0, 0.085, -0.2];
+  g.beam = luz;
   g.paint = c;
   return g;
 }
@@ -718,7 +850,7 @@ export function monopatin() {
     R = 0.06,
     eje = z =>
       [-1, 1].map(s => {
-        const w = wheel(R, 0.022, z);
+        const w = wheel(R * 0.55, 0.022 + R * 0.45, z, { radios: 0 });
         w.position.set(s * 0.13, R + 0.022, z);
         return w;
       }),
@@ -742,74 +874,144 @@ export function monopatin() {
   g.paint = c;
   return g;
 }
+/** Minimoto hecha en el taller de Tino: pequeña, de rueda gorda y con el motor a la vista. */
 export function moto() {
-  const c = Object.assign(mat('#c7362c', 0.3, 0.2), { userData: { own: true } }),
-    w1 = wheel(0.3, 0.11, 0.62),
-    w2 = wheel(0.3, 0.11, -0.58),
-    e = glow('#fff0c0', 0);
+  const c = pintura('#c7362c', 0.28, 0.15),
+    R = 0.165,
+    T = 0.068,
+    Y = R + T,
+    za = 0.45,
+    zt = -0.4,
+    w1 = wheel(R, T, za, { radios: 5, llanta: 0.5 }),
+    w2 = wheel(R, T, zt, { radios: 5, llanta: 0.5 }),
+    e = glow('#fff0c0', 0),
+    cu = mat('#3a2a22', 0.7);
   e.color.set('#d9d3bf');
+  const deposito = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), c);
+  deposito.scale.set(0.095, 0.085, 0.175);
+  deposito.position.set(0, 0.545, 0.1);
+  deposito.rotation.x = -0.16;
   const g = group(
     w1,
     w2,
-    rbox(0.3, 0.26, 0.62, c, 0, 0.72, 0.12, 0.1),
-    rbox(0.3, 0.12, 0.6, C.dark, 0, 0.8, -0.38, 0.05),
-    rbox(0.34, 0.34, 0.4, C.metal, 0, 0.32, 0, 0.05),
+    deposito,
+    cyl(0.026, 0.026, 0.014, C.metal, 0, 0.622, 0.115, 14),
+    // bastidor de tubo
+    [-1, 1].map(s => [
+      tube(
+        [
+          [s * 0.03, 0.6, 0.26],
+          [s * 0.05, 0.42, 0.2],
+          [s * 0.07, 0.19, 0.12],
+          [s * 0.07, 0.17, -0.1],
+          [s * 0.075, Y, zt],
+        ],
+        0.014,
+        C.dark,
+        18,
+      ),
+      tube(
+        [
+          [s * 0.03, 0.56, 0.25],
+          [s * 0.055, 0.48, 0.02],
+          [s * 0.065, 0.45, -0.2],
+          [s * 0.065, 0.455, -0.45],
+        ],
+        0.013,
+        C.dark,
+        14,
+      ),
+      // horquilla y amortiguadores
+      recta([s * 0.055, 0.64, 0.275], [s * 0.085, Y, za], 0.0155, C.metal),
+      cyl(0.024, 0.021, 0.16, c, s * 0.0655, 0.42, 0.358, 12),
+      recta([s * 0.078, 0.445, -0.3], [s * 0.09, Y + 0.02, zt], 0.009, C.metal),
+      cyl(0.02, 0.02, 0.1, C.metal, s * 0.084, 0.3, -0.36, 10),
+      // estriberas
+      cyl(0.011, 0.011, 0.08, C.dark, s * 0.125, 0.2, 0.05, 8, 'x'),
+    ]),
+    // motor con aletas
+    rbox(0.13, 0.13, 0.17, C.metal, 0, 0.19, 0.01, 0.03),
+    [0, 1, 2, 3, 4].map(i => rbox(0.125 - i * 0.004, 0.011, 0.125, C.metal, 0, 0.332 + i * 0.024, 0.045, 0.004)),
+    cyl(0.043, 0.043, 0.13, C.dark, 0, 0.32, 0.045, 14),
+    cyl(0.05, 0.05, 0.012, C.dark, 0.07, 0.25, 0.0, 16, 'x'),
+    cyl(0.05, 0.05, 0.012, C.dark, -0.07, 0.25, 0.0, 16, 'x'),
+    // escape
     tube(
       [
-        [0, 0.42, 0.62],
-        [0, 1.12, 0.38],
+        [0.03, 0.4, 0.11],
+        [0.075, 0.34, 0.17],
+        [0.1, 0.2, 0.13],
+        [0.11, 0.17, -0.12],
+        [0.115, 0.185, -0.3],
       ],
-      0.05,
+      0.016,
       C.metal,
-      1,
+      22,
     ),
     tube(
       [
-        [-0.34, 1.14, 0.34],
-        [0.34, 1.14, 0.34],
+        [0.115, 0.182, -0.28],
+        [0.12, 0.215, -0.58],
       ],
-      0.03,
+      0.031,
+      C.metal,
+      2,
+    ),
+    tube(
+      [
+        [0.12, 0.213, -0.565],
+        [0.1203, 0.216, -0.59],
+      ],
+      0.022,
       C.dark,
       1,
     ),
+    // asiento cosido y colín
+    rbox(0.17, 0.07, 0.42, cu, 0, 0.475, -0.24, 0.032),
+    [-0.1, -0.18, -0.26, -0.34].map(z => rbox(0.172, 0.006, 0.008, mat('#5a4436', 0.8), 0, 0.541, z, 0.002)),
+    // guardabarros
+    guarda(Y + 0.03, 0.15, Y, za, 0.55, 2.35, c),
+    guarda(Y + 0.03, 0.16, Y, zt, 0.9, 3.0, c),
+    // manillar, puños, faro, relojes e intermitentes
     tube(
       [
-        [0.2, 0.3, 0],
-        [0.24, 0.26, -0.5],
-        [0.24, 0.4, -0.95],
+        [-0.235, 0.775, 0.13],
+        [-0.13, 0.765, 0.2],
+        [-0.06, 0.7, 0.265],
+        [0.06, 0.7, 0.265],
+        [0.13, 0.765, 0.2],
+        [0.235, 0.775, 0.13],
       ],
-      0.05,
-      C.metal,
-      8,
+      0.0115,
+      C.dark,
+      24,
     ),
-    [
-      [0.62, 1.75],
-      [-0.58, 1.55],
-    ].map(([z, a], i) => {
-      const t = torus(0.465, 0.03, c, 0, 0, 0, false, a);
-      t.rotation.set(0, Math.PI / 2, (Math.PI - a) / 2 + (i ? -0.35 : 0.3));
-      t.scale.z = 3;
-      const q = group(t);
-      q.position.set(0, 0.41, z);
-      return q;
-    }),
-    cyl(0.115, 0.085, 0.13, C.metal, 0, 0.95, 0.56, 18, 'z'),
-    cyl(0.098, 0.098, 0.02, e, 0, 0.95, 0.635, 18, 'z'),
-    [-1, 1].map(s => cyl(0.042, 0.042, 0.13, C.dark, s * 0.3, 1.14, 0.34, 10, 'x')),
+    [-1, 1].map(s => [
+      recta([s * 0.17, 0.772, 0.172], [s * 0.245, 0.776, 0.124], 0.018, cu),
+      sphere(0.017, mat('#f0902a', 0.4), s * 0.075, 0.615, 0.355, 8),
+      sphere(0.017, mat('#f0902a', 0.4), s * 0.07, 0.4, -0.66, 8),
+    ]),
+    sphere(0.062, C.dark, 0, 0.625, 0.325, 16),
+    cyl(0.064, 0.06, 0.05, C.metal, 0, 0.625, 0.365, 20, 'z'),
+    cyl(0.054, 0.054, 0.012, e, 0, 0.625, 0.392, 20, 'z'),
+    cyl(0.03, 0.03, 0.02, C.metal, 0, 0.7, 0.29, 14),
     rbox(
-      0.1,
-      0.06,
-      0.05,
+      0.075,
+      0.036,
+      0.026,
       new THREE.MeshStandardMaterial({ color: '#c02418', emissive: '#a01208', emissiveIntensity: 0.7 }),
       0,
-      0.8,
-      -0.72,
-      0.015,
+      0.43,
+      -0.655,
+      0.01,
     ),
   );
   g.w = [w1, w2];
-  g.r = 0.41;
-  g.seat = [0, 0.38, -0.3];
+  g.r = Y;
+  g.seat = [0, -0.01, -0.2];
+  g.pies = () => [1, -1].map(s => [s * 0.125, 0.212, 0.05]);
+  g.manos = [0.215, 0.782, 0.14];
+  g.inclina = 0.1;
   g.beam = e;
   g.paint = c;
   return g;

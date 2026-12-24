@@ -639,6 +639,34 @@ export const MISIONES = {
       ['amparo', 'Jaime. ¿Cómo lo sabías?'],
       ['celsa', 'Miro por la ventana.'],
       ['narr', 'La ventana da a la pared de enfrente.'],
+      ['narr', 'Jaime se mete en el almacén. Se oye caer algo. Se oye que no lo recoge. Vuelve con una caña de pescar.'],
+      ['celsa', 'Toma. Es la de repuesto. Yo tengo la buena.'],
+      {
+        tu: [
+          [
+            '¿Me la regalas?',
+            [
+              ['celsa', 'Te la presto. Sin fecha.'],
+              ['amparo', 'Eso, en el idioma de Jaime, es un abrazo.'],
+            ],
+          ],
+          [
+            '¿Tú pescas?',
+            [
+              ['celsa', 'Treinta años. En el embarcadero, pasado el muelle.'],
+              ['celsa', 'Los peces no hablan. Es lo mejor que tienen.'],
+            ],
+          ],
+          [
+            'No sé pescar.',
+            [
+              ['celsa', 'Echa el anzuelo cerca de una sombra. No encima, que la asustas.'],
+              ['celsa', 'Si tira, aflojas. Si descansa, recoges. Igual que con los clientes.'],
+            ],
+          ],
+        ],
+      },
+      ['celsa', 'Si sale una bota del 42, es de Tino. Que no me la traigas.'],
     ],
   },
 

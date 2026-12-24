@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mat, lbox as rbox, cyl, sphere, ltorus as torus, tube, group, canvasTex, glow, M } from './kit3d.js';
 import { box, col, C, sign } from './build3d.js';
-import { face, P as WHO } from './bust.js';
+import { FOLKS, person, idle, hero as heroe, quieto } from './gente.js';
 const tau = Math.PI * 2,
   FM = new Map();
 const fm = m => {
@@ -24,10 +24,10 @@ const plain = (m, one) =>
   m.isMeshStandardMaterial &&
   !m.map &&
   !m.transparent &&
-  (!m.vertexColors || (one && m.userData.pelo)) &&
+  (!m.vertexColors || m.userData.pelo) &&
   !m.userData.own &&
   !m.alphaTest &&
-  (one || m.side === THREE.FrontSide) &&
+  (one || m.userData.pelo || m.side === THREE.FrontSide) &&
   m.emissive.getHex() === 0 &&
   !m.flatShading;
 /** Funde en pocas mallas todo lo que cuelga de un grupo. Lo marcado con userData.live se queda aparte. */
@@ -97,620 +97,211 @@ function side(pts, w, m, b = 0.07, holes) {
 }
 
 // ───── personas ─────
-/** Quién viste qué. top: abrigo; leg: pantalón; extra: complemento. */
-export const FOLKS = {
-  amparo: { w: 'amparo', leg: '#3a4458', x: 'cinturon' },
-  walter: { w: 'walter', leg: '#33415a', x: 'chaleco' },
-  taller: { w: 'walter', leg: '#33415a', x: 'chaleco' },
-  julia: { w: 'julia', leg: '#7a5a48', x: 'delantal', ac: '#ffffff' },
-  farah: { w: 'farah', leg: '#2f3e4f', x: 'bata' },
-  hertha: { w: 'hertha', leg: '#3a3150', x: 'bufanda', ac: '#e2574c' },
-  omar: { w: 'omar', leg: '#24262e', x: 'rayo' },
-  cine: { w: 'candela', leg: '#3a1f33', x: 'pajarita' },
-  barberia: { w: 'kelvin', leg: '#22314f', x: 'delantal', ac: '#2f6fbf' },
-  gasolinera: { w: 'becky', leg: '#4a3a2a', x: 'peto' },
-  cafeteria: { w: 'celsa', leg: '#33201c', x: 'delantal', ac: '#f4efe4' },
-  escuela: { w: 'pascual', leg: '#5a4a38', x: 'pajarita' },
-  deposito: { w: 'newton', leg: '#2b2f3f', x: 'botones' },
-  bazar: { w: 'simon', leg: '#2b2436', x: 'bufanda', ac: '#efb62c' },
-  bruno: { w: 'bruno', leg: '#22283a', x: 'botones' },
-  nerea: { w: 'nerea', leg: '#2b3547', x: 'bufanda', ac: '#efb62c' },
-  v1: { w: 'v1', leg: '#3b4452', x: 'botones' },
-  v2: { w: 'v2', leg: '#2f2a3a', x: 'bolso' },
-  v3: { w: 'v3', leg: '#46506a', x: 'bufanda', ac: '#c7362c' },
-  v4: { w: 'v4', leg: '#5a4a3a', x: 'botones' },
-  v5: { w: 'v5', leg: '#33415a', x: 'bolso' },
-  v6: { w: 'v6', leg: '#22262e', x: 'cremallera' },
-  v7: { w: 'v7', leg: '#22262e', x: 'botones' },
-  v8: { w: 'v8', leg: '#4a3f5a', x: 'cremallera' },
-  w1: { w: 'w1', leg: '#33415a', x: 'delantal', ac: '#c7362c' },
-  w2: { w: 'w2', leg: '#22262e', x: 'delantal', ac: '#f4efe4' },
-  w3: { w: 'w3', leg: '#5a4a6a', x: 'delantal', ac: '#fff6ea' },
-  w4: { w: 'w4', leg: '#4a3f33', x: 'peto' },
-  w5: { w: 'w5', leg: '#33415a', x: 'bolso' },
-};
-const torso = t => {
-  const o = new THREE.Mesh(
-    new THREE.LatheGeometry(
-      [
-        [0, 0.36],
-        [0.215, 0.36],
-        [0.222, 0.4],
-        [0.195, 0.6],
-        [0.178, 0.76],
-        [0.15, 0.86],
-        [0.09, 0.925],
-        [0, 0.93],
-      ].map(p => new THREE.Vector2(...p)),
-      16,
-    ),
-    t,
-  );
-  o.scale.z = 0.8;
-  o.castShadow = true;
-  return o;
-};
-/** Radio del cuerpo a cada altura, para que lo que lleva encima lo siga de verdad. */
-const RT = [
-  [0.36, 0.215],
-  [0.4, 0.222],
-  [0.6, 0.195],
-  [0.76, 0.178],
-  [0.86, 0.15],
-  [0.925, 0.09],
-];
-const radio = y => {
-  for (let i = 1; i < RT.length; i++)
-    if (y <= RT[i][0]) {
-      const [a, b] = [RT[i - 1], RT[i]],
-        t = Math.max(0, (y - a[0]) / (b[0] - a[0]));
-      return a[1] + (b[1] - a[1]) * t;
-    }
-  return 0.08;
-};
-/** Paño que sigue la curva del cuerpo. w(y): medio ancho · y0, y1: de dónde a dónde · x: descentrado · d: cuánto se separa. */
-function pano(m, w, y0, y1, d = 0.012, x = 0, filas = 8, cols = 8) {
-  const P = [],
-    I = [],
-    pon = (s, y, e) => {
-      const r = radio(y),
-        a = (x + s * w(y)) / r,
-        R = r + e;
-      P.push(Math.sin(a) * R, y, Math.cos(a) * R * 0.8 + e * 0.2);
-    },
-    n = cols + 3;
-  // el borde vuelve hacia el cuerpo, para que no se vea el canto al aire
-  for (let i = 0; i <= filas + 2; i++) {
-    const f = clamp01((i - 1) / filas),
-      y = y0 + (y1 - y0) * f,
-      fuera = i === 0 || i === filas + 2;
-    for (let j = 0; j < n; j++) pon(clamp01((j - 1) / cols) * 2 - 1, y, fuera || j === 0 || j === n - 1 ? -0.004 : d);
-    if (i <= filas + 1)
-      for (let j = 0; j < n - 1; j++) {
-        const k = i * n + j;
-        I.push(k, k + 1, k + n, k + 1, k + n + 1, k + n);
-      }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setIndex(I);
-  g.computeVertexNormals();
-  const o = new THREE.Mesh(g, m);
-  o.castShadow = true;
-  return o;
-}
-const clamp01 = v => Math.min(1, Math.max(0, v));
-/** Franja que da la vuelta al cuerpo entre dos alturas. */
-function franja(m, y0, y1, d = 0.007) {
-  const o = new THREE.Mesh(
-    new THREE.LatheGeometry(
-      [
-        [radio(y0) - 0.01, y0],
-        [radio(y0) + d, y0 + 0.004],
-        [radio((y0 + y1) / 2) + d, (y0 + y1) / 2],
-        [radio(y1) + d, y1 - 0.004],
-        [radio(y1) - 0.01, y1],
-      ].map(p => new THREE.Vector2(...p)),
-      24,
-    ),
-    m,
-  );
-  o.scale.z = 0.8;
-  o.castShadow = true;
-  return o;
-}
-/** Asa de mochila: una cinta acolchada que sale de arriba, pasa por el hombro, baja pegada al pecho y vuelve por debajo del brazo. */
-function asa(s, cuero, forro) {
-  // ángulo alrededor del cuerpo (0 = pecho, ±π = espalda) y altura
-  const K = [
-      [2.55, 0.8],
-      [2.3, 0.868],
-      [1.6, 0.893],
-      [0.86, 0.862],
-      [0.62, 0.77],
-      [0.68, 0.67],
-      [0.95, 0.585],
-      [1.5, 0.52],
-      [2.1, 0.475],
-      [2.8, 0.45],
-    ],
-    N = 44,
-    cu = new THREE.CatmullRomCurve3(K.map(([a, y]) => new THREE.Vector3(a, y, 0))),
-    en = (a, y, d) => {
-      const r = radio(y) + d;
-      return new THREE.Vector3(s * Math.sin(a) * r, y + d * (y > 0.8 ? 0.7 : 0), Math.cos(a) * r * (0.8 + d * 0.8));
-    },
-    cinta = (w, d1, d2, m, t0, t1) => {
-      const P = [],
-        I = [];
-      for (let i = 0; i <= N; i++) {
-        const t = t0 + ((t1 - t0) * i) / N,
-          c = cu.getPoint(t),
-          e = cu.getPoint(Math.min(1, t + 0.01)),
-          c0 = t + 0.01 > 1 ? cu.getPoint(t - 0.01) : c,
-          p = en(c0.x, c0.y, d1),
-          q = en(e.x, e.y, d1),
-          T = q.sub(p).normalize(),
-          o = en(c.x, c.y, d1),
-          n = en(c.x, c.y, d2).sub(o),
-          l = new THREE.Vector3()
-            .crossVectors(T, n)
-            .normalize()
-            .multiplyScalar(w / 2);
-        // sección: dos cantos y un lomo algo abombado
-        for (const [u, v] of [
-          [-1, 0],
-          [-1, 0.7],
-          [-0.6, 1],
-          [0.6, 1],
-          [1, 0.7],
-          [1, 0],
-        ])
-          P.push(o.x + l.x * u + n.x * v, o.y + l.y * u + n.y * v, o.z + l.z * u + n.z * v);
-        if (i < N)
-          for (let j = 0; j < 5; j++) {
-            const k = i * 6 + j;
-            I.push(...(s < 0 ? [k, k + 6, k + 1, k + 1, k + 6, k + 7] : [k, k + 1, k + 6, k + 1, k + 7, k + 6]));
-          }
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-      g.setIndex(I);
-      g.computeVertexNormals();
-      const o = new THREE.Mesh(g, m);
-      o.castShadow = true;
-      return o;
-    },
-    h = en(0.64, 0.705, 0.024),
-    heb = rbox(0.056, 0.03, 0.012, M.brass, 0, 0, 0, 0.004);
-  heb.position.copy(h);
-  heb.rotation.y = s * 0.7;
-  return [cinta(0.056, -0.004, 0.022, forro, 0, 0.56), cinta(0.03, -0.004, 0.014, cuero, 0.54, 1), heb];
-}
-const leg = (m, boot, x) => {
-  const g = group(cyl(0.068, 0.062, 0.36, m, 0, -0.38, 0, 9), rbox(0.115, 0.1, 0.2, boot, 0, -0.44, 0.03, 0.045));
-  g.position.set(x, 0.44, 0);
-  return g;
-};
-const arm = (m, sk, s) => {
-  const g = group(
-    sphere(0.066, m, 0, 0, 0, 9),
-    cyl(0.056, 0.05, 0.32, m, 0, -0.33, 0, 9),
-    cyl(0.054, 0.056, 0.05, mat(shade('#' + m.color.getHexString(), -0.1), 0.8), 0, -0.36, 0, 9),
-    sphere(0.055, sk, 0, -0.4, 0.008, 9),
-  );
-  g.position.set(s * 0.19, 0.83, 0);
-  g.rotation.z = s * 0.16;
-  return g;
-};
-/** Un muñeco completo, articulado. g.limbs = { L, R, A, B }. */
-export function person(id) {
-  const o = FOLKS[id],
-    w = WHO[o.w],
-    t = mat(w.top, 0.85),
-    sk = mat(w.skin, 0.65),
-    l = mat(o.leg, 0.85),
-    boot = mat('#2a2420', 0.6),
-    dk = mat(shade(w.top, -0.12), 0.85),
-    ac = mat(o.ac || '#efb62c', 0.75),
-    F = 0.165;
-  const L = leg(l, boot, -0.088),
-    R = leg(l, boot, 0.088),
-    A = arm(t, sk, -1),
-    B = arm(t, sk, 1),
-    hd = face(o.w, 0.34, false);
-  hd.scale.setScalar(0.292);
-  hd.position.y = 1.075;
-  const bd = group(
-    torso(t),
-    hd,
-    at(torus(0.105, 0.028, dk), 0, 0.905, 0, Math.PI / 2),
-    at(torus(0.2, 0.018, dk), 0, 0.385, 0, Math.PI / 2),
-  );
-  bd.children.at(-1).scale.y = 0.82;
-  const btn = [0.5, 0.62, 0.74].map(y => sphere(0.014, M.brass, 0, y, F - (y - 0.5) * 0.07, 6));
-  const X = {
-    botones: () => [btn, [-1, 1].map(s => at(rbox(0.09, 0.02, 0.02, dk, 0, 0, 0, 0.008), s * 0.11, 0.52, F - 0.03, 0, s * 0.5))],
-    cremallera: () => [
-      franja(dk, 0.6, 0.665),
-      pano(dk, () => 0.016, 0.385, 0.885, 0.009, 0, 14, 2),
-      pano(C.metal, () => 0.006, 0.39, 0.88, 0.013, 0, 14, 2),
-      rbox(0.016, 0.034, 0.01, C.metal, 0, 0.8, 0.148, 0.004),
-      [-1, 1].map(s => pano(dk, () => 0.045, 0.49, 0.512, 0.008, s * 0.12, 2, 4)),
-    ],
-    bufanda: () => [
-      at(torus(0.12, 0.048, ac), 0, 0.915, 0.01, Math.PI / 2),
-      pano(ac, () => 0.046, 0.6, 0.9, 0.024, 0.065, 8, 4),
-      pano(mat(shade(o.ac || '#efb62c', -0.1)), () => 0.046, 0.615, 0.63, 0.027, 0.065, 1, 4),
-    ],
-    delantal: () => [
-      // falda, peto, cinta a la cintura y tirantes al cuello
-      pano(ac, y => 0.15 - (y - 0.385) * 0.12, 0.385, 0.575, 0.012),
-      pano(ac, y => 0.1 - (y - 0.565) * 0.12, 0.565, 0.775, 0.013),
-      franja(ac, 0.558, 0.58, 0.011),
-      pano(mat(shade(o.ac || '#fff', -0.12)), () => 0.06, 0.505, 0.518, 0.016, 0, 1, 6),
-      [-1, 1].map(s =>
+export { FOLKS, person, idle };
+/** Lo que lleva puesto el protagonista por encima del cuerpo. */
+const gear = {
+  mochila(lona, lona2) {
+    // lona azul, tapa, bolsillo, correas de cuero con hebilla y la esterilla enrollada debajo
+    const cuero = mat('#7a4a2a', 0.7);
+    const pack = group(
+      rbox(0.3, 0.33, 0.16, lona, 0, 0.51, -0.235, 0.055),
+      rbox(0.315, 0.105, 0.19, lona2, 0, 0.775, -0.232, 0.045),
+      rbox(0.22, 0.15, 0.06, lona2, 0, 0.545, -0.325, 0.025),
+      [-1, 1].map(s => [
+        rbox(0.028, 0.17, 0.012, cuero, s * 0.09, 0.66, -0.327, 0.004),
+        rbox(0.042, 0.036, 0.014, M.brass, s * 0.09, 0.69, -0.334, 0.005),
+        rbox(0.06, 0.17, 0.09, lona2, s * 0.165, 0.53, -0.235, 0.025),
+      ]),
+      at(torus(0.035, 0.01, cuero, 0, 0, 0, false, Math.PI), 0, 0.875, -0.225),
+      cyl(0.056, 0.056, 0.3, mat('#a8433a', 0.9), 0, 0.455, -0.25, 16, 'x'),
+      [-1, 1].map(s => [
+        cyl(0.035, 0.035, 0.304, mat('#c46a5e', 0.9), 0, 0.455, -0.25, 12, 'x'),
+        at(torus(0.06, 0.009, cuero, 0, 0, 0, false), s * 0.085, 0.455, -0.25, 0, Math.PI / 2),
+      ]),
+    );
+    pack.position.z = 0.046;
+    return pack;
+  },
+  gorros({ hm, hat }) {
+    // casco de bici: alargado, con rejillas, visera corta y correas en uve
+    const HC = [0, 1.175, -0.015],
+      HR = [0.232, 0.232, 0.268],
+      onH = (b, a, k = 1) => [
+        HC[0] + Math.sin(b) * HR[0] * k,
+        HC[1] + Math.cos(b) * Math.cos(a) * HR[1] * k,
+        HC[2] + Math.cos(b) * Math.sin(a) * HR[2] * k,
+      ],
+      arc = (b, a0, a1, r, q, k = 1) =>
+        tube(
+          [0, 1, 2, 3, 4, 5, 6].map(i => onH(b, a0 + ((a1 - a0) * i) / 6, k)),
+          r,
+          q,
+          12,
+        );
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 30, 16, 0, tau, 0, 1.52), hm);
+    shell.scale.set(...HR);
+    shell.position.set(...HC);
+    const hx = group(
+      [-0.62, -0.31, 0, 0.31, 0.62].map(b => [
+        arc(b, 0.42, 1.02, 0.017, M.dark, 1),
+        arc(b, -0.22, 0.2, 0.017, M.dark, 1),
+        arc(b, -1.02, -0.44, 0.017, M.dark, 1),
+      ]),
+      (() => {
+        const t = torus(1, 0.05, M.dark);
+        t.rotation.x = Math.PI / 2;
+        const g = group(t);
+        g.scale.set(HR[0], 0.25, HR[2]);
+        g.position.set(0, 1.186, HC[2]);
+        return g;
+      })(),
+      at(rbox(0.25, 0.016, 0.1, M.dark, 0, 0, 0, 0.008), 0, 1.195, 0.285, 0.16),
+      [-1, 1].map(s => [
         tube(
           [
-            [s * 0.074, 0.77, 0.134],
-            [s * 0.088, 0.85, 0.094],
-            [s * 0.075, 0.915, 0.02],
-            [s * 0.03, 0.925, -0.06],
+            [s * 0.222, 1.18, 0.08],
+            [s * 0.2, 1.05, 0.045],
+            [s * 0.13, 0.955, 0.075],
+            [0, 0.93, 0.1],
           ],
           0.009,
-          ac,
+          M.dark,
           10,
         ),
-      ),
-    ],
-    cinturon: () => [
-      at(torus(0.208, 0.026, C.wood), 0, 0.5, 0, Math.PI / 2),
-      rbox(0.05, 0.05, 0.03, M.brass, 0, 0.475, F + 0.01, 0.01),
-      rbox(0.1, 0.13, 0.07, C.wood, 0.17, 0.36, 0.09, 0.02),
-      cyl(0.012, 0.012, 0.14, M.red, 0.16, 0.44, 0.09, 6),
-      cyl(0.012, 0.012, 0.12, M.yellow, 0.19, 0.44, 0.09, 6),
-    ],
-    chaleco: () => {
-      const v = torso(mat('#f08a24', 0.8));
-      v.scale.set(1.05, 0.96, 0.86);
-      v.position.y = 0.022;
-      return [v, [0.52, 0.66].map(y => at(torus(0.2 - (y - 0.52) * 0.09, 0.016, mat('#f2f2d8', 0.5)), 0, y, 0, Math.PI / 2))];
-    },
-    bata: () => [
-      pano(C.white, () => 0.009, 0.385, 0.88, 0.01, 0, 12, 2),
-      tube(
-        [
-          [-0.1, 0.9, 0.06],
-          [-0.07, 0.74, 0.155],
-          [0, 0.68, 0.165],
-          [0.07, 0.74, 0.155],
-          [0.1, 0.9, 0.06],
-        ],
-        0.012,
-        C.dark,
-        10,
-      ),
-      at(cyl(0.028, 0.028, 0.014, M.steel, 0, 0, 0, 10, 'z'), 0, 0.665, 0.175),
-      rbox(0.07, 0.06, 0.012, C.white, -0.09, 0.68, 0.14, 0.01),
-      box(0.03, 0.01, 0.01, M.red, -0.09, 0.71, 0.148),
-    ],
-    rayo: () => {
-      const s = new THREE.Shape(
-          [
-            [0.02, 0.1],
-            [-0.06, -0.01],
-            [-0.012, -0.01],
-            [-0.03, -0.1],
-            [0.06, 0.02],
-            [0.012, 0.02],
-          ].map(p => new THREE.Vector2(...p)),
-        ),
-        q = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: false }), M.yellow);
-      return [at(q, 0, 0.66, F - 0.02, -0.08), at(torus(0.12, 0.035, dk), 0, 0.89, -0.03, Math.PI / 2 - 0.3)];
-    },
-    pajarita: () => [
-      [-1, 1].map(s => at(cyl(0.001, 0.035, 0.07, M.red, 0, 0, 0, 6), s * 0.035, 0.87, 0.12, 0, 0, ((s * Math.PI) / 2) * -1)),
-      btn,
-    ],
-    peto: () => [
-      pano(l, y => 0.125 - (y - 0.4) * 0.09, 0.385, 0.79, 0.012),
-      [-1, 1].map(s =>
         tube(
           [
-            [s * 0.07, 0.775, 0.132],
-            [s * 0.088, 0.85, 0.09],
-            [s * 0.078, 0.915, 0.0],
-            [s * 0.05, 0.88, -0.1],
+            [s * 0.222, 1.18, -0.1],
+            [s * 0.2, 1.05, 0.045],
           ],
-          0.014,
-          l,
-          10,
+          0.009,
+          M.dark,
+          4,
         ),
-      ),
-      pano(dk, () => 0.05, 0.6, 0.68, 0.016, 0, 3, 4),
-      [-1, 1].map(s => sphere(0.014, M.brass, s * 0.068, 0.765, 0.142, 6)),
-    ],
-    bolso: () => [
-      tube(
-        [
-          [0.15, 0.88, 0],
-          [0.02, 0.7, 0.16],
-          [-0.2, 0.46, 0.05],
-        ],
-        0.012,
-        C.wood,
-        8,
-      ),
-      rbox(0.09, 0.15, 0.2, C.wood, -0.235, 0.34, 0.02, 0.03),
-      btn,
-    ],
-  }[o.x];
-  bd.add(...X().flat(3));
-  for (const q of [L, R, A, B, bd]) fuse(q, true);
-  const g = group(L, R, A, B, bd);
-  g.scale.setScalar(1.3);
-  const out = group(g);
-  out.limbs = { L, R, A, B };
-  out.pose = (ph, k) => {
-    const s = Math.sin(ph) * 0.62 * k;
-    L.rotation.x = s;
-    R.rotation.x = -s;
-    A.rotation.x = -s * 0.8;
-    B.rotation.x = s * 0.8;
-  };
-  return out;
-}
-/** Saludo o gesto suave cuando está quieto. */
-export function idle(n, t, wave) {
-  const { A, B } = n.limbs;
-  A.rotation.x = Math.sin(t * 1.3) * 0.05;
-  B.rotation.x = wave ? -2.7 : -Math.sin(t * 1.3) * 0.05;
-  B.rotation.z = wave ? 0.25 + Math.sin(t * 9) * 0.3 : 0.16;
-}
-export function hero() {
-  const own = (c, r) => {
-      const m = mat(c, r);
-      m.userData.own = true;
-      return m;
-    },
-    co = own('#e8912d', 0.8),
-    hat = own('#2f7f8c', 0.85),
-    hm = own('#c7362c', 0.3),
-    dk = mat('#2b3547', 0.8),
-    sk = mat('#d9a47c', 0.65),
-    boot = mat('#6b4426', 0.6),
-    cw = mat('#c9741c', 0.8);
-  const L = leg(dk, boot, -0.088),
-    R = leg(dk, boot, 0.088),
-    A = arm(co, sk, -1),
-    B = arm(co, sk, 1),
-    lamp = glow('#ffe2a8', 0);
-  for (const q of [L, R]) fuse(q, true);
-  const tl = group(
-    cyl(0.028, 0.034, 0.15, M.yellow, 0, -0.42, 0.07, 10, 'z'),
-    cyl(0.045, 0.032, 0.05, M.dark, 0, -0.42, 0.155, 10, 'z'),
-    sphere(0.036, lamp, 0, -0.42, 0.172, 10),
-  );
-  tl.visible = false; // solo sale cuando hace falta de verdad
-  B.add(tl);
-  const hd = face('jan', 0.45, false);
-  hd.scale.setScalar(0.292);
-  hd.position.y = 1.075;
-  fuse(hd, true);
-  // casco de bici: alargado, con rejillas, visera corta y correas en uve
-  const HC = [0, 1.175, -0.015],
-    HR = [0.232, 0.232, 0.268],
-    onH = (b, a, k = 1) => [
-      HC[0] + Math.sin(b) * HR[0] * k,
-      HC[1] + Math.cos(b) * Math.cos(a) * HR[1] * k,
-      HC[2] + Math.cos(b) * Math.sin(a) * HR[2] * k,
-    ],
-    arc = (b, a0, a1, r, q, k = 1) =>
-      tube(
-        [0, 1, 2, 3, 4, 5, 6].map(i => onH(b, a0 + ((a1 - a0) * i) / 6, k)),
-        r,
-        q,
-        12,
-      );
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 30, 16, 0, tau, 0, 1.52), hm);
-  shell.scale.set(...HR);
-  shell.position.set(...HC);
-  const hx = group(
-    [-0.62, -0.31, 0, 0.31, 0.62].map(b => [
-      arc(b, 0.42, 1.02, 0.017, M.dark, 1),
-      arc(b, -0.22, 0.2, 0.017, M.dark, 1),
-      arc(b, -1.02, -0.44, 0.017, M.dark, 1),
-    ]),
-    (() => {
-      const t = torus(1, 0.05, M.dark);
-      t.rotation.x = Math.PI / 2;
-      const g = group(t);
-      g.scale.set(HR[0], 0.25, HR[2]);
-      g.position.set(0, 1.186, HC[2]);
-      return g;
-    })(),
-    at(rbox(0.25, 0.016, 0.1, M.dark, 0, 0, 0, 0.008), 0, 1.195, 0.285, 0.16),
-    [-1, 1].map(s => [
-      tube(
-        [
-          [s * 0.222, 1.18, 0.08],
-          [s * 0.2, 1.05, 0.045],
-          [s * 0.13, 0.955, 0.075],
-          [0, 0.93, 0.1],
-        ],
-        0.009,
-        M.dark,
-        10,
-      ),
-      tube(
-        [
-          [s * 0.222, 1.18, -0.1],
-          [s * 0.2, 1.05, 0.045],
-        ],
-        0.009,
-        M.dark,
-        4,
-      ),
-    ]),
-  );
-  fuse(hx, true);
-  const bk = group(shell, hx);
-  bk.rotation.x = 0.1;
-  bk.position.set(0, 0.006, -0.1 * 1.175 + 0.012);
-  const helmet = group(bk);
-  // casco de la minimoto: abierto por delante, con pantalla y franja
-  const JR = 0.252,
-    jc = (p, l, a, b, q) => {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(JR, 30, 14, p, l, a, b), q);
-      s.position.set(0, 1.165, -0.01);
-      return s;
-    },
-    W2 = 1.02,
-    side2 = hm.clone();
-  side2.side = THREE.DoubleSide;
-  side2.userData = { own: true };
-  const smoke = new THREE.MeshStandardMaterial({
-    color: '#27384a',
-    roughness: 0.08,
-    transparent: true,
-    opacity: 0.42,
-    side: THREE.DoubleSide,
-  });
-  const edge = s =>
-      tube(
-        [0, 1, 2, 3, 4, 5, 6].map(i => {
-          const th = 1.2 + (i / 6) * 0.98,
-            ph = Math.PI / 2 + s * W2;
-          return [
-            -JR * Math.cos(ph) * Math.sin(th) * 1.01,
-            1.165 + JR * Math.cos(th) * 1.01,
-            -0.01 + JR * Math.sin(ph) * Math.sin(th) * 1.01,
-          ];
-        }),
-        0.013,
-        M.dark,
-        12,
-      ),
-    jd = group(
-      edge(1),
-      edge(-1),
-      tube(
-        [-6, -4, -2, 0, 2, 4, 6].map(i => {
-          const ph = Math.PI / 2 + (i / 6) * W2;
-          return [
-            -JR * Math.cos(ph) * Math.sin(1.2) * 1.01,
-            1.165 + JR * Math.cos(1.2) * 1.01,
-            -0.01 + JR * Math.sin(ph) * Math.sin(1.2) * 1.01,
-          ];
-        }),
-        0.013,
-        M.dark,
-        16,
-      ),
-      [-0.045, 0.045].map(x =>
-        tube(
-          [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => {
-            const a = 1.12 - (i / 8) * 2.7,
-              r = Math.sqrt(JR * JR - x * x) * 1.004;
-            return [x, 1.165 + Math.cos(a) * r, -0.01 + Math.sin(a) * r];
-          }),
-          0.011,
-          C.white,
-          20,
-        ),
-      ),
-      [-1, 1].map(s => at(cyl(0.03, 0.03, 0.02, M.steel, 0, 0, 0, 12), s * 0.243, 1.2, 0.05, 0, 0, Math.PI / 2)),
+      ]),
     );
-  fuse(jd, true);
-  const jet = group(
-    jc(0, tau, 0, 1.2, side2),
-    jc(Math.PI / 2 + W2, tau - 2 * W2, 1.2, 0.98, side2),
-    jd,
-    (() => {
-      const v = jc(Math.PI / 2 - W2 - 0.05, 2 * W2 + 0.1, 1.12, 0.52, smoke);
-      v.scale.setScalar(1.05);
-      v.position.y -= 0.008;
-      return v;
-    })(),
-  );
-  // gorro de lana: copa alta, vuelta acanalada y un pompón
-  const dome = new THREE.Mesh(
-      new THREE.LatheGeometry(
-        [
-          [0.206, 1.2],
-          [0.211, 1.26],
-          [0.2, 1.33],
-          [0.168, 1.392],
-          [0.115, 1.436],
-          [0.055, 1.456],
-          [0, 1.46],
-        ].map(p => new THREE.Vector2(...p)),
-        28,
+    fuse(hx, true);
+    const bk = group(shell, hx);
+    bk.rotation.x = 0.1;
+    bk.position.set(0, 0.006, -0.1 * 1.175 + 0.012);
+    const helmet = group(bk);
+    // casco de la minimoto: abierto por delante, con pantalla y franja
+    const JR = 0.252,
+      jc = (p, l, a, b, q) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(JR, 30, 14, p, l, a, b), q);
+        s.position.set(0, 1.165, -0.01);
+        return s;
+      },
+      W2 = 1.02,
+      side2 = hm.clone();
+    side2.side = THREE.DoubleSide;
+    side2.userData = { own: true };
+    const smoke = new THREE.MeshStandardMaterial({
+      color: '#27384a',
+      roughness: 0.08,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide,
+    });
+    const edge = s =>
+        tube(
+          [0, 1, 2, 3, 4, 5, 6].map(i => {
+            const th = 1.2 + (i / 6) * 0.98,
+              ph = Math.PI / 2 + s * W2;
+            return [
+              -JR * Math.cos(ph) * Math.sin(th) * 1.01,
+              1.165 + JR * Math.cos(th) * 1.01,
+              -0.01 + JR * Math.sin(ph) * Math.sin(th) * 1.01,
+            ];
+          }),
+          0.013,
+          M.dark,
+          12,
+        ),
+      jd = group(
+        edge(1),
+        edge(-1),
+        tube(
+          [-6, -4, -2, 0, 2, 4, 6].map(i => {
+            const ph = Math.PI / 2 + (i / 6) * W2;
+            return [
+              -JR * Math.cos(ph) * Math.sin(1.2) * 1.01,
+              1.165 + JR * Math.cos(1.2) * 1.01,
+              -0.01 + JR * Math.sin(ph) * Math.sin(1.2) * 1.01,
+            ];
+          }),
+          0.013,
+          M.dark,
+          16,
+        ),
+        [-0.045, 0.045].map(x =>
+          tube(
+            [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => {
+              const a = 1.12 - (i / 8) * 2.7,
+                r = Math.sqrt(JR * JR - x * x) * 1.004;
+              return [x, 1.165 + Math.cos(a) * r, -0.01 + Math.sin(a) * r];
+            }),
+            0.011,
+            C.white,
+            20,
+          ),
+        ),
+        [-1, 1].map(s => at(cyl(0.03, 0.03, 0.02, M.steel, 0, 0, 0, 12), s * 0.243, 1.2, 0.05, 0, 0, Math.PI / 2)),
+      );
+    fuse(jd, true);
+    const jet = group(
+      jc(0, tau, 0, 1.2, side2),
+      jc(Math.PI / 2 + W2, tau - 2 * W2, 1.2, 0.98, side2),
+      jd,
+      (() => {
+        const v = jc(Math.PI / 2 - W2 - 0.05, 2 * W2 + 0.1, 1.12, 0.52, smoke);
+        v.scale.setScalar(1.05);
+        v.position.y -= 0.008;
+        return v;
+      })(),
+    );
+    // gorro de lana: copa alta, vuelta acanalada y un pompón
+    const dome = new THREE.Mesh(
+        new THREE.LatheGeometry(
+          [
+            [0.206, 1.2],
+            [0.211, 1.26],
+            [0.2, 1.33],
+            [0.168, 1.392],
+            [0.115, 1.436],
+            [0.055, 1.456],
+            [0, 1.46],
+          ].map(p => new THREE.Vector2(...p)),
+          28,
+        ),
+        hat,
       ),
-      hat,
-    ),
-    band = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 4, true), hat);
-  {
-    const P = band.geometry.attributes.position;
-    for (let i = 0; i < P.count; i++) {
-      const a = Math.atan2(P.getX(i), P.getZ(i)),
-        v = P.getY(i) + 0.5,
-        r = 0.206 + 0.02 * Math.sin(Math.PI * (0.12 + v * 0.76)) + 0.0045 * Math.cos(a * 32);
-      P.setXYZ(i, Math.sin(a) * r, 1.182 + v * 0.088, Math.cos(a) * r);
+      band = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 4, true), hat);
+    {
+      const P = band.geometry.attributes.position;
+      for (let i = 0; i < P.count; i++) {
+        const a = Math.atan2(P.getX(i), P.getZ(i)),
+          v = P.getY(i) + 0.5,
+          r = 0.206 + 0.02 * Math.sin(Math.PI * (0.12 + v * 0.76)) + 0.0045 * Math.cos(a * 32);
+        P.setXYZ(i, Math.sin(a) * r, 1.182 + v * 0.088, Math.cos(a) * r);
+      }
+      band.geometry.computeVertexNormals();
     }
-    band.geometry.computeVertexNormals();
-  }
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.068, 22, 16), C.white);
-  {
-    const P = pom.geometry.attributes.position;
-    for (let i = 0; i < P.count; i++) {
-      const k = 1 + 0.09 * Math.sin(P.getX(i) * 190) * Math.cos(P.getY(i) * 170 + P.getZ(i) * 210);
-      P.setXYZ(i, P.getX(i) * k, P.getY(i) * k, P.getZ(i) * k);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.068, 22, 16), C.white);
+    {
+      const P = pom.geometry.attributes.position;
+      for (let i = 0; i < P.count; i++) {
+        const k = 1 + 0.09 * Math.sin(P.getX(i) * 190) * Math.cos(P.getY(i) * 170 + P.getZ(i) * 210);
+        P.setXYZ(i, P.getX(i) * k, P.getY(i) * k, P.getZ(i) * k);
+      }
+      pom.geometry.computeVertexNormals();
+      pom.position.y = 1.5;
     }
-    pom.geometry.computeVertexNormals();
-    pom.position.y = 1.5;
-  }
-  const cap = group(dome, band, pom);
-  cap.position.set(0, 0, -0.012);
-  // mochila: lona azul, tapa, bolsillo, correas de cuero con hebilla y la esterilla enrollada debajo
-  const lona = mat('#3c6a86', 0.85),
-    lona2 = mat('#2f556d', 0.85),
-    cuero = mat('#7a4a2a', 0.7);
-  const pack = group(
-    rbox(0.3, 0.33, 0.16, lona, 0, 0.51, -0.235, 0.055),
-    rbox(0.315, 0.105, 0.19, lona2, 0, 0.775, -0.232, 0.045),
-    rbox(0.22, 0.15, 0.06, lona2, 0, 0.545, -0.325, 0.025),
-    [-1, 1].map(s => [
-      rbox(0.028, 0.17, 0.012, cuero, s * 0.09, 0.66, -0.327, 0.004),
-      rbox(0.042, 0.036, 0.014, M.brass, s * 0.09, 0.69, -0.334, 0.005),
-      rbox(0.06, 0.17, 0.09, lona2, s * 0.165, 0.53, -0.235, 0.025),
-    ]),
-    at(torus(0.035, 0.01, cuero, 0, 0, 0, false, Math.PI), 0, 0.875, -0.225),
-    cyl(0.056, 0.056, 0.3, mat('#a8433a', 0.9), 0, 0.455, -0.25, 16, 'x'),
-    [-1, 1].map(s => [
-      cyl(0.035, 0.035, 0.304, mat('#c46a5e', 0.9), 0, 0.455, -0.25, 12, 'x'),
-      at(torus(0.06, 0.009, cuero, 0, 0, 0, false), s * 0.085, 0.455, -0.25, 0, Math.PI / 2),
-    ]),
-    [-1, 1].map(s => asa(s, cuero, lona2)),
-  );
-  pack.position.z = 0.034;
-  fuse(pack, true);
-  const front = group(
-    box(0.014, 0.46, 0.012, M.brass, 0, 0.41, 0.166),
-    [-1, 1].map(s => [at(rbox(0.1, 0.09, 0.02, cw, 0, 0, 0, 0.01), s * 0.105, 0.43, 0.142, 0, s * 0.5)]),
-    rbox(0.1, 0.06, 0.02, mat('#2f7f8c'), -0.085, 0.7, 0.13, 0.01),
-    at(torus(0.115, 0.04, mat('#a8433a', 0.9)), 0, 0.905, 0.005, Math.PI / 2),
-  );
-  fuse(front, true);
-  const body = group(L, R, torso(co), A, B, hd, cap, helmet, jet, pack, front);
-  body.scale.setScalar(1.3);
-  body.traverse(o => {
-    o.castShadow = true;
-  });
-  const g = group(body);
-  g.parts = { L, R, A, B, lamp, body, cap, helmet, jet, tl, mats: { co, hat, hm } };
-  return g;
-}
+    const cap = group(dome, band, pom);
+    cap.position.set(0, 0, -0.012);
+    return { helmet, jet, cap };
+  },
+};
+export const hero = () => heroe(gear);
 
 // ───── coches ─────
 let PLT;
@@ -823,36 +414,37 @@ const KIND = {
     ],
   },
 };
-/** Quien conduce: cabeza, hombros y brazos al volante. */
+/** Quien conduce: de cintura para arriba, con las manos en el volante. */
 function conductor(driver, y = 0, z = 0) {
-  const h = face(driver, 0.3, false);
-  h.scale.setScalar(0.215);
-  h.position.set(-0.36, 1.235, -0.14);
-  const ro = mat(WHO[driver].top),
-    sh = sphere(0.2, ro, -0.36, 0.93, -0.16, 14);
-  sh.scale.set(1.05, 0.72, 0.7);
-  const g = group(
-    h,
-    sh,
-    [-1, 1].map(k => [
-      tube(
-        [
-          [-0.36 + k * 0.17, 0.99, -0.13],
-          [-0.36 + k * 0.21, 0.99, 0.12],
-          [-0.36 + k * 0.13, 1.12, 0.33],
-        ],
-        0.045,
-        ro,
-        8,
-      ),
-      sphere(0.045, mat(WHO[driver].skin || '#e0b08a'), -0.36 + k * 0.125, 1.14, 0.36, 8),
-    ]),
+  const g = quieto(
+    driver,
+    e => {
+      const { A, B } = e.limbs;
+      A.rotation.set(-1.0, 0, 0.1);
+      B.rotation.set(-1.0, 0, -0.1);
+      A.dobla = B.dobla = -0.55;
+    },
+    0.044,
+    0.45,
   );
-  g.position.set(0, y, z);
+  g.scale.setScalar(0.74);
+  g.position.set(-0.36, 0.44 + y, -0.17 + z);
   return g;
 }
 export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, lema = 'REPARTO' } = {}) {
   const p = mat(c, 0.28, 0.15),
+    // junta de la puerta: un surco fino del propio color, un poco más oscuro, que da la vuelta entera
+    jm = mat(shade(c, -0.13), 0.6),
+    junta = (x, P) => {
+      const Q = [];
+      P.forEach((a, i) => {
+        const b = P[(i + 1) % P.length],
+          d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          e = Math.min(0.045, d * 0.35) / d;
+        for (const t of [e, 0.5, 1 - e]) Q.push([x, a[1] + (b[1] - a[1]) * t, a[0] + (b[0] - a[0]) * t]);
+      });
+      return tube(Q, 0.0055, jm, Q.length * 3, true);
+    },
     ch = M.steel,
     W = 1.68,
     g = new THREE.Group(),
@@ -884,8 +476,15 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, 
       [-1, 1].map(k => [
         box(0.02, 0.05, 2.2, ch, k * 0.89, 1.02, -0.75),
         // puerta, tirador y retrovisor
-        box(0.012, 0.62, 0.018, C.dark, k * 0.882, 0.46, 0.46),
-        box(0.012, 0.5, 0.018, C.dark, k * 0.882, 0.6, 1.36),
+        junta(k * 0.88, [
+          [0.5, 0.44],
+          [0.78, 0.44],
+          [0.84, 0.66],
+          [1.0, 0.81],
+          [1.3, 0.87],
+          [1.3, 1.05],
+          [0.5, 1.05],
+        ]),
         rbox(0.03, 0.035, 0.16, ch, k * 0.892, 0.92, 0.6, 0.01),
         rbox(0.06, 0.2, 0.12, C.dark, k * 0.98, 1.2, 1.3, 0.02),
         tube(
@@ -1050,8 +649,26 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, 
     if (driver) g.add(conductor(driver));
     g.add(
       [-1, 1].map(k => [
-        box(0.012, 0.5, 0.018, C.dark, k * (W / 2 + 0.002), 0.44, 0.62),
-        box(0.012, 0.5, 0.018, C.dark, k * (W / 2 + 0.002), 0.44, -0.32),
+        junta(k * (W / 2 + (kind === 'familiar' ? 0.0125 : 0)), [
+          [-0.32, 0.43],
+          [0.6, 0.43],
+          [0.68, 0.6],
+          [0.68, 0.915],
+          [-0.32, 0.925],
+        ]),
+        kind === 'turismo' || kind === 'familiar'
+          ? junta(k * (W / 2 + (kind === 'familiar' ? 0.0125 : 0)), [
+              [-0.36, 0.43],
+              [-0.74, 0.43],
+              [-0.86, 0.66],
+              [-1.04, 0.82],
+              [-1.06, 0.925],
+              [-0.36, 0.925],
+            ])
+          : null,
+        kind === 'turismo' || kind === 'familiar' ? rbox(0.03, 0.035, 0.14, ch, k * (W / 2 + 0.01), 0.8, -0.88, 0.01) : null,
+        // faldón oscuro bajo las puertas
+        rbox(0.03, 0.05, 1.5, C.dark, k * (W / 2 - 0.004), 0.345, 0, 0.012),
         rbox(0.03, 0.035, 0.16, ch, k * (W / 2 + 0.01), 0.8, -0.16, 0.01),
         rbox(0.14, 0.1, 0.08, p, k * (W / 2 + 0.05), 0.98, 0.66, 0.03),
       ]),
@@ -1173,10 +790,18 @@ export function loco(head) {
   rf.position.set(0, 1.72, -1.8);
   rf.castShadow = true;
   g.add(rf, box(2.12, 0.1, 2.2, blk, 0, 2.8, -1.8));
-  const mq = face('v7', 0.34, false);
-  mq.scale.setScalar(0.38);
-  mq.position.set(0.42, 2.15, -1.7);
-  g.add(mq, cyl(0.17, 0.26, 0.5, mat('#33588f'), 0.42, 1.45, -1.72, 12));
+  const mq = quieto(
+    'v7',
+    e => {
+      e.limbs.A.rotation.x = -0.7;
+      e.limbs.B.rotation.x = -1;
+    },
+    0.027,
+    0.4,
+  );
+  mq.scale.setScalar(1.2);
+  mq.position.set(0.42, 0.95, -1.72);
+  g.add(mq);
   g.add(
     box(1.96, 0.34, 0.16, red, 0, 0.86, 2.86),
     [-0.62, 0.62].map(x => [cyl(0.07, 0.07, 0.2, blk, x, 1.03, 3, 10, 'z'), cyl(0.15, 0.15, 0.05, st, x, 1.03, 3.12, 14, 'z')]),

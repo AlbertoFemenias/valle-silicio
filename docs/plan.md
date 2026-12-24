@@ -37,7 +37,7 @@ Cada fase acaba con todo probado, subido, y **Alberto jugándola**. No se empiez
 ## Herencia de Wattville que hay que cambiar o decidir
 La base viene de [Wattville](https://github.com/AlbertoFemenias/ohm_sweet_ohm), otro juego de Alberto sobre electricidad. Se puede consultar para ver un juego acabado; no se toca.
 
-- [ ] Vecinos (nombres, oficios, ropa): `CAST` en `levels.js`, `FOLKS` en `models.js`, `P` en `bust.js`
+- [ ] Vecinos (nombres, oficios, ropa): `CAST` en `levels.js`, `FOLKS` en `gente.js`, `P` en `cabezas.js`
 - [ ] Edificios, rótulos y escaparates: `town.js`, `drawn.js`
 - [ ] Cromos: ahora son de historia de la electricidad (`finds.js`, y los retratos al final de `fun.js`)
 - [ ] Bromas con electricidad: muñeco de nieve, faro, camping, manzano, cabina (`fun.js`)
@@ -45,6 +45,6 @@ La base viene de [Wattville](https://github.com/AlbertoFemenias/ohm_sweet_ohm), 
 - [ ] Armario eléctrico de la plaza con el gato encima, caseta y aerogeneradores (`world.js`, `scenery.js`)
 - [ ] Emisoras y frases de la radio: `audio.js` y `QUIPS` en `fun.js`
 - [ ] Logros: `ACH` en `fun.js`
-- [ ] Dibujo de la recreativa y tienda de ropa: `fun.js`
+- [ ] Dibujo de la recreativa: `fun.js`; tienda: `bazar.js`
 - [ ] Atrezo de la mesa del laboratorio (rollo de cable, cinta, taza): `labview.js`
 - [ ] Estilos que ya no se usan (polímetro, cables): `index.template.html`

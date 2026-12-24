@@ -177,7 +177,9 @@ Los vehículos no se compran: **te los da alguien, y cada uno llega cuando el va
 - **La primera media hora a pie no puede cansar.** Los sitios del capítulo 1 están cerca de la tienda; el más lejano es la radio, a unos 180 metros, menos de un minuto en llano. Se sube dos veces, y la segunda en monopatín.
 - **Cada uno se conduce distinto.** El monopatín vuela cuesta abajo y casi no sube; la bici sube; la minimoto salta. Ninguno deja obsoleto al anterior: hay rampas y sitios donde el monopatín es más divertido.
 - **Se cambia cuando quieras** entre los que tengas. Con bytes se compran pinturas, ruedas, bocinas y mejoras, nunca vehículos.
-- **Las carreras del mapa** se abren al tener con qué correrlas.
+- **Las carreras del mapa** se abren al tener con qué correrlas: ni bici ni minimoto se prestan. Con el monopatín se corren las dos de asfalto.
+- **La caña** la da Jaime al acabar 2.3. Hasta entonces, en el embarcadero solo se mira el agua.
+- **El bazar** vende solo lo que sirve para algo que ya tienes: cascos con ruedas, timbres y pintura con bici o minimoto, y aparejos con caña.
 - **Siempre con casco.**
 
 ### Entre misión y misión, jugar

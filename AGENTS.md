@@ -30,6 +30,7 @@ python3 test/posado.py               # nada flota ni estorba en la calzada (si s
 python3 test/caras.py                # caras pegadas que parpadean (si se toca el pueblo)
 python3 test/trasto.py 6 220         # pulsa al azar y busca errores y pantallas sin salida; con «doble» al final, a doble clic
 python3 test/manias.py               # doble clic, Escape en mal momento, Ctrl+R
+python3 test/ganado.py               # caña, ruedas y bazar: cada cosa cuando te la has ganado; pesca una de cada
 python3 test/fichero.py              # la partida pasa de un navegador a otro en un fichero
 python3 test/pueblo.py               # se llega andando a todos los sitios
 python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, para mirarlas
@@ -60,7 +61,9 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/red.js` · `src/calles.js` | La red de calles como una sola pieza: distancia al borde (sin dibujo) y su malla. Los caminos de tierra no llevan malla: son el propio terreno, pintado en su material (`mascara`, `suelo`) |
 | `src/obras.js` | Obras grandes: túneles, presa, torrente, puente del tren, sendero y refugio, El Barrizal, puente del lago, glorieta y casa del farero. Su relieve se prepara al final de `terrain.js` (`despeja`) |
 | `src/posar.js` | Apoyar cosas en la cuesta (`inclina`, `cimiento`), formas de los árboles y sombra de contacto |
-| `src/build3d.js` · `src/models.js` · `src/bust.js` · `src/drawn.js` · `src/kit3d.js` | Casas, personas y vehículos, retratos, dibujos y piezas de modelado |
+| `src/build3d.js` · `src/models.js` · `src/drawn.js` · `src/kit3d.js` | Casas, vehículos, animales, dibujos y piezas de modelado |
+| `src/escultor.js` · `src/cabezas.js` · `src/gente.js` | Personas: volúmenes que se funden en una sola superficie, caras (`P`), ropa (`FOLKS`), esqueleto, retratos y versión ligera de lejos |
+| `src/pesca.js` · `src/peces.js` · `src/bazar.js` | La pesca, lo que se pesca y el bazar (`SHOP`: cada cosa se vende solo cuando sirve, campo `si`) |
 | `src/fun.js` · `src/finds.js` · `src/guinos.js` | Carreras, pesca, logros, cosas escondidas y rincones |
 | `src/hueco.js` | Abre un hueco en lo que tapa a quien juega |
 | `src/audio.js` | Sonido y música, sintetizados |

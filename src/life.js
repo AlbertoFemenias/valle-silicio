@@ -762,10 +762,6 @@ export class Life {
         b.vz = (z / q) * 2;
       }
     }
-    if (this.bk > 0) {
-      this.bo.position.set(4.8, this.bk === 2 ? -0.12 + Math.sin(t * 24) * 0.1 : 0.04 + Math.sin(t * 2) * 0.04, 95);
-      if (this.bk === 2 && Math.random() < 0.3) this.burst(4.8, 0.1, 95, '#cfeaff', 2);
-    }
     if (this.ap) {
       this.ap.v += 13 * dt;
       W.apple.position.y -= this.ap.v * dt;
@@ -780,40 +776,6 @@ export class Life {
         }
       }
     }
-  }
-  /** Boya de pesca: 0 fuera, 1 esperando, 2 pica. */
-  bob(k) {
-    if (!this.bo) {
-      this.bo = group(
-        sphere(0.16, col('#c7362c', 0.4), 0, 0.05, 0, 12),
-        cyl(0.165, 0.165, 0.05, C.white, 0, 0, 0, 14),
-        cyl(0.02, 0.02, 0.3, C.white, 0, 0.18, 0, 6),
-      );
-      this.ln = tube(
-        [
-          [5.1, 2.9, 89],
-          [5, 1.4, 92],
-          [4.8, 0.2, 95],
-        ],
-        0.012,
-        C.white,
-        10,
-      );
-      this.rod = tube(
-        [
-          [4.35, 1.75, 86.7],
-          [4.8, 2.5, 88],
-          [5.1, 2.9, 89],
-        ],
-        0.03,
-        C.wood,
-        6,
-      );
-      this.S.add(this.bo, this.ln, this.rod);
-    }
-    this.bk = k;
-    this.bo.visible = this.ln.visible = k > 0;
-    this.rod.visible = k >= 0;
   }
   apple(f) {
     this.W.apple.position.y = this.W.appleY[0];
@@ -940,6 +902,10 @@ export class Life {
       c.on = !cd.includes(c.i);
       c.o.visible = c.on;
     }
+  }
+  /** Lo que flota por ahí para recoger: quien pone su propia cámara lo aparta un rato. */
+  sueltos() {
+    return [this.si, ...this.cd.map(c => c.o)];
   }
   findTick(t) {
     const m = this.W.me,
