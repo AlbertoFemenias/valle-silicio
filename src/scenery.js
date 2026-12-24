@@ -1738,8 +1738,8 @@ export function landmarks(W) {
     };
   sg('tren', 'mayor', idx('mayor', -122, 15) + 26, -1);
   sg('tren', 'mayor', idx('mayor', 116, -5) - 26, 1);
-  sg('v22', 'mayor', idx('mayor', -78, 6), 1);
-  sg('v22', 'mayor', idx('mayor', 62, 1), -1);
+  sg('v22', 'mayor', idx('mayor', -78, 6), 1, 'km/h');
+  sg('v22', 'mayor', idx('mayor', 62, 1), -1, 'km/h');
   sg('hosp', 'mayor', idx('mayor', 9, -2), 1);
   sg('stop', 'ronda', 9, -1);
   sg('stop', 'ronda', road('ronda').S.length - 9, 1);
@@ -1751,7 +1751,7 @@ export function landmarks(W) {
   sg('vaca', 'granja', 8, 1);
   sg('tren', 'lago', idx('lago', 95, 43.5) - 18, 1);
   sg('tren', 'granja', road('granja').S.length - 3, 1);
-  sg('v22', 'ronda', 40, 1);
+  sg('v22', 'ronda', 40, 1, 'km/h');
   const Y = (x, z, a, b) => Math.atan2(a - x, b - z),
     post = (x, z, L) => {
       at(arrows(L.map(([t, a, b, c]) => [t, Y(x, z, a, b), c])), x, z);
@@ -1941,7 +1941,9 @@ export function forest(W) {
       const h = land(x, z);
       if (h < 1.2 || h > 34 || water(x, z) !== null) return false;
       if (Math.hypot(land(x + 1, z) - h, land(x, z + 1) - h) > 1.1) return false;
-      if (nearestRoad(x, z).d < nearestRoad(x, z).r.w + nearestRoad(x, z).r.side + m) return false;
+      const cam = nearestRoad(x, z);
+      // en el sendero, más sitio: si no, las ramas tapan a quien sube
+      if (cam.d < cam.r.w + cam.r.side + m + (cam.r.id === 'refugio' && m > 1 ? 1.8 : 0)) return false;
       for (const p of RAIL.S) if (!p.tun && Math.abs(p.x - x) < 4.5 && Math.abs(p.z - z) < 4.5) return false;
       for (const p of RIVER.S) if (Math.hypot(p.x - x, p.z - z) < 5) return false;
       return true;

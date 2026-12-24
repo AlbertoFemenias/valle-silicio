@@ -15,6 +15,7 @@ import {
   routeTo as route,
 } from './terrain.js';
 import { asienta } from './red.js';
+import { alisa } from './alisa.js';
 export { ROADS, RAIL } from './terrain.js';
 CIMA.yaw = Math.atan2(0 - CIMA.x, 20 - CIMA.z);
 /** La central, al pie de la presa. */
@@ -393,7 +394,7 @@ export const FUN = {
   cisne: { name: 'Barcas cisne', short: 'Cisnes', icon: '🦢', x: 49, z: 92 },
   helados: { name: 'Helados de Helena', short: 'Helados', icon: '🍦', x: 45.6, z: 80 },
   refugio: { name: 'El refugio', short: 'Refugio', icon: '🏔️', x: -16.6, z: -99.9 },
-  arcade: { name: 'Máquina «Electrón»', short: 'Recreativa', icon: '🕹️', at: 'omar' },
+  arcade: { name: 'Máquina «Bit a bit»', short: 'Recreativa', icon: '🕹️', at: 'omar' },
   bazar: { name: 'Bazar de Simón', short: 'Bazar', icon: '🛍️', at: 'bazar' },
   futbol: { name: 'Campo de fútbol', short: 'Balón', icon: '⚽', x: -24, z: 67.8, hide: true },
   barro: { name: 'Circuito El Barrizal', short: 'Barrizal', icon: '🏁', x: -81.5, z: 11.6, panel: 0.6 },
@@ -460,7 +461,8 @@ export function layout() {
   pad(-51.5, 11.8, 0, 2.6, 3.4, ground(-50, 6), 3);
   pad(-47, -41, 0, 4, 4, land(-47, -41), 5);
   pad(100.5, 26, 0, 7.5, 9.5, land(94, 25), 4);
-  pad(-101, -44, 0, 6, 5, land(-99, -41), 5);
+  pad(-101, -43.6, 0, 7.4, 7.2, land(-99, -41), 6);
+  pad(FUN.muneco.x, FUN.muneco.z, 0, 2.8, 2.8, land(FUN.muneco.x, FUN.muneco.z), 6);
   pad(CIMA.x, CIMA.z, CIMA.yaw, 7.5, 6, CIMA.y, 6);
   // rellanos: coches del taller, central de la presa y casa del farero
   {
@@ -473,6 +475,7 @@ export function layout() {
   pad(FARERO.x + Math.sin(FARERO.yaw) * 0.6, FARERO.z + Math.cos(FARERO.yaw) * 0.6, FARERO.yaw, 3, 3, FARERO.y(), 2.2);
   despeja();
   asienta();
+  alisa(BUILDINGS);
   for (const o of [SPOTS, FUN]) for (const k in o) if (o[k].x !== undefined) o[k].y = ground(o[k].x, o[k].z);
 }
 const F = id => BUILDINGS.find(b => b.id === id) || SPOTS[id] || FUN[id];

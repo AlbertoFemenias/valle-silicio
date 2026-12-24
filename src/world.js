@@ -652,15 +652,15 @@ export class World {
       }
     // atrezo de la calle
     const bz = id => BUILDINGS.find(b => b.id === id);
-    for (const [c, b, lx, lz, r, kind] of [
-      ['#b3443a', bz('taller'), -9, -1.9, 0, 'turismo'],
-      ['#5f8f6a', bz('taller'), -11.6, -2.1, 0.04, 'familiar'],
-      ['#d9b45a', bz('gasolinera'), 0, 7.6, Math.PI / 2, 'turismo'],
-      ['#4b6a8c', BUILDINGS.find(q => q.kind === 'station'), 9.8, -1.6, 0.4, 'camioneta'],
+    for (const [c, b, lx, lz, r, kind, placa] of [
+      ['#b3443a', bz('taller'), -9, -1.9, 0, 'turismo', '8088'],
+      ['#5f8f6a', bz('taller'), -11.6, -2.1, 0.04, 'familiar', '1969'],
+      ['#d9b45a', bz('gasolinera'), 0, 7.6, Math.PI / 2, 'turismo', '0386'],
+      ['#4b6a8c', BUILDINGS.find(q => q.kind === 'station'), 9.8, -1.6, 0.4, 'camioneta', '1998'],
     ]) {
       const [x, z] = loc(b, lx, lz);
       if (nearestRoad(x, z).d < nearestRoad(x, z).r.w + 1) continue;
-      const coche = at(car(c, 0, 0, 0, { kind }), x, z, b.yaw + r);
+      const coche = at(car(c, 0, 0, 0, { kind, placa }), x, z, b.yaw + r);
       // en los solares, encima de la losa; si no, apoyado en la cuesta
       if (b.kind === 'station') inclina(coche, 1.5, 0.8);
       else coche.position.y = b.y + 0.04;

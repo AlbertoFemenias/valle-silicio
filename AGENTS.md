@@ -63,6 +63,7 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/posar.js` | Apoyar cosas en la cuesta (`inclina`, `cimiento`), formas de los árboles y sombra de contacto |
 | `src/build3d.js` · `src/models.js` · `src/drawn.js` · `src/kit3d.js` | Casas, vehículos, animales, dibujos y piezas de modelado |
 | `src/escultor.js` · `src/cabezas.js` · `src/gente.js` | Personas: volúmenes que se funden en una sola superficie, caras (`P`), ropa (`FOLKS`), esqueleto, retratos y versión ligera de lejos |
+| `src/terrain.js` · `src/red.js` · `src/alisa.js` | Relieve, red de calles y la última pasada que quita baches. Si algo tiene que estar a una altura exacta, se protege en `alisa.js` |
 | `src/pesca.js` · `src/peces.js` · `src/bazar.js` | La pesca, lo que se pesca y el bazar (`SHOP`: cada cosa se vende solo cuando sirve, campo `si`) |
 | `src/fun.js` · `src/finds.js` · `src/guinos.js` | Carreras, pesca, logros, cosas escondidas y rincones |
 | `src/hueco.js` | Abre un hueco en lo que tapa a quien juega |

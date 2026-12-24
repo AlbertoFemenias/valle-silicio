@@ -209,15 +209,15 @@ export class Life {
     this.hl = glow('#fff0c8', 0);
     this.tl = glow('#ff3020', 0);
     const cs = [
-      ['#d9b45a', 'familiar', 'v1'],
-      ['#4b7ea8', 'redondo', 'v3'],
-      ['#b3443a', 'turismo', 'v4'],
-      ['#e9e2d2', 'furgon', 'v6'],
-      ['#5f8f6a', 'camioneta', 'v7'],
-      ['#e58fa6', 'redondo', 'v5'],
+      ['#d9b45a', 'familiar', 'v1', '1981'],
+      ['#4b7ea8', 'redondo', 'v3', '6502'],
+      ['#b3443a', 'turismo', 'v4', '8080'],
+      ['#e9e2d2', 'furgon', 'v6', '0101'],
+      ['#5f8f6a', 'camioneta', 'v7', '4004'],
+      ['#e58fa6', 'redondo', 'v5', '1024'],
     ];
-    this.C = cs.map(([c, kind, driver], i) => {
-      const g = MD.car(c, 0, 0, 0, { kind, driver, hl: this.hl, tl: this.tl });
+    this.C = cs.map(([c, kind, driver, placa], i) => {
+      const g = MD.car(c, 0, 0, 0, { kind, driver, placa, hl: this.hl, tl: this.tl });
       g.traverse(o => {
         if (o.isMesh && !o.material.transparent) o.castShadow = true;
       });

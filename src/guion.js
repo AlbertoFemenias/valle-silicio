@@ -1266,6 +1266,8 @@ export const PASEANTES = {
     n: 'Elsa Bemás',
     L: [
       'Yo ya sabía que ibas a hablarme. Me lo sé todo. Menos dónde he aparcado.',
+      'La locomotora lleva el 80·86 por el Intel 8086, de 1978. De ahí viene lo de «x86». De nada.',
+      'Y las matrículas de este pueblo no son números al azar. Búscalas. Yo no te lo pienso decir todo.',
       'Ese ordenador que has arreglado, yo habría empezado por el otro lado. Pero vale.',
       'El tren llega tarde siete segundos. No digo nada. Solo lo apunto.',
       'Una vez me equivoqué. Fue al pensar que me había equivocado.',
@@ -1292,6 +1294,7 @@ export const PASEANTES = {
   v6: {
     n: 'Armando Equipos',
     L: [
+      'La señal pone 10110. Es 22, en binario. Yo leí diez mil ciento diez y me pareció generoso.',
       'Ando siempre montando algo. Hoy, un mueble. Me han sobrado dos patas.',
       'Las instrucciones son para quien se rinde. Yo me rindo a los veinte minutos.',
       'Voy al muelle a mirar la noria. Dieciséis tornillos por cabina. Los he contado.',

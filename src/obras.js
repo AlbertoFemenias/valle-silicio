@@ -722,7 +722,7 @@ export function sendero(W) {
   }
   // hitos de piedra en las curvas
   for (const k of [Math.round(n * 0.44), Math.round(n * 0.64), Math.round(n * 0.83)]) {
-    const l = lado(k, 2.1, 1);
+    const l = lado(k, 1.55, 1);
     const g = group(
       [0.36, 0.3, 0.24, 0.17, 0.1].map((r, i) => {
         const o = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), C.stone);
@@ -799,7 +799,7 @@ export function corte(W) {
   const S = ROADS.find(r => r.id === 'refugio').S,
     p = S.reduce((b, q) => (Math.hypot(q.x + 12.5, q.z + 99.5) < Math.hypot(b.x + 12.5, b.z + 99.5) ? q : b)),
     e = land(p.x + p.tz * 1.9, p.z - p.tx * 1.9) > land(p.x - p.tz * 1.9, p.z + p.tx * 1.9) ? 1 : -1,
-    q = [p.x + p.tz * 1.75 * e, p.z - p.tx * 1.75 * e],
+    q = [p.x + p.tz * 1.2 * e, p.z - p.tx * 1.2 * e],
     b = bench(0, 0, 0);
   b.position.set(q[0], ground(...q), q[1]);
   b.rotation.y = Math.atan2(p.x - q[0], p.z - q[1]);

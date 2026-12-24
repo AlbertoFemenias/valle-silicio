@@ -745,11 +745,11 @@ const SG = {
     },
     v22: x => {
       O(x, '#c7362c', 128, 128, 118);
-      O(x, '#fff', 128, 128, 92);
-      F(x, 132);
+      O(x, '#fff', 128, 128, 98);
+      F(x, 88); // 22, en binario
       x.fillStyle = '#1b1f27';
       x.textAlign = 'center';
-      x.fillText('22', 128, 174);
+      x.fillText('10110', 128, 159);
       x.textAlign = 'left';
     },
     stop: x => {

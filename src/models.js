@@ -304,24 +304,29 @@ const gear = {
 export const hero = () => heroe(gear);
 
 // ───── coches ─────
-let PLT;
-const plate = () =>
-  (PLT ||= new THREE.MeshStandardMaterial({
-    roughness: 0.6,
-    map: canvasTex(256, 64, x => {
-      x.fillStyle = '#f4f0e2';
-      x.fillRect(0, 0, 256, 64);
-      x.fillStyle = '#1f5f9e';
-      x.fillRect(0, 0, 26, 64);
-      x.strokeStyle = '#26303c';
-      x.lineWidth = 5;
-      x.strokeRect(2, 2, 252, 60);
-      x.fillStyle = '#1c222c';
-      x.font = '700 48px "Barlow Condensed"';
-      x.textAlign = 'center';
-      x.fillText('2210 VSI', 142, 49);
+/** Matrículas. Cada número tiene su porqué: 4004, 6502, 8080 y 8088 son procesadores; 1969, ARPANET; 1981, el IBM PC; 1024, un kibi; 0101, binario. */
+const PLT = new Map();
+const plate = n =>
+  PLT.get(n) ||
+  PLT.set(
+    n,
+    new THREE.MeshStandardMaterial({
+      roughness: 0.6,
+      map: canvasTex(256, 64, x => {
+        x.fillStyle = '#f4f0e2';
+        x.fillRect(0, 0, 256, 64);
+        x.fillStyle = '#1f5f9e';
+        x.fillRect(0, 0, 26, 64);
+        x.strokeStyle = '#26303c';
+        x.lineWidth = 5;
+        x.strokeRect(2, 2, 252, 60);
+        x.fillStyle = '#1c222c';
+        x.font = '700 48px "Barlow Condensed"';
+        x.textAlign = 'center';
+        x.fillText(n + ' VSI', 142, 49);
+      }),
     }),
-  }));
+  ).get(n);
 const glassM = new THREE.MeshStandardMaterial({
   color: '#1d2b38',
   roughness: 0.08,
@@ -431,7 +436,7 @@ function conductor(driver, y = 0, z = 0) {
   g.position.set(-0.36, 0.44 + y, -0.17 + z);
   return g;
 }
-export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, lema = 'REPARTO' } = {}) {
+export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, lema = 'REPARTO', placa = '8088' } = {}) {
   const p = mat(c, 0.28, 0.15),
     // junta de la puerta: un surco fino del propio color, un poco más oscuro, que da la vuelta entera
     jm = mat(shade(c, -0.13), 0.6),
@@ -575,9 +580,9 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, 
     g.add(
       side(
         [
-          [-1.98, 0.36],
+          [kind === 'redondo' ? -1.88 : -1.98, 0.36],
           ...K.b,
-          [1.96, 0.36],
+          [kind === 'redondo' ? 1.84 : 1.96, 0.36],
           [1.66, 0.36],
           [1.24, 0.36, 0.42, 0, Math.PI],
           [-0.82, 0.36],
@@ -674,8 +679,8 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, 
       ]),
     );
   }
-  const f = kind === 'redondo' ? 1.86 : kind === 'furgon' ? 2.05 : 2.02,
-    b = kind === 'redondo' ? -1.94 : kind === 'furgon' ? -2.13 : kind === 'camioneta' ? -2.14 : -2.06;
+  const f = kind === 'redondo' ? 1.92 : kind === 'furgon' ? 2.085 : kind === 'camioneta' ? 2.065 : 2.035,
+    b = kind === 'redondo' ? -1.97 : kind === 'furgon' ? -2.13 : kind === 'camioneta' ? -2.14 : -2.06;
   g.add(
     rbox(W + 0.02, 0.14, 0.14, ch, 0, 0.36, f, 0.05),
     rbox(W + 0.02, 0.14, 0.14, ch, 0, 0.36, b, 0.05),
@@ -692,7 +697,7 @@ export function car(c, x = 0, z = 0, r = 0, { kind = 'turismo', hl, tl, driver, 
     [f + 0.075, 0],
     [b - 0.075, Math.PI],
   ]) {
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.11), plate());
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.11), plate(placa));
     g.add(at(o, 0, 0.43, q, 0, k));
   }
   fuse(g);
@@ -845,7 +850,7 @@ export function loco(head) {
       x.fillStyle = '#ffe3a0';
       x.font = '700 84px "Barlow Condensed"';
       x.textAlign = 'center';
-      x.fillText('22·10', 128, 94);
+      x.fillText('80·86', 128, 94); // el procesador de 1978 del que viene «x86»
     }),
     pm = new THREE.MeshStandardMaterial({ map: num, roughness: 0.5, transparent: true }),
     pl = (x, y, z, r, s = 1) => at(new THREE.Mesh(new THREE.PlaneGeometry(0.62 * s, 0.31 * s), pm), x, y, z, 0, r);

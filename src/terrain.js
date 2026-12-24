@@ -388,6 +388,15 @@ const H = new Float32Array(NX * NZ),
 const UP = [],
   id = (i, j) => j * NX + i;
 let ready = false;
+/** Altura de la curva justo al lado de un punto: la de la muestra más cercana más lo que sube o baja hasta él. Sin esto, las cuestas salen en escalones. */
+const alLado = (S, n, x, z) => {
+  const p = S[n],
+    a = S[n - 1] || p,
+    b = S[n + 1] || p,
+    l = Math.hypot(b.x - a.x, b.z - a.z);
+  if (!l || p.tx === undefined || l > 3) return p.y;
+  return p.y + clamp((x - p.x) * p.tx + (z - p.z) * p.tz, -1, 1) * ((b.y - a.y) / l);
+};
 function stamp(S, core, blend, type, lower = 0, skip) {
   const R = core + blend,
     best = new Map();
@@ -403,7 +412,7 @@ function stamp(S, core, blend, type, lower = 0, skip) {
         if (d > R) continue;
         const k = id(i, j),
           b = best.get(k);
-        if (!b || d < b[0]) best.set(k, [d, p.y]);
+        if (!b || d < b[0]) best.set(k, [d, alLado(S, n, i + X0, j + Z0)]);
       }
   });
   for (const [k, [d, y]] of best) {
@@ -565,6 +574,13 @@ export function buildTerrain() {
   tie(R('ronda'), 1, main);
   tie(R('granja'), 1, R('lago').S, 16);
   tie(R('lago'), 0, R('muelle').S, 14);
+  // la senda sale de la acera del muelle a su misma altura
+  const sale = near(R('muelle').S, R('lago').S[6]).y + 0.1;
+  R('lago')
+    .S.slice(0, 22)
+    .forEach((p, k) => {
+      p.y = lerp(sale, p.y, sm(6, 21, k));
+    });
   {
     const S = R('refugio').S,
       a = near(R('presa').S, S[0]).y,
@@ -604,7 +620,8 @@ export function buildTerrain() {
 export function despeja() {
   const cerca = (S, R, no) => {
     const m = new Map();
-    for (const p of S) {
+    for (let n = 0; n < S.length; n++) {
+      const p = S[n];
       if (no(p)) continue;
       for (let j = Math.max(0, Math.floor(p.z - R - Z0)); j <= Math.min(NZ - 1, p.z + R - Z0); j++)
         for (let i = Math.max(0, Math.floor(p.x - R - X0)); i <= Math.min(NX - 1, p.x + R - X0); i++) {
@@ -612,7 +629,7 @@ export function despeja() {
           if (d > R) continue;
           const k = id(i, j),
             b = m.get(k);
-          if (!b || d < b[0]) m.set(k, [d, p.y]);
+          if (!b || d < b[0]) m.set(k, [d, alLado(S, n, i + X0, j + Z0)]);
         }
     }
     return m;
@@ -668,12 +685,12 @@ function peraltes() {
           z = Math.round(p.z) + j,
           d = Math.hypot(x - p.x, z - p.z),
           q = id(x - X0, z - Z0);
-        if (d < 9 && (!M.has(q) || d < M.get(q)[0])) M.set(q, [d, p, x, z]);
+        if (d < 9 && (!M.has(q) || d < M.get(q)[0])) M.set(q, [d, p, x, z, alLado(S, i, x, z)]);
       }
   });
-  for (const [k, [d, p, x, z]] of M) {
+  for (const [k, [d, p, x, z, y]] of M) {
     if (K[k] === 4 || (K[k] === 1 && (d > 5 || ROADS[0].S.some(q => Math.hypot(q.x - x, q.z - z) < 4.6)))) continue;
-    let h = d < r.w + 0.9 ? p.y - 0.03 : lerp(p.y - 0.03, H[k], sm(r.w + 0.9, 9, d));
+    let h = d < r.w + 0.9 ? y - 0.03 : lerp(y - 0.03, H[k], sm(r.w + 0.9, 9, d));
     // el lado de fuera de la curva
     const u = (x - p.x) * p.tz - (z - p.z) * p.tx;
     if (p.cu && u * p.cu < 0) {
@@ -903,9 +920,17 @@ export function ground(x, z, y = 99) {
   let h = raw(x, z, H2);
   if (!BR) {
     BR = [];
-    for (const r of ROADS) for (const p of r.S) if (p.br) BR.push([p.x, p.z, p.y, r.w + 0.7]);
+    const mete = (S, alto, w, vale) =>
+      S.forEach((p, i) => {
+        if (!vale(p)) return;
+        const a = S[i - 1] || p,
+          b = S[i + 1] || p;
+        // en los extremos el tablero se acaba ahí: ni un palmo de escalón antes de llegar
+        BR.push([p.x, p.z, p.y + alto, w, p.tx, p.tz, (b.y - a.y) / 2, vale(a) ? -9 : -0.5, vale(b) ? 9 : 0.5]);
+      });
+    for (const r of ROADS) mete(r.S, 0.05, r.w + 0.7, p => p.br);
     // el puente de madera del tren, por encima de las traviesas
-    for (const p of RAIL.S) if (p.br && !p.tun) BR.push([p.x, p.z, p.y + 0.14, 1.75]);
+    mete(RAIL.S, 0.14, 1.75, p => p.br && !p.tun);
   }
   if (h < 1e9) {
     let b = null,
@@ -917,7 +942,11 @@ export function ground(x, z, y = 99) {
         b = q;
       }
     }
-    if (b && b[2] > h) h = b[2];
+    if (b) {
+      const v = (x - b[0]) * b[4] + (z - b[1]) * b[5],
+        y = b[2] + clamp(v, -1, 1) * b[6];
+      if (v > b[7] && v < b[8] && y > h) h = y;
+    }
   }
   for (const [dx, dz, hw, hl, a, t] of DECKS) {
     const s = Math.sin(a),

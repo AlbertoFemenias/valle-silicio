@@ -446,7 +446,7 @@ export function makeFun(X) {
     busy = 'arcade';
     W.frozen = true;
     const m = el(
-        `<div class="modal"><div class="arc"><button class="x" aria-label="Salir">×</button><div class="mq">ELECTRÓN</div><canvas width="240" height="300"></canvas><div class="pad"><button class="btn l" aria-label="Izquierda">◀</button><button class="btn r" aria-label="Derecha">▶</button></div></div></div>`,
+        `<div class="modal"><div class="arc"><button class="x" aria-label="Salir">×</button><div class="mq">BIT A BIT</div><canvas width="240" height="300"></canvas><div class="pad"><button class="btn l" aria-label="Izquierda">◀</button><button class="btn r" aria-label="Derecha">▶</button></div></div></div>`,
       ),
       c = m.querySelector('canvas'),
       x = c.getContext('2d');
@@ -461,7 +461,8 @@ export function makeFun(X) {
       sc = 0,
       sp = 0,
       last = performance.now(),
-      shake = 0;
+      shake = 0,
+      paso = 0;
     const LX = [60, 120, 180],
       hi = () =>
         [
@@ -589,8 +590,28 @@ export function makeFun(X) {
       }
       px = lerp(px, LX[ln], 1 - Math.exp(-dt * 22));
       x.save();
-      x.fillStyle = '#080c1c';
+      // la placa: verde, con sus pistas de cobre y algún agujero metalizado que va pasando
+      x.fillStyle = '#0c2a22';
       x.fillRect(0, 0, 240, 300);
+      paso = (paso + dt * (st === 'play' ? v : 60)) % 150;
+      for (const [a, b] of [
+        [22, 10],
+        [90, 64],
+        [150, 116],
+        [218, 40],
+        [30, 104],
+        [212, 132],
+      ])
+        for (const k of [-150, 0, 150]) {
+          x.fillStyle = '#1b5a47';
+          x.beginPath();
+          x.arc(a, b + k + paso, 5, 0, 7);
+          x.fill();
+          x.fillStyle = '#0c2a22';
+          x.beginPath();
+          x.arc(a, b + k + paso, 2, 0, 7);
+          x.fill();
+        }
       x.translate((Math.random() - 0.5) * shake * 10, 0);
       for (const l of LX) {
         x.strokeStyle = '#7a4326';
@@ -612,35 +633,51 @@ export function makeFun(X) {
       for (const o of ob) {
         const l = LX[o.l];
         if (o.k === 'r') {
-          x.fillStyle = '#e3cfa2';
+          // pelusa: lo peor que le puede pasar a una placa después de Tino
+          x.fillStyle = '#8d8f98';
+          for (let i = 0; i < 11; i++) {
+            const a = i * 2.4 + o.y * 0.01;
+            x.beginPath();
+            x.arc(l + Math.cos(a) * 9, o.y + Math.sin(a) * 9, 7, 0, 7);
+            x.fill();
+          }
+          x.fillStyle = '#b4b6bf';
           x.beginPath();
-          x.roundRect(l - 14, o.y - 18, 28, 36, 8);
+          x.arc(l - 3, o.y - 4, 9, 0, 7);
           x.fill();
-          ['#c7362c', '#7e58c2', '#efb62c'].forEach((q, i) => {
-            x.fillStyle = q;
-            x.fillRect(l - 14, o.y - 11 + i * 9, 28, 4);
-          });
+          for (const e of [-5, 5]) {
+            x.fillStyle = '#fff';
+            x.beginPath();
+            x.arc(l + e, o.y - 1, 4, 0, 7);
+            x.fill();
+            x.fillStyle = '#14181f';
+            x.beginPath();
+            x.arc(l + e, o.y + 0.6, 2, 0, 7);
+            x.fill();
+          }
         } else if (o.k === 's') {
-          x.fillStyle = '#080c1c';
-          x.fillRect(l - 7, o.y - 16, 14, 32);
-          x.strokeStyle = '#cfd6de';
-          x.lineWidth = 4;
-          x.beginPath();
-          x.moveTo(l, o.y + 16);
-          x.lineTo(l + 15, o.y - 12);
-          x.stroke();
+          // pista cortada
+          x.fillStyle = '#0c2a22';
+          x.fillRect(l - 8, o.y - 16, 16, 32);
+          x.fillStyle = '#ff6a4a';
+          for (const e of [-1, 1]) {
+            x.beginPath();
+            x.moveTo(l - 6, o.y + e * 17);
+            x.lineTo(l + 6, o.y + e * 17);
+            x.lineTo(l + (e > 0 ? 3 : -3), o.y + e * 7);
+            x.fill();
+          }
+          T('✕', l, o.y + 6, 17, '#ff6a4a');
         } else {
+          // un byte suelto
           x.fillStyle = '#ffd257';
           x.beginPath();
-          [
-            [3, -13],
-            [-8, 2],
-            [-1, 2],
-            [-4, 13],
-            [8, -3],
-            [1, -3],
-          ].forEach(([a, b], i) => (i ? x.lineTo(l + a, o.y + b) : x.moveTo(l + a, o.y + b)));
+          x.arc(l, o.y, 12, 0, 7);
           x.fill();
+          x.strokeStyle = '#c98a1c';
+          x.lineWidth = 2;
+          x.stroke();
+          T('01', l, o.y + 5, 14, '#6b4510');
         }
       }
       const g = x.createRadialGradient(px, 250, 2, px, 250, 24);
@@ -649,13 +686,13 @@ export function makeFun(X) {
       g.addColorStop(1, 'rgba(111,220,255,0)');
       x.fillStyle = g;
       x.fillRect(px - 26, 224, 52, 52);
-      T('−', px, 256, 20, '#06202b');
+      T(Math.floor(now / 260) % 2 ? '1' : '0', px, 257, 20, '#06202b');
       T(`${Math.floor(sc)}`, 230, 26, 24, '#fff', 'right');
-      T('mAh', 230, 40, 12, '#6fdcff', 'right');
+      T('bits', 230, 40, 12, '#6fdcff', 'right');
       if (st !== 'play') {
         x.fillStyle = 'rgba(8,12,28,.82)';
         x.fillRect(14, 50, 212, 176);
-        T(st === 'over' ? 'SIN CORRIENTE' : 'ELECTRÓN', 120, 82, 30, '#ffc06a');
+        T(st === 'over' ? 'BIT PERDIDO' : 'BIT A BIT', 120, 82, 30, '#ffc06a');
         hi().forEach(([n, q], i) => {
           const me = n !== 'LINO' && n !== 'TINO' && n !== 'EL GATO';
           T(`${i + 1}. ${n}`, 44, 110 + i * 21, 17, me ? '#6fdcff' : '#e6d8bd', 'left');
@@ -906,7 +943,7 @@ export function makeFun(X) {
           fuente: 'Mirar la fuente',
           pesca: F.cana() ? 'Pescar' : 'Mirar el agua',
           cisne: 'Coger una barca cisne',
-          arcade: 'Jugar a «Electrón»',
+          arcade: 'Jugar a «Bit a bit»',
           bazar: 'Entrar en el bazar',
           barro: 'Carrera contrarreloj: El Barrizal',
           bajada: 'Carrera contrarreloj: Descenso de la Radio',
