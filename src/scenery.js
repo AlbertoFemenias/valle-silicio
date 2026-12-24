@@ -444,8 +444,8 @@ export function landmarks(W) {
   };
   rail(
     [
-      [50.1, 69],
-      [50.1, 89.4],
+      [50.08, 69.2],
+      [50.08, 89.4],
     ],
     1.5,
   );
@@ -460,8 +460,8 @@ export function landmarks(W) {
   );
   rail(
     [
-      [41.9, 69],
-      [41.9, 82.1],
+      [41.92, 69.2],
+      [41.92, 82.1],
     ],
     1.5,
   );
@@ -532,14 +532,23 @@ export function landmarks(W) {
     const cs = ['#e2574c', '#efb62c', '#3aa6a0', '#3f7fd8', '#e2712a'];
     bake(w.children.length ? w : w);
     for (let i = 0; i < 10; i++) {
+      // cabina abierta: suelo, antepecho, dos bancos corridos, postes y techo
       const m = col(cs[i % 5], 0.45),
         g = group(
-          rbox(1.5, 0.75, 1.15, m, 0, -1.75, 0, 0.18),
-          cyl(0.05, 0.95, 0.5, m, 0, -0.35, 0, 10),
-          box(0.06, 1.1, 0.06, C.white, -0.66, -1.1, 0.45),
-          box(0.06, 1.1, 0.06, C.white, 0.66, -1.1, -0.45),
-          box(0.06, 1.1, 0.06, C.white, 0.66, -1.1, 0.45),
-          box(0.06, 1.1, 0.06, C.white, -0.66, -1.1, -0.45),
+          rbox(1.62, 0.1, 1.24, m, 0, -2.06, 0, 0.04),
+          [-1, 1].map(k => [
+            rbox(1.62, 0.62, 0.07, m, 0, -1.98, k * 0.585, 0.03),
+            rbox(0.07, 0.62, 1.12, m, k * 0.775, -1.98, 0, 0.03),
+            rbox(1.66, 0.06, 0.11, C.white, 0, -1.37, k * 0.585, 0.025),
+            rbox(0.11, 0.06, 1.24, C.white, k * 0.775, -1.37, 0, 0.025),
+            box(0.36, 0.06, 1.08, C.wood, k * 0.56, -1.6, 0),
+            box(0.3, 0.3, 1.0, C.wood, k * 0.59, -1.95, 0),
+            [-1, 1].map(q => cyl(0.03, 0.03, 1.08, C.white, k * 0.74, -1.38, q * 0.55, 8)),
+          ]),
+          cyl(0.06, 1.12, 0.34, m, 0, -0.32, 0, 24),
+          cyl(1.12, 1.12, 0.05, C.white, 0, -0.36, 0, 24),
+          cyl(0.07, 0.07, 1.62, C.metal, 0, 0, 0, 10, 'z'),
+          cyl(0.04, 0.04, 0.3, C.metal, 0, -0.14, 0, 8),
         );
       fuse(g);
       cab.push(g);
@@ -577,9 +586,52 @@ export function landmarks(W) {
         0,
         1.5,
       );
-    at(group(box(4, 0.3, 2, K.red, 0, 0, 0), rbox(0.7, 1, 0.5, K.yel, 2.6, 0, 0, 0.08)), 34, 90.4, 0, 1.5);
+    // andén de madera con su escalón, y el puesto del taquillero
+    at(
+      group(box(4, 0.3, 2, K.red, 0, 0, 0), box(4.02, 0.05, 2.02, C.wood, 0, 0.29, 0), box(2, 0.15, 0.4, C.wood, 0, 0, -1.2)),
+      34,
+      90.4,
+      0,
+      1.5,
+    );
+    {
+      const v = person('w5'),
+        x = FUN.noria.x,
+        z = FUN.noria.z + 1.7,
+        yaw = Math.PI,
+        s = sign('BILLETES', 1.5, 0.34, '#ffd27a');
+      v.position.set(x, 1.5, z);
+      v.rotation.y = yaw;
+      v.limbs.A.rotation.x = -0.75;
+      v.limbs.B.rotation.x = -0.55;
+      S.add(v);
+      W.taquillero = v;
+      // atril con el rollo de billetes, la caja y el precio
+      at(
+        group(
+          rbox(1.5, 0.84, 0.42, K.red, 0, 0, 0, 0.03),
+          [-0.5, 0, 0.5].map(q => box(0.24, 0.82, 0.02, C.white, q, 0.01, 0.212)),
+          box(1.62, 0.06, 0.54, C.wood, 0, 0.84, 0),
+          cyl(0.11, 0.11, 0.09, col('#f2c14a', 0.8), -0.48, 0.99, 0.02, 20, 'x'),
+          cyl(0.035, 0.035, 0.1, C.dark, -0.48, 0.99, 0.02, 12, 'x'),
+          rbox(0.3, 0.16, 0.24, C.metal, 0.45, 0.9, 0, 0.02),
+          [-0.76, 0.76].map(q => cyl(0.03, 0.03, 2.35, C.white, q, 0, -0.12, 8)),
+          box(1.72, 0.46, 0.06, C.dark, 0, 2.2, -0.12),
+        ),
+        x,
+        z - 0.62,
+        yaw,
+        1.5,
+      );
+      s.position.set(x, 1.5 + 2.43, z - 0.62 + 0.08);
+      s.rotation.y = yaw;
+      s.position.z -= 0.0;
+      S.add(s);
+      W.glows.push(s);
+      W.box(x, z - 0.62, yaw, 0.8, 0.27, 3.6);
+      cir(x, z, 0.4);
+    }
     for (const x of [-4.2, 4.2]) for (const k of [-1, 1]) cir(34 + x, 93 + k * 1.35, 0.35);
-    cir(36.6, 90.4, 0.4);
     W.em.push({ x: 34, y: 7, z: 88.5, c: '#ffb0c8', k: 26, g: 'c' });
   }
   const stall = (x, z, r, c, t, sc, who) => {
@@ -1003,7 +1055,7 @@ export function landmarks(W) {
         ),
         [-3, 0, 3].map(z => [
           box(0.1, 1.2, 1.3, C.white, k * 4.52, 1.8, z),
-          box(0.12, 1, 1.1, C.dark, k * 4.53, 1.9, z),
+          box(0.1, 1, 1.1, C.dark, k * 4.545, 1.9, z),
           box(0.14, 1, 0.07, C.white, k * 4.54, 1.9, z),
           box(0.14, 0.07, 1.1, C.white, k * 4.54, 2.36, z),
         ]),
@@ -1329,16 +1381,7 @@ export function landmarks(W) {
           0.3,
           new THREE.MeshStandardMaterial({
             roughness: 0.5,
-            map: canvasTex(256, 128, x => {
-              x.fillStyle = '#f6f3ea';
-              x.fillRect(0, 0, 256, 128);
-              x.fillStyle = '#1c222c';
-              for (let i = 0; i < 12; i++) {
-                x.beginPath();
-                x.arc((i % 4) * 64 + (Math.floor(i / 4) % 2) * 32 + 16, 22 + Math.floor(i / 4) * 42, 10, 0, 7);
-                x.fill();
-              }
-            }),
+            map: balon(),
           }),
           0,
           0,
@@ -1573,7 +1616,7 @@ export function landmarks(W) {
         }),
         arm = group(
           box(r.w * 1.9, 0.12, 0.08, C.white, r.w * 0.95, -0.06, 0),
-          [0, 1, 2].map(i => box(r.w * 0.3, 0.125, 0.09, K.red, r.w * (0.25 + i * 0.6), -0.062, 0)),
+          [0, 1, 2].map(i => box(r.w * 0.3, 0.14, 0.1, K.red, r.w * (0.25 + i * 0.6), -0.07, 0)),
         ),
         hold = group(arm);
       hold.position.set(sx, y + 1, sz);
@@ -1657,6 +1700,52 @@ export function landmarks(W) {
   });
 }
 
+/** Balón de verdad: 12 pentágonos negros y 20 hexágonos blancos (un icosaedro con las puntas cortadas), con sus costuras. */
+function balon() {
+  const f = (1 + Math.sqrt(5)) / 2,
+    V = [];
+  for (const a of [-1, 1]) for (const b of [-f, f]) V.push([0, a, b], [a, b, 0], [b, 0, a]);
+  const L = Math.hypot(1, f),
+    C5 = V.map(v => v.map(q => q / L)),
+    C6 = [],
+    cer = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] > 0.44;
+  for (let i = 0; i < 12; i++)
+    for (let j = i + 1; j < 12; j++)
+      for (let k = j + 1; k < 12; k++)
+        if (cer(C5[i], C5[j]) && cer(C5[j], C5[k]) && cer(C5[i], C5[k])) {
+          const c = [0, 1, 2].map(q => C5[i][q] + C5[j][q] + C5[k][q]),
+            l = Math.hypot(...c);
+          C6.push(c.map(q => q / l));
+        }
+  // cada cara está a una distancia del centro: manda la primera que se cruza
+  const caras = [...C5.map(c => [c, 2.32744, 1]), ...C6.map(c => [c, 2.26728, 0])];
+  return canvasTex(512, 256, (x, w, h) => {
+    const I = x.createImageData(w, h);
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        const u = ((i + 0.5) / w) * tau,
+          v = ((j + 0.5) / h) * Math.PI,
+          d = [-Math.cos(u) * Math.sin(v), Math.cos(v), Math.sin(u) * Math.sin(v)];
+        let a = 99,
+          b = 99,
+          n = 0;
+        for (const [c, r, k] of caras) {
+          const e = d[0] * c[0] + d[1] * c[1] + d[2] * c[2];
+          if (e < 0.3) continue;
+          const t = r / e;
+          if (t < a) {
+            b = a;
+            a = t;
+            n = k;
+          } else if (t < b) b = t;
+        }
+        const cos = b - a < 0.035,
+          q = cos ? [120, 118, 112] : n ? [30, 33, 40] : [246, 243, 234];
+        I.data.set([...q, 255], (j * w + i) * 4);
+      }
+    x.putImageData(I, 0, 0);
+  });
+}
 /** Bosques: se reparten solos por donde el terreno lo permite. */
 export function forest(W) {
   const rn = rng(4242),
@@ -1684,7 +1773,7 @@ export function forest(W) {
       [84, -60, 15],
       [18, -66, 24, 9],
       [-47, -41, 7],
-      [6.6, 35.5, 4.6], // gallinero
+      [97.5, 6, 6], // gallinero
       [-90, 24, 15],
       [-8, 54, 14],
       ...Object.values(FUN)

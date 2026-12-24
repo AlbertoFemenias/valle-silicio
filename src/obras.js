@@ -139,7 +139,7 @@ export function tuneles(W) {
       f,
       // albardilla: solo el canto del muro; por detrás ya es monte
       box(w * 2 + 0.5, 0.36, 0.95, C.curb, 0, H - 0.04, 0.02),
-      box(w * 2 + 0.2, 0.22, 0.3, C.curb, 0, H - 0.75, 0.42),
+      box(w * 2 + 0.16, 0.22, 0.3, C.curb, 0, H - 0.75, 0.42),
     );
     const bk = new THREE.Mesh(new THREE.PlaneGeometry(r * 2 + 0.2, h + 1), noche);
     bk.position.set(0, h / 2 - 0.2, -2.5);
@@ -156,7 +156,7 @@ export function tuneles(W) {
     for (let i = 0; i < N; i++) {
       const a = (i / (N - 1)) * Math.PI,
         c = i === (N - 1) / 2,
-        d = box(0.62 * (r / 3.2), c ? 1.05 : 0.72, c ? 0.42 : 0.3, i % 2 ? C.curb : C.side, 0, -0.36, 0),
+        d = box(0.62 * (r / 3.2), c ? 1.05 : 0.72, c ? 0.42 : 0.3 + (i % 2) * 0.04, i % 2 ? C.curb : C.side, 0, -0.36, 0),
         q = group(d);
       q.position.set(Math.cos(a) * (r + 0.34), a0 + Math.sin(a) * (r + 0.34), 0.45);
       q.rotation.z = a - Math.PI / 2;
@@ -164,7 +164,9 @@ export function tuneles(W) {
     }
     for (const k of [-1, 1]) {
       for (let i = 0; i < Math.ceil((a0 + 0.2) / 0.62); i++)
-        g.add(box(0.72, 0.58, 0.3, i % 2 ? C.curb : C.side, k * (r + 0.34), i * 0.62 - 0.5, 0.45));
+        g.add(
+          box(0.75 + (i % 2) * 0.02, 0.58, 0.26 + (i % 2) * 0.03, i % 2 ? C.curb : C.side, k * (r + 0.34), i * 0.62 - 0.5, 0.44),
+        );
       // aletas que aguantan el talud, de más alta a más baja
       const al = new THREE.Shape();
       al.moveTo(0, -3);
@@ -999,7 +1001,7 @@ export function barrizal(W) {
       mt = new THREE.MeshStandardMaterial({ map: cv, roughness: 0.8 }),
       g = group(
         [-1, 1].map(k => [box(0.3, 4.2, 0.3, C.dark, k * 3.5, -0.4, 0), box(0.9, 0.3, 0.9, hor, k * 3.5, -0.2, 0)]),
-        box(7.3, 1.12, 0.16, mt, 0, 3.1, 0),
+        box(6.7, 1.12, 0.16, mt, 0, 3.1, 0),
         box(7.4, 0.12, 0.3, C.dark, 0, 4.22, 0),
       );
     g.position.set(p.x, p.y, p.z);
@@ -1116,7 +1118,7 @@ export function farero(W) {
     v = (x, z, r) => {
       const g = group(
         box(0.86, 0.96, 0.08, C.trim, 0, 0, 0),
-        box(0.68, 0.78, 0.1, W.Wc, 0, 0.09, 0.01),
+        box(0.68, 0.78, 0.08, W.Wc, 0, 0.09, 0.022),
         box(0.05, 0.78, 0.04, C.trim, 0, 0.09, 0.06),
         box(0.68, 0.05, 0.04, C.trim, 0, 0.45, 0.06),
         [-1, 1].map(k => rbox(0.34, 0.96, 0.05, azul, k * 0.62, 0, 0.02, 0.015)),
@@ -1215,7 +1217,7 @@ export function salidas(W) {
       );
     s.rotation.x = -Math.PI / 2;
     const l = group(s);
-    l.position.set(a[0], R.p.y + 0.066, a[1]);
+    l.position.set(a[0], R.p.y + 0.085, a[1]);
     l.rotation.order = 'YXZ';
     l.rotation.y = Math.atan2(R.p.tx, R.p.tz);
     const q = R.r.S[Math.min(R.r.S.length - 1, R.i + 1)],

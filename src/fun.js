@@ -4,7 +4,7 @@ import { JOBS } from './jobs.js';
 import { CARDS, SPARKS } from './finds.js';
 import { FUN } from './town.js';
 import { ROADS } from './terrain.js';
-import { HELADERA, BALCON } from './guion.js';
+import { HELADERA, TAQUILLERO, BALCON } from './guion.js';
 import { clamp, lerp, fmt, bytes } from './util.js';
 import { PUEBLO } from './config.js';
 
@@ -1121,7 +1121,11 @@ export function makeFun(X) {
         ? 'Subir al tren'
         : 'Mirar el horario'
       : {
-          noria: 'Subir a la noria',
+          noria: `Hablar con ${TAQUILLERO.n}`,
+          gallinero: 'Mirar las gallinas',
+          presa: 'Mirar la presa',
+          molinos: 'Mirar los aerogeneradores',
+          fuente: 'Mirar la fuente',
           pesca: 'Pescar',
           cisne: 'Coger una barca cisne',
           arcade: 'Jugar a «Electrón»',
@@ -1143,9 +1147,12 @@ export function makeFun(X) {
           futbol: 'Poner el balón en el centro',
         }[id] || 'Mirar';
   // ── guiños
-  const say = async L => {
+  const say = async (L, id) => {
       W.frozen = true;
-      await X.talk(L.map(t => ['narr', t]));
+      await X.mira(
+        id,
+        L.map(t => ['narr', t]),
+      );
       W.frozen = false;
       X.refresh(true);
     },
@@ -1169,6 +1176,7 @@ export function makeFun(X) {
           ['Comunica. Luego comunica más deprisa. Luego suena un «miau» y cuelgan.'],
           ['«Ha llamado al contestador de Tino. Si es por las gallinas, ya lo sé.»'],
         ]),
+        'cabina',
       );
     },
     caja: async () => {
@@ -1190,11 +1198,12 @@ export function makeFun(X) {
               ['Vacía. Solo hay un cascabel y olor a atún.', 'Juraría que se movía.'],
               ['Nada. Cierras la caja. Algo dentro maúlla.'],
             ]),
+        'caja',
       );
     },
     gnomo: async () => {
       const s = S();
-      if (s.gl === W.gui.gi) return say(['Sigue aquí, mirándote. Aléjate y no lo pierdas de vista… o sí.']);
+      if (s.gl === W.gui.gi) return say(['Sigue aquí, mirándote. Aléjate y no lo pierdas de vista… o sí.'], 'gnomo');
       s.gl = W.gui.gi;
       s.gn = (s.gn || 0) + 1;
       store();
@@ -1205,15 +1214,19 @@ export function makeFun(X) {
           ['Te das la vuelta. Te vuelves a dar la vuelta. Sigue ahí. De momento.'],
           ['En la peana pone: «Soporte técnico. Pruebe a reiniciar».'],
         ]),
+        'gnomo',
       );
       if (s.gn >= 3) F.ach('gnomo');
     },
     muneco: async () => {
-      if (S().ach.nariz) return say(['Sigue con el ventilador puesto. En diciembre. Hay quien no se fía del tiempo.']);
-      await say([
-        'Un muñeco de nieve con un ventilador de ordenador en la barriga.',
-        'Al cuello lleva un cartel escrito a mano: «Refrigerado por aire. No me toquéis, que me derrito».',
-      ]);
+      if (S().ach.nariz) return say(['Sigue con el ventilador puesto. En diciembre. Hay quien no se fía del tiempo.'], 'muneco');
+      await say(
+        [
+          'Un muñeco de nieve con un ventilador de ordenador en la barriga.',
+          'Al cuello lleva un cartel escrito a mano: «Refrigerado por aire. No me toquéis, que me derrito».',
+        ],
+        'muneco',
+      );
       quiz(
         {
           t: '¿Por dónde sopla?',
@@ -1270,6 +1283,37 @@ export function makeFun(X) {
       }),
     );
   };
+  // ── la noria: se compra el billete a Aquiles
+  const VIAJE = 32;
+  F.noria = () => {
+    const s = S();
+    if (W.dark) return toast(TAQUILLERO.oscuro, null, false, 4000);
+    snd.play.page();
+    W.frozen = true;
+    const n = (s.viajes || 0) + 1,
+      fia = s.sp < VIAJE,
+      m = el(
+        `<div class="modal"><div class="sheet paper hel"><button class="x" aria-label="Cerrar">×</button><span class="dymo" style="background:#b5382e">${TAQUILLERO.n}</span> <span class="pur">${bolt} <b>${bytes(s.sp)}</b></span><p class="say">${cyc('taq', TAQUILLERO.hola)}</p><svg viewBox="0 0 520 170" aria-hidden="true" style="width:min(460px,100%);display:block;margin:14px auto"><path d="M10 14h500v40a16 16 0 0 0 0 62v40H10v-40a16 16 0 0 0 0-62z" fill="#f2c14a" stroke="#8a4b00" stroke-width="3"/><path d="M372 22v126" stroke="#8a4b00" stroke-width="3" stroke-dasharray="7 7"/><g fill="none" stroke="#8a4b00" stroke-width="4"><circle cx="88" cy="85" r="44"/><path d="M88 41v88M44 85h88M57 54l62 62M119 54L57 116"/></g><g fill="#c7362c">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="${88 + Math.cos((i * Math.PI) / 4) * 44}" cy="${85 + Math.sin((i * Math.PI) / 4) * 44}" r="8"/>`).join('')}</g><g font-family="Barlow Condensed" font-weight="700" fill="#4a2600"><text x="156" y="72" font-size="46">LA NORIA</text><text x="156" y="106" font-size="25">Vale por una vuelta</text><text x="156" y="134" font-size="21">Parque del Muelle</text><text x="441" y="78" font-size="42" text-anchor="middle">${VIAJE} B</text><text x="441" y="112" font-size="24" text-anchor="middle">n.º ${String(n).padStart(4, '0')}</text></g></svg><div style="display:flex;gap:10px;justify-content:center"><button class="btn b1">Comprar el billete</button><button class="btn pap b2">Otro día</button></div></div></div>`,
+      ),
+      fin = () => {
+        m.remove();
+        W.frozen = false;
+        X.refresh();
+      };
+    m.close = fin;
+    on(m, '.x', fin);
+    on(m, '.b2', fin);
+    on(m, '.b1', () => {
+      if (!fia) s.sp -= VIAJE;
+      s.viajes = n;
+      store();
+      coins();
+      fin();
+      snd.play.coin?.();
+      toast(fia ? TAQUILLERO.fia : cyc('taqt', TAQUILLERO.toma), null, false, 6000);
+      X.fade(() => W.life.board('noria'));
+    });
+  };
   /** Se acaba el helado: al usar cualquier cosa hacen falta las dos manos. */
   F.logros = () => Object.keys(ACH).length;
   F.come = () => {
@@ -1285,7 +1329,7 @@ export function makeFun(X) {
     F.ach('cumbre');
     const s = S(),
       oscuro = s.done['1.5'] && !s.done['2.4'];
-    if (!s.done['1.2'] || oscuro) return say([cyc(oscuro ? 'balo' : 'bala', oscuro ? BALCON.oscuro : BALCON.antes)]);
+    if (!s.done['1.2'] || oscuro) return say([cyc(oscuro ? 'balo' : 'bala', oscuro ? BALCON.oscuro : BALCON.antes)], 'refugio');
     const p = W.nerea.getWorldPosition(W.nerea.position.clone());
     X.bocadillo(() => p, 'Nerea', cyc('balcon', BALCON.luego), 2.3, 30);
   };
@@ -1340,6 +1384,11 @@ export function makeFun(X) {
       'Muuu. La valla no lleva alarma: aquí las vacas son de confianza.',
       'Desde arriba, el trigo del oeste dibuja algo raro. ¿Una serpiente?',
     ],
+    gallinero: [
+      'Ocho gallinas y un robot. Mandan las gallinas.',
+      'Una pone huevos. Las otras siete ponen condiciones.',
+      'Siete, el robot, les da las buenas noches a cada una. Por su nombre. Se llaman todas Puerto.',
+    ],
     camping: [
       'El fuego calienta sin ventilador. Un procesador a tope también, y ese sí lo necesita.',
       'Se oyen grillos, el río y, muy a lo lejos, un ventilador.',
@@ -1357,17 +1406,17 @@ export function makeFun(X) {
         W.life.board('tren');
         F.ach('tren');
         toast('Próxima parada… ya lo verás. Arrastra para mirar el paisaje.', null, false, 4000);
-      } else
-        toast(`El próximo tren llega en unos ${eta(TR[id])} segundos. Es puntual: va con reloj de cuarzo.`, null, false, 4500);
+      } else await say([`El próximo tren llega en unos ${eta(TR[id])} segundos. Es puntual: va con reloj de cuarzo.`], id);
       return;
     }
-    if (id === 'noria' || id === 'cisne') {
+    if (id === 'noria') return F.noria();
+    if (id === 'cisne') {
       if (W.dark) {
         toast('Está cerrado.', null, false, 3500);
         return;
       }
       W.life.board(id);
-      if (id === 'cisne') toast('Pedalea con W y gira con A y D. La isla del faro está al este.', null, false, 5000);
+      toast('Pedalea con W y gira con A y D. La isla del faro está al este.', null, false, 5000);
       return;
     }
     if (id === 'barca') {
@@ -1392,8 +1441,10 @@ export function makeFun(X) {
     }
     if (id === 'faro') F.ach('isla');
     if (id === 'granja') snd.play.moo(1);
+    if (id === 'gallinero') snd.play.gallina();
     if (id === 'manzano') {
       W.frozen = true;
+      await X.plano('manzano');
       await X.talk([['narr', 'Te sientas bajo el árbol. Se está bien aquí. Pasa un minuto. Pasan dos.']]);
       await new Promise(r =>
         W.life.apple(() => {
@@ -1405,6 +1456,7 @@ export function makeFun(X) {
         ['narr', '¡Toc! Justo en la cabeza.'],
         ['narr', 'Se te ocurre algo sobre por qué las cosas caen… pero de eso ya se encargó Newton. Lo tuyo son los tornillos.'],
       ]);
+      await X.plano(null);
       W.frozen = false;
       F.ach('manzana');
       return;
@@ -1414,7 +1466,7 @@ export function makeFun(X) {
       W.frozen = true;
       const i = s.seen[id] % L.length;
       s.seen[id]++;
-      await X.talk([['narr', L[(i + L.length - 1) % L.length]]]);
+      await X.mira(id, [['narr', L[(i + L.length - 1) % L.length]]]);
       W.frozen = false;
       X.refresh(true);
     }

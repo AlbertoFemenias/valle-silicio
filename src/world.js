@@ -26,6 +26,7 @@ import {
   bench,
 } from './build3d.js';
 import { showcase, roadSign, warn } from './drawn.js';
+import { TOMAS } from './tomas.js';
 import { fuse, person, idle, car, hero, gato, FOLKS } from './models.js';
 import { BUILDINGS, SPOTS, FUN, PLAZA, layout, routeTo } from './town.js';
 import { ROADS, BOCAS, ground, land, water, onDeck, nearestRoad, enSendero } from './terrain.js';
@@ -236,40 +237,10 @@ export class World {
       py = ground(P.x, P.z),
       put = this.put;
     this.py = py;
-    // plaza
-    {
-      const o = new THREE.Mesh(new THREE.CircleGeometry(8.6, 48), C.side);
-      o.rotation.x = -Math.PI / 2;
-      o.position.set(P.x, py + 0.05, P.z);
-      o.receiveShadow = true;
-      put(o);
-    }
+    // el pavimento de la plaza y sus paseos van en la red de calles (red.js)
     at(cyl(3.6, 3.7, 0.34, C.curb, 0, 0, 0, 40), P.x, P.z, 0, py);
     at(cyl(3.35, 3.35, 0.4, C.grass2, 0, 0, 0, 40), P.x, P.z, 0, py);
     this.cir(P.x, P.z, 3.75);
-    const path = (pts, w) => {
-      const g = new THREE.PlaneGeometry(1, 1, 2, 12),
-        Q = g.attributes.position;
-      for (let i = 0; i < Q.count; i++) {
-        const u = Q.getX(i) * w,
-          t = 0.5 - Q.getY(i),
-          x = lerp(pts[0], pts[2], t),
-          z = lerp(pts[1], pts[3], t),
-          L = Math.hypot(pts[2] - pts[0], pts[3] - pts[1]),
-          nx = (pts[3] - pts[1]) / L,
-          nz = -(pts[2] - pts[0]) / L;
-        Q.setXYZ(i, x + nx * -u, ground(x + nx * -u, z + nz * -u) + 0.07, z + nz * -u);
-      }
-      g.computeVertexNormals();
-      const o = new THREE.Mesh(
-        g,
-        (this.pathM ||= new THREE.MeshStandardMaterial({ color: '#a8a59c', roughness: 0.95, side: THREE.DoubleSide })),
-      );
-      o.receiveShadow = true;
-      put(o, pts[0], pts[1]);
-    };
-    for (const s of [-1, 1]) path([s * 5.4, 4.4, s * 4.4, 13], 2.2);
-    path([0, 28, 1, 39.4], 2.6);
     {
       const g = group(cyl(0.16, 0.22, 1.4, C.trunk, 0, 0, 0, 9));
       for (let i = 0; i < 5; i++) g.add(cyl(0, 1.75 - i * 0.28, 1.9, C.pine, 0, 0.9 + i * 1.05, 0, 10));
@@ -292,7 +263,7 @@ export class World {
     for (const a of [0.5, 2.6, 3.7, 5.7]) {
       const x = P.x + Math.cos(a) * 7,
         z = P.z + Math.sin(a) * 7;
-      at(bench(0, 0), x, z, Math.atan2(-Math.cos(a), -Math.sin(a)), py + 0.05);
+      at(bench(0, 0), x, z, Math.atan2(-Math.cos(a), -Math.sin(a)), py);
       this.cir(x, z, 0.7);
     }
     this.spr = [0.3, 1.9, 3.4, 5].map(a => [P.x + Math.cos(a) * 2.6, P.z + Math.sin(a) * 2.6]);
@@ -309,8 +280,8 @@ export class World {
       cy = SPOTS.cartel.y;
     at(
       group(
-        box(0.2, 3.9, 0.2, C.wood, -3, -0.5, 0),
-        box(0.2, 3.9, 0.2, C.wood, 3, -0.5, 0),
+        box(0.2, 3.9, 0.14, C.wood, -3, -0.5, 0),
+        box(0.2, 3.9, 0.14, C.wood, 3, -0.5, 0),
         box(6.6, 1.9, 0.2, col('#1a2432', 0.6), 0, 1.35, 0),
         box(6.9, 0.14, 0.36, C.trim, 0, 3.25, 0),
       ),
@@ -699,7 +670,11 @@ export class World {
       const b = bz('taller'),
         [x, z] = loc(b, -10.3, -2),
         g = group(
-          cimiento(6.2, 5.4, x, z, b.yaw, b.y + 0.02, 0, 0, C.curb),
+          (() => {
+            const o = cimiento(6.2, 5.4, x, z, b.yaw, b.y, 0, 0, C.curb);
+            o.position.y -= 0.05;
+            return o;
+          })(),
           box(6, 0.06, 5.2, col('#a39a8b', 1), 0, -0.03, 0),
           [-2.75, 0, 2.75].map(k => box(0.08, 0.01, 4.4, C.white, k, 0.031, 0)),
           [-1.35, 1.35].map(k => box(1.5, 0.12, 0.2, C.curb, k, 0.03, -2.25)),
@@ -1599,6 +1574,16 @@ export class World {
     this.xmas = xmas;
     this.water = water;
   }
+  /** Plano de cine de un sitio (tomas.js), o null para volver a quien juega. */
+  plano(id) {
+    const T = id && TOMAS[id]?.(this);
+    this.toma = T ? { ...T, t0: this.t } : null;
+    this.hero.visible = !T?.solo;
+    this.oculto = false;
+    this.fT = 0;
+    if (!T) this.ct = null;
+    return !!T;
+  }
   time(k, now) {
     this.nightT = k;
     if (now) this.night = k;
@@ -1793,12 +1778,23 @@ export class World {
       this.beacon.rotation.y = t * 0.5;
       this.beacon.material.opacity = 0.26 + 0.1 * Math.sin(t * 3);
     }
-    if (this.walk) this.walkCam(dt);
+    if (this.walk && !this.toma) this.walkCam(dt);
     else {
       this.ct = null;
       const cam = (this._c ||= new V3()),
         tg = (this._t ||= new V3());
-      if (this.cine) this.cine(cam, tg, dt);
+      if (this.toma) {
+        // travelín corto: de un punto a otro, sin prisa y sin parar en seco
+        const k = 1 - Math.exp(-(t - this.toma.t0) / (this.toma.s || 7)),
+          P = (o, a, b) =>
+            o.set(
+              lerp(a[0], b[0], k),
+              lerp(a[3] ? a[1] : Math.max(0, ground(a[0], a[2])) + a[1], b[3] ? b[1] : Math.max(0, ground(b[0], b[2])) + b[1], k),
+              lerp(a[2], b[2], k),
+            );
+        P(cam, this.toma.c[0], this.toma.c[1] || this.toma.c[0]);
+        P(tg, this.toma.t[0], this.toma.t[1] || this.toma.t[0]);
+      } else if (this.cine) this.cine(cam, tg, dt);
       else if (this.focus) {
         cam.copy(this.fc.cam);
         cam.x += Math.sin(t * 0.35) * 0.25;
@@ -1821,7 +1817,7 @@ export class World {
       this.camera.position.copy(cam);
       this.camera.lookAt(tg);
     }
-    if (this.walk && !this.mode && !this.cine) {
+    if (this.walk && !this.mode && !this.cine && !this.toma) {
       const lejos = this.cd > 1.15 || !!this.me.ride;
       if (this.hero.visible !== lejos) this.hero.visible = lejos;
       this.oculto = !lejos;
@@ -1829,7 +1825,7 @@ export class World {
       this.hero.visible = true;
       this.oculto = false;
     }
-    if (this.walk && !this.mode && !this.photo) hueco.apuntar(this.camera, this.me.x, this.me.y + 1.05, this.me.z);
+    if (this.walk && !this.mode && !this.photo && !this.toma) hueco.apuntar(this.camera, this.me.x, this.me.y + 1.05, this.me.z);
     else hueco.apuntar();
     const sd = this.side && !this.walk && !this.focus && !this.cine && this.dom.clientWidth > 900 ? this.side : 0;
     if (sd !== this.sd) {

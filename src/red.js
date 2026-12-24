@@ -1,6 +1,6 @@
 // La red de calles como una sola pieza. En vez de una cinta por calle, se calcula a qué distancia está cada punto del borde de todas a la vez:
 // así los cruces salen unidos y con las esquinas redondeadas. Sin dibujo: también corre en las pruebas.
-import { clamp } from './util.js';
+import { clamp, lerp } from './util.js';
 import { ROADS, RAIL, FONDO, X0, X1, Z0, Z1, land, piso, kindAt } from './terrain.js';
 
 export const sm = (a, b, x) => {
@@ -12,6 +12,43 @@ export const smin = (a, b, k) => {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.min(a, b) - h * h * k * 0.25;
 };
+/** La plaza y sus paseos: acera como la de las calles, para que se unan sin costura. [x1, z1, x2, z2, medio ancho] */
+export const PARQUE = {
+  x: 0,
+  z: 20,
+  r: 8.6,
+  y: 0,
+  P: [
+    [-5.6, 1, -4.2, 14, 1.15],
+    [5.6, 1, 4.2, 14, 1.15],
+    [0, 27, 0.9, 41.5, 1.35],
+  ],
+};
+const tramo = ([a, b, c, e], x, z) => clamp(((x - a) * (c - a) + (z - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2));
+/** Distancia al borde del parque pavimentado, negativa por dentro. */
+export function parque(x, z) {
+  if (Math.abs(x) > 14 || z < -3 || z > 46) return 9;
+  let d = Math.hypot(x - PARQUE.x, z - PARQUE.z) - PARQUE.r;
+  for (const p of PARQUE.P) {
+    const t = tramo(p, x, z);
+    d = smin(d, Math.hypot(x - lerp(p[0], p[2], t), z - lerp(p[1], p[3], t)) - p[4], 2.2);
+  }
+  return d;
+}
+/** Altura del parque: la plaza, llana; cada paseo, una rampa seguida de la plaza a la acera. */
+function alturaParque(x, z) {
+  let y = PARQUE.y,
+    d = Math.hypot(x - PARQUE.x, z - PARQUE.z) - PARQUE.r;
+  for (const p of PARQUE.P) {
+    const t = tramo(p, x, z),
+      e = Math.hypot(x - lerp(p[0], p[2], t), z - lerp(p[1], p[3], t)) - p[4];
+    if (e < d) {
+      d = e;
+      y = lerp(p.y0, p.y1, sm(p.t0, p.t1, t));
+    }
+  }
+  return y;
+}
 // puntos de todas las calles, por casillas de 6 m
 const L = 6;
 let B = null;
@@ -61,6 +98,33 @@ export function cerca(x, z) {
   return [...m.values()];
 }
 const redondo = (a, b, r) => Math.hypot(Math.max(a + r, 0), Math.max(b + r, 0)) + Math.min(Math.max(a + r, b + r), 0) - r;
+let SIN = false;
+/** Alturas del parque: se toman una vez, antes de tocar el terreno. */
+function preparaParque() {
+  PARQUE.y = land(PARQUE.x, PARQUE.z) - 0.05;
+  SIN = true;
+  for (const p of PARQUE.P) {
+    // de la orilla de la acera (o de la plaza) a la otra punta
+    const en = t => [lerp(p[0], p[2], t), lerp(p[1], p[3], t)],
+      calleEn = t => calle(...en(t)),
+      plaza0 = Math.hypot(p[0] - PARQUE.x, p[1] - PARQUE.z) < PARQUE.r + 1;
+    let a = 0,
+      b = 1;
+    if (plaza0) {
+      while (b > 0 && calleEn(b).e < 0) b -= 0.02;
+      while (a < 1 && Math.hypot(en(a)[0] - PARQUE.x, en(a)[1] - PARQUE.z) < PARQUE.r) a += 0.02;
+      p.y0 = PARQUE.y;
+      p.y1 = calleEn(b).y;
+    } else {
+      while (a < 1 && calleEn(a).e < 0) a += 0.02;
+      while (b > 0 && Math.hypot(en(b)[0] - PARQUE.x, en(b)[1] - PARQUE.z) < PARQUE.r) b -= 0.02;
+      p.y0 = calleEn(a).y;
+      p.y1 = PARQUE.y;
+    }
+    [p.t0, p.t1] = [a, b];
+  }
+  SIN = false;
+}
 /** Distancia al borde del asfalto (a) y al de la acera (e), negativas por dentro, y altura de la calle. */
 export function calle(x, z, L = cerca(x, z)) {
   let a = 9,
@@ -96,6 +160,13 @@ export function calle(x, z, L = cerca(x, z)) {
     pon(f, FONDO.y);
   }
   y = w ? y / w : 0;
+  const pq = SIN ? 9 : parque(x, z);
+  if (pq < 5) {
+    const h = alturaParque(x, z);
+    y = w ? lerp(y, h, clamp((e + 0.1) / 1.4)) : h;
+    w = 1;
+    e = smin(e, pq, 2.4);
+  }
   // en los pasos a nivel, la calle va a la altura del carril en todo su ancho
   if (Math.min(a, e) < 1)
     for (const p of vias) {
@@ -111,19 +182,34 @@ export function calle(x, z, L = cerca(x, z)) {
 /** El terreno sube hasta el canto del asfalto y pasa por debajo de calzadas y aceras. */
 export function asienta() {
   B = null;
+  preparaParque();
   for (let z = Z0; z <= Z1; z++)
     for (let x = X0; x <= X1; x++) {
       const k = kindAt(x, z);
-      if (k !== 0 && k !== 1) continue;
+      if (k !== 0 && k !== 1 && parque(x, z) > 4) continue;
       const c = calle(x, z);
       if (!c.hay || Math.min(c.a, c.e) > 4.5) continue;
       // junto a la vía manda el balasto
       if (c.a > 0.25 && c.e > 0.25 && RAIL.S.some(p => Math.abs(p.x - x) < 3.4 && Math.abs(p.z - z) < 3.4 && !p.tun)) continue;
+      // la plaza y sus paseos, a ras de hierba: ni bordillo al aire ni surco
+      const pq = parque(x, z);
+      if (pq < 4 && c.a > 1 && Math.abs(c.e - pq) < 1.2) {
+        // la altura, la del punto del pavimento que queda más cerca
+        const e = Math.max(0, pq + 0.3),
+          gx = parque(x + 0.2, z) - parque(x - 0.2, z),
+          gz = parque(x, z + 0.2) - parque(x, z - 0.2),
+          l = Math.hypot(gx, gz) || 1,
+          y = calle(x - (gx / l) * e, z - (gz / l) * e).y,
+          t = y + 0.05 + (land(x, z) - y - 0.05) * sm(0.9, 4.5, pq);
+        if (pq < 0) piso(x, z, pq < -0.7 ? c.y - 0.12 : c.y + 0.04, c.y + 0.13, 5);
+        else piso(x, z, t, t, pq < 0.8 ? 5 : 0);
+        continue;
+      }
       const dentro = c.a < 0.25 || c.e < 0.25,
         h = land(x, z);
       if (dentro) {
         const t = c.y - 0.16;
-        piso(x, z, Math.min(h, t) < t - 0.5 && k === 0 ? h : t, c.a < 0 ? c.y + 0.05 : c.y + 0.13);
+        piso(x, z, Math.min(h, t) < t - 0.5 && k === 0 ? h : t, c.a < 0 ? c.y + 0.05 : c.y + 0.13, pq < 0.8 ? 5 : 0);
       } else if (h < c.y - 0.03 && h > c.y - 0.6) {
         const t = Math.min(c.y - 0.03, h + 0.22 * (1 - sm(1.6, 4.5, Math.min(c.a, c.e))));
         piso(x, z, t, t);

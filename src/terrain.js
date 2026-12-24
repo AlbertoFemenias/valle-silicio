@@ -858,10 +858,11 @@ const raw = (x, z, H1 = H) => {
 export const land = raw;
 export const kindAt = (x, z) => K[id(clamp(Math.round(x - X0), 0, NX - 1), clamp(Math.round(z - Z0), 0, NZ - 1))];
 /** Terreno (h) y altura a la que se pisa (g) de un punto. */
-export const piso = (x, z, h, g) => {
+export const piso = (x, z, h, g, tipo) => {
   const k = id(Math.round(x - X0), Math.round(z - Z0));
   H[k] = h;
   H2[k] = g;
+  if (tipo) K[k] = Math.max(K[k], tipo);
 };
 /** El terreno como se ve: con los saltos del circuito, que son de la misma tierra. */
 export const relieve = (x, z) => {
@@ -903,6 +904,8 @@ export function ground(x, z, y = 99) {
   if (!BR) {
     BR = [];
     for (const r of ROADS) for (const p of r.S) if (p.br) BR.push([p.x, p.z, p.y, r.w + 0.7]);
+    // el puente de madera del tren, por encima de las traviesas
+    for (const p of RAIL.S) if (p.br && !p.tun) BR.push([p.x, p.z, p.y + 0.14, 1.75]);
   }
   if (h < 1e9) {
     let b = null,

@@ -133,9 +133,9 @@ export const JUEGOS = [
   {
     id: 'gallinas',
     tras: '1.4',
-    at: 'taller',
+    at: 'gallinero',
     t: 'Fuga de gallinas',
-    p: 'El robot de Tino ha abierto el gallinero. Ayúdale a meterlas.',
+    p: 'El robot de Tino ha abierto el gallinero, en la granja. Ayúdale a meterlas.',
     marca: ['Tino', 3],
   },
   {

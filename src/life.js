@@ -37,6 +37,43 @@ const onS = (S, s) => {
   return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t), tx: a.tx, tz: a.tz, tun: a.tun };
 };
 
+/** Moneda con canto estriado y borde levantado. Grupo 0: canto y borde; grupo 1: las dos caras, con su dibujo del derecho. */
+function moneda() {
+  const R = 0.3,
+    r = 0.245,
+    H = 0.04,
+    h = 0.026,
+    n = 48,
+    P = [],
+    U = [],
+    G = [[], []],
+    v = (a, q, z, u = 0, w = 0) => (P.push(Math.cos(a) * q, Math.sin(a) * q, z), U.push(u, w), P.length / 3 - 1),
+    cara4 = (k, a, b, c, d) => G[k].push(a, b, c, b, d, c);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2,
+      b = ((i + 1) / n) * Math.PI * 2,
+      e = i % 2 ? 0.008 : 0;
+    cara4(0, v(a, R - e, -H), v(b, R - e, -H), v(a, R - e, H), v(b, R - e, H));
+    for (const s of [1, -1]) {
+      const m = (q, w) => (s > 0 ? q : w),
+        A = m(a, b),
+        B = m(b, a);
+      // canto levantado y bisel
+      cara4(0, v(A, R - 0.004, H * s), v(B, R - 0.004, H * s), v(A, r + 0.012, H * s), v(B, r + 0.012, H * s));
+      cara4(0, v(A, r + 0.012, H * s), v(B, r + 0.012, H * s), v(A, r, h * s), v(B, r, h * s));
+      const uv = t => [0.5 + Math.cos(t) * 0.42 * s, 0.5 + Math.sin(t) * 0.42];
+      G[1].push(v(0, 0, h * s, 0.5, 0.5), v(A, r, h * s, ...uv(A)), v(B, r, h * s, ...uv(B)));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  g.setIndex([...G[0], ...G[1]]);
+  g.addGroup(0, G[0].length, 0);
+  g.addGroup(G[0].length, G[1].length, 1);
+  g.computeVertexNormals();
+  return g;
+}
 export class Life {
   constructor(W) {
     this.W = W;
@@ -785,38 +822,71 @@ export class Life {
 
   // ───── chispas y cromos ─────
   finds() {
-    // Bytes sueltos: una ficha con canto, que gira.
-    const g = new THREE.CylinderGeometry(0.34, 0.34, 0.1, 8, 1, false, Math.PI / 8);
-    g.rotateX(Math.PI / 2);
-    const cara = canvasTex(128, 128, x => {
-      x.fillStyle = '#ffb52e';
-      x.fillRect(0, 0, 128, 128);
-      x.strokeStyle = '#8a4b00';
-      x.lineWidth = 7;
-      x.strokeRect(22, 22, 84, 84);
-      x.fillStyle = '#6b3800';
-      x.font = '700 62px "Barlow Condensed"';
-      x.textAlign = 'center';
-      x.textBaseline = 'middle';
-      x.translate(64, 64); // las tapas del cilindro vienen giradas un cuarto de vuelta
-      x.rotate(-Math.PI / 2);
-      x.fillText('01', 0, 4);
-    });
+    // Bytes sueltos: monedas de oro acuñadas. Ocho puntos alrededor, uno por bit, y el 01 en relieve.
+    const g = moneda(),
+      cara = canvasTex(256, 256, x => {
+        const c = 128,
+          disco = (r, a, b) => {
+            const q = x.createLinearGradient(c - r * 0.7, c - r * 0.7, c + r * 0.7, c + r * 0.7);
+            q.addColorStop(0, a);
+            q.addColorStop(1, b);
+            x.fillStyle = q;
+            x.beginPath();
+            x.arc(c, c, r, 0, 7);
+            x.fill();
+          };
+        x.fillStyle = '#e39a24';
+        x.fillRect(0, 0, 256, 256);
+        disco(128, '#ffe08a', '#d98a1c');
+        // el campo, hundido: la sombra va al revés que en el borde
+        disco(103, '#a85f10', '#ffe9a6');
+        disco(99, '#f7b63a', '#eda42c');
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + Math.PI / 8,
+            u = c + Math.cos(a) * 82,
+            v = c + Math.sin(a) * 82;
+          for (const [d, q] of [
+            [2.5, '#9c560c'],
+            [-2, '#fff0b4'],
+            [0, '#ffd25e'],
+          ]) {
+            x.fillStyle = q;
+            x.beginPath();
+            x.arc(u + d, v + d, 7.5, 0, 7);
+            x.fill();
+          }
+        }
+        x.font = '700 112px "Barlow Condensed"';
+        x.textAlign = 'center';
+        x.textBaseline = 'middle';
+        for (const [d, q] of [
+          [4, '#8a4a08'],
+          [-3, '#fff3c0'],
+          [0, '#ffd564'],
+        ]) {
+          x.fillStyle = q;
+          x.fillText('01', c + d, c + 6 + d);
+        }
+      });
     this.sp = SPARKS.map(([x, z, h], i) => ({ i, x, z, y: Math.max(ground(x, z), 0) + 0.95 + (h || 0), on: true }));
     this.si = new THREE.InstancedMesh(
       g,
       [
-        new THREE.MeshStandardMaterial({ color: '#d98a1c', emissive: '#d98a1c', emissiveIntensity: 0.9, roughness: 0.3 }),
-        ...[0, 1].map(
-          () =>
-            new THREE.MeshStandardMaterial({
-              map: cara,
-              emissive: '#fff',
-              emissiveMap: cara,
-              emissiveIntensity: 0.4,
-              roughness: 0.35,
-            }),
-        ),
+        new THREE.MeshStandardMaterial({
+          color: '#f0a62e',
+          emissive: '#b8660c',
+          emissiveIntensity: 0.55,
+          roughness: 0.28,
+          metalness: 0.35,
+        }),
+        new THREE.MeshStandardMaterial({
+          map: cara,
+          emissive: '#fff',
+          emissiveMap: cara,
+          emissiveIntensity: 0.32,
+          roughness: 0.3,
+          metalness: 0.2,
+        }),
       ],
       this.sp.length,
     );
@@ -886,7 +956,7 @@ export class Life {
       M4.compose(
         P0.set(s.x, s.y + Math.sin(t * 2.2 + s.i) * 0.1, s.z),
         Q.setFromAxisAngle(UP, t * 2 + s.i),
-        S0.setScalar(s.on && !this.W.shot ? 0.8 : 0),
+        S0.setScalar(s.on && !this.W.shot && !this.W.toma ? 0.86 : 0),
       );
       this.si.setMatrixAt(k++, M4);
     }
@@ -1238,14 +1308,15 @@ export class Life {
         k,
         cam: () => {
           const g = W.cabs[i].position;
-          return [g.x, g.y - 0.6, g.z, 2];
+          return [g.x, g.y - 0.5, g.z, 3.2];
         },
         can: () => W.wa - a0 > 0.5,
         label: () => 'Bajarse de la noria',
         tick: dt => {
           const g = W.cabs[i].position;
           W.wa += dt * 0.09;
-          L.seat(g.x, g.y - 1.55, g.z, Math.PI, 0);
+          // sentado en el banco de atrás, mirando al pueblo
+          L.seat(g.x, g.y - 1.93, g.z + 0.45, Math.PI, 0);
           if (W.wa - a0 > tau) W.mode.exit(true);
         },
         exit: full => {

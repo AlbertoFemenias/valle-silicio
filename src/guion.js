@@ -291,7 +291,7 @@ export const MISIONES = {
       ['walter', 'Tino. Inventor. Once inventos tengo. ¿Terminados? Bueno, define «terminados».'],
       [
         'narr',
-        'Un robot con ruedas patrulla el gallinero. Las gallinas lo siguen con la mirada, como quien está planeando algo.',
+        'En una pantalla vieja se ve el gallinero de la granja. Lo patrulla un robot con ruedas. Las gallinas lo siguen con la mirada, como quien está planeando algo.',
       ],
       [
         'walter',
@@ -351,10 +351,13 @@ export const MISIONES = {
       ['amparo', 'Escríbelo en una libreta.'],
       ['walter', 'No tengo.'],
       ['amparo', 'Ya lo sé.'],
-      ['walter', 'Bueno, pues conecto a Siete y así lo ves trabajar. Mira qué suavidad. Mira cómo gira. Mira cómo… uy.'],
+      [
+        'walter',
+        'Bueno, pues conecto a Siete y lo ves trabajar desde aquí, por la pantalla. Mira qué suavidad. Mira cómo gira. Mira cómo… uy.',
+      ],
       [
         'narr',
-        'Siete rueda hasta el gallinero, saluda con la pinza y abre la puerta. De par en par. Las gallinas no se lo piensan.',
+        'En la pantalla, Siete rueda hasta el gallinero, saluda a la cámara con la pinza y abre la puerta. De par en par. Las gallinas no se lo piensan.',
       ],
     ],
   },
@@ -1301,6 +1304,24 @@ export const PASEANTES = {
       'Quedan siempre tres granos sin abrir en el fondo. Yo creo que son los listos.',
     ],
   },
+};
+/** Aquiles Vuelta, el de la noria. Vende billetes y poca ilusión. */
+export const TAQUILLERO = {
+  n: 'Aquiles Vuelta',
+  hola: [
+    '«Una vuelta, treinta y dos bytes. Subes, das la vuelta y bajas donde subiste. Llevo veinte años vendiendo esto y nadie lo ha discutido.»',
+    '«¿Otra vez? Te aviso: el final es igual que la última vez.»',
+    '«Buenas. Las vistas, muy bien. El que las tiene, también. Yo desde aquí veo una caja registradora.»',
+    '«Me llaman mucho para preguntar si da miedo. Al que más, a mí, cuando chirría.»',
+  ],
+  toma: [
+    '«Guarda el billete. No sirve para nada, pero es bonito.»',
+    '«Siéntate, agárrate y no saludes a los de abajo. Se creen que os habéis atascado.»',
+    '«Si para arriba del todo, es romántico. Si para mucho rato, es una avería.»',
+    '«Buen viaje. Aquí te espero. Tampoco tengo dónde ir.»',
+  ],
+  fia: '«¿Sin bytes? Pasa, anda. Me lo pagas al bajar. De la noria siempre se baja.»',
+  oscuro: '«Sin luz no gira. Y a mano no la pienso mover, que ya me lo han pedido.»',
 };
 /** Helena Nevera, la de los helados. */
 export const HELADERA = {

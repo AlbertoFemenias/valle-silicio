@@ -11,6 +11,7 @@ import { Mesa } from './mesa.js';
 import { World } from './world.js';
 import { escena } from './escena.js';
 import { portraits } from './bust.js';
+import { TOMAS } from './tomas.js';
 import { LEVELS, CHAPTERS, CAPS, PRONTO, JUEGOS, CAST, CONOCES } from './levels.js';
 import { CHATS } from './extras.js';
 import { rng, elige, apunta, buena, nivel, IDEAS } from './estudio/motor.js';
@@ -315,6 +316,24 @@ function elegir(d, op) {
     d.onclick = null;
     d.go = () => fin(Math.max(0, [...c.querySelectorAll('button')].indexOf(document.activeElement)));
   });
+}
+/** Lleva la cámara a un plano de cine del sitio, con sus bandas negras, o la devuelve a quien juega (null). */
+let bandas = null;
+async function plano(id) {
+  if (FAST) return;
+  await fade(() => {
+    bandas?.remove();
+    bandas = null;
+    if (world.plano(id)) bandas = el('<div class="cinema toma"></div>');
+    document.body.classList.toggle('toma', !!bandas);
+  });
+}
+/** Mirar algo: plano, lo que se piensa al verlo y vuelta. */
+async function mira(id, lines) {
+  const con = !FAST && id && id in TOMAS;
+  if (con) await plano(id);
+  await talk(lines);
+  if (con) await plano(null);
 }
 async function talk(lines) {
   if (!lines?.length) return;
@@ -1123,6 +1142,11 @@ function quests() {
     ES.abre();
   });
 }
+/** ¿Es aquí donde toca ir ahora, a por una misión o a por un juego? */
+const meta = id => {
+  const G = goalNow();
+  return (G.k === 'go' && G.l.at === id) || (G.k === 'juego' && G.j.at === id);
+};
 /** Al acercarse a algo, aparece el botón para usarlo. */
 function near(id) {
   const b = $('#use');
@@ -1132,7 +1156,7 @@ function near(id) {
   let t = '';
   if (id === '!') t = world.mode?.label() || '';
   else if (id?.[0] === '@') t = `Hablar con ${PASEANTES[id.slice(1)].n}`;
-  else if (id && FUN[id] && !fun.busy() && !(G.k === 'go' && G.l.at === id)) t = fun.label(id);
+  else if (id && FUN[id] && !fun.busy() && !meta(id)) t = fun.label(id);
   else if (id) {
     const per = CAST[who] || CAST[Object.keys(HOME).find(k => HOME[k] === who)] || (who === 'taller' ? CAST.walter : null);
     if (G.k === 'go' && (G.l.at === id || id === 'amparo*')) t = `Empezar: ${G.l.title}`;
@@ -1190,11 +1214,11 @@ async function use(id) {
     world.mode?.can() && world.mode.exit();
     return;
   }
-  if (!id || dlg || $('.modal') || !$('#hub') || fun.busy()) return;
+  if (!id || dlg || $('.modal') || !$('#hub') || fun.busy() || fading || world.toma) return;
   if (id[0] === '@') return charla(id.slice(1));
   $('.globo')?.remove();
   if (id !== 'helados' && id !== 'refugio') fun.come();
-  if (FUN[id] && !(goalNow().k === 'go' && goalNow().l.at === id)) {
+  if (FUN[id] && !meta(id)) {
     if (wp === id) {
       wp = null;
       world.target = task().at || null;
@@ -1251,7 +1275,7 @@ async function use(id) {
   }
   world.frozen = true;
   near(null);
-  await talk(L);
+  await (L.every(l => l[0] === 'narr') ? mira(who, L) : talk(L));
   world.frozen = false;
   near(world.near);
 }
@@ -2532,6 +2556,9 @@ function tamano() {
     store,
     ended,
     talk,
+    mira,
+    plano,
+    fade,
     draw,
     save: () => save,
     fast: () => FAST,

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { C, col } from './build3d.js';
 import { clamp, lerp } from './util.js';
 import { ROADS, FONDO, X0, X1, Z0, Z1 } from './terrain.js';
-import { calle, cerca, sm, smin } from './red.js';
+import { calle, cerca, sm, smin, PARQUE } from './red.js';
 
 // ───── malla de calzada, bordillo y acera ─────
 const PASO = 0.5;
@@ -21,6 +21,8 @@ export function mallaCalles(W, strip) {
         for (let t = 0; t < 7; t++) marca(r.S.at(-1).x + r.S.at(-1).tx * t, r.S.at(-1).z + r.S.at(-1).tz * t, 5.5);
     }
   marca(FONDO.x, FONDO.z, FONDO.r + 3);
+  marca(PARQUE.x, PARQUE.z, PARQUE.r + 1.5);
+  for (const [a, b, c, d, w] of PARQUE.P) for (let t = 0; t <= 1; t += 0.05) marca(lerp(a, c, t), lerp(b, d, t), w + 2);
   const V = new Map(),
     ver = (i, j) => {
       const k = i * 10000 + j;

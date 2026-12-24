@@ -1,10 +1,10 @@
 // Lo que cuenta la historia en el propio pueblo: nieve, refugio con su luz, gallinero, paquete del andén y carteles. No decide nada: main.js le dice cómo va la partida.
 import * as THREE from 'three';
-import { rbox, cyl, sphere, group, canvasTex, box, C, tm, sign, gable } from './build3d.js';
+import { tube, rbox, cyl, sphere, group, canvasTex, box, C, tm, sign, gable } from './build3d.js';
 import { mat, glow } from './kit3d.js';
 import { fuse, car } from './models.js';
 import { inclina } from './posar.js';
-import { BUILDINGS } from './town.js';
+import { BUILDINGS, FUN } from './town.js';
 import { ground } from './terrain.js';
 import { refugio } from './obras.js';
 import { lerp, clamp } from './util.js';
@@ -168,10 +168,9 @@ export function escena(W) {
   let k = 0.8,
     guino = -9;
 
-  // gallinero junto al taller
-  const T = ed('taller'),
-    G = { x: 0, z: 0, r: 2.3 };
-  [G.x, G.z] = loc(T, -16, -5.2);
+  // gallinero, en la granja: la puerta da al camino
+  const T = { yaw: -Math.PI / 2 },
+    G = { x: FUN.gallinero.x + 4.6, z: FUN.gallinero.z, r: 2.3 };
   const gy = ground(G.x, G.z),
     pal = mat('#c9a06a', 0.9),
     gal = group(
@@ -198,9 +197,22 @@ export function escena(W) {
   gal.position.set(G.x, gy, G.z);
   gal.rotation.y = T.yaw;
   S.add(gal);
-  const puerta = group(box(1.3, 0.9, 0.06, pal, 0.65, 0, 0));
+  const puerta = group(
+    [0.18, 0.72].map(y => box(1.26, 0.08, 0.04, pal, 0.65, y, -0.02)),
+    [0.06, 0.35, 0.65, 0.95, 1.24].map(x => box(0.12, 0.98, 0.04, pal, x, -0.02, 0.02)),
+    tube(
+      [
+        [0.08, 0.24, -0.02],
+        [1.22, 0.74, -0.02],
+      ],
+      0.025,
+      pal,
+      1,
+    ),
+    box(0.1, 0.05, 0.08, C.dark, 1.2, 0.5, 0.05),
+  );
   puerta.position.set(
-    ...(([a, b]) => [a, gy, b])([
+    ...(([a, b]) => [a, Math.min(gy, ground(a, b)) + 0.05, b])([
       G.x + 2.3 * Math.sin(T.yaw) - 0.68 * Math.cos(T.yaw),
       G.z + 2.3 * Math.cos(T.yaw) + 0.68 * Math.sin(T.yaw),
     ]),

@@ -198,7 +198,8 @@ export function sign(text, w, h, color, big) {
   return o;
 }
 export function windowBox(W, w, h, x, y, z, bars = 1, seg) {
-  const pane = box(w, h, 0.12, W, 0, 0, 0.01);
+  // el cristal asoma por delante del marco y por detrás no llega a su plano: dos caras en el mismo sitio parpadean
+  const pane = box(w, h, 0.09, W, 0, 0, 0.025);
   if (seg) {
     const u = pane.geometry.attributes.uv;
     for (let i = 16; i < 20; i++) u.setX(i, seg[0] + u.getX(i) * (seg[1] - seg[0]));
@@ -355,7 +356,7 @@ export function building(b, W, W2 = W) {
     (g.signs ||= []).push(s);
   };
   if (b.kind === 'house') {
-    add(box(w + 0.1, 1.8, d + 0.1, C.stone, 0, -1.78, -d / 2), box(w, 1.6, 2, C.stone, 0, -1.5, 1));
+    add(box(w + 0.1, 1.8, d + 0.1, C.stone, 0, -1.78, -d / 2), box(w - 0.08, 1.6, 1.96, C.stone, 0, -1.6, 0.98));
     if (b.two) add(box(w * 0.94, 2.6, d * 0.9, wall, 0, h, -d / 2, k));
     const top = b.two ? h + 2.6 : h;
     add(gable(w * (b.two ? 0.94 : 1), d * (b.two ? 0.9 : 1), 2.2, tmat('shingle', b.roof), top, wall));
@@ -516,8 +517,8 @@ export function building(b, W, W2 = W) {
   }
   if (b.kind === 'cinema') {
     add(
-      box(w + 0.3, 0.6, 0.5, C.trim, 0, h + 0.2, 0),
-      box(5, 2.2, 0.5, wall, 0, h + 0.4, 0, k),
+      box(w + 0.3, 0.6, 0.62, C.trim, 0, h + 0.2, 0),
+      box(5, 2.2, 0.46, wall, 0, h + 0.4, 0, k),
       box(w * 0.8, 1.25, 2.4, C.dark, 0, 3, 1.2),
       box(w * 0.8 + 0.1, 0.12, 2.5, col('#d9a441', 0.4, 0.6), 0, 2.95, 1.2),
       box(w * 0.8 + 0.1, 0.12, 2.5, col('#d9a441', 0.4, 0.6), 0, 4.2, 1.2),
@@ -611,10 +612,10 @@ export function building(b, W, W2 = W) {
       door('#2f5f8f', 0, F, 2.1, 1.3),
       windowBox(W, 1.6, 1.4, -3, 0.9, F),
       windowBox(W, 1.6, 1.4, 3, 0.9, F),
-      box(2.4, 0.7, 0.1, C.dark, 0, 2.35 - 0.05, 2.05),
+      box(2.4, 0.66, 0.1, C.dark, 0, 2.3, 2.075),
     );
     for (const x of [-w / 2 + 0.2, w / 2 - 0.2]) add(box(0.14, 2.9, 0.14, C.trim, x, 0, 1.9));
-    S(b.sign, 2.3, 0.5, 2.66, 2.13);
+    S(b.sign, 2.3, 0.5, 2.63, 2.14);
     const T = (o, x, y, z, r = 0) => {
         o.position.set(x, y, z);
         o.rotation.y = r;

@@ -27,6 +27,7 @@ python3 test/partida.py --fotos      # la partida entera con ratón y teclado; d
 python3 test/partida.py 2.2          # solo esa misión
 python3 test/perder.py               # juega mal a propósito: se pierde y se vuelve
 python3 test/posado.py               # nada flota ni estorba en la calzada (si se toca el pueblo)
+python3 test/caras.py                # caras pegadas que parpadean (si se toca el pueblo)
 python3 test/trasto.py 6 220         # pulsa al azar y busca errores y pantallas sin salida; con «doble» al final, a doble clic
 python3 test/manias.py               # doble clic, Escape en mal momento, Ctrl+R
 python3 test/fichero.py              # la partida pasa de un navegador a otro en un fichero
@@ -54,6 +55,7 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/terrain.js` · `src/town.js` · `src/map.js` | Relieve, edificios y sitios, mapa (es una foto del propio valle) |
 | `src/world.js` · `src/scenery.js` · `src/life.js` · `src/water.js` | Quien juega, cámara, paisaje, lo que se mueve y el agua |
 | `src/tienda.js` · `src/ui/tienda.js` | PcCumpunentes: artículos con su referencia de fabricante **real y comprobada**, y la web. Para encargar una pieza en una etapa: `panel: 'tienda'`, `pide: '<id>'` y `acc: ENCARGO` |
+| `src/tomas.js` | Los planos de cine: a dónde va la cámara al mirar cada sitio |
 | `src/flores.js` | Flores de prado y de jardinera: tallo, hojas y pétalos |
 | `src/red.js` · `src/calles.js` | La red de calles como una sola pieza: distancia al borde (sin dibujo) y su malla. Los caminos de tierra no llevan malla: son el propio terreno, pintado en su material (`mascara`, `suelo`) |
 | `src/obras.js` | Obras grandes: túneles, presa, torrente, puente del tren, sendero y refugio, El Barrizal, puente del lago, glorieta y casa del farero. Su relieve se prepara al final de `terrain.js` (`despeja`) |

@@ -391,36 +391,49 @@ function face0(who, torso) {
       g.add(sphere(0.17, h, Math.cos(a) * r * 0.64, 0.24 + y * 0.66, z, 10));
     }
     g.add(
-      torus(0.75, 0.05, M.black, 0, 0.2, 0, false, Math.PI),
-      [-1, 1].map(s =>
-        group(
-          cyl(0.21, 0.21, 0.17, M.black, s * 0.72, 0.12, 0, 24, 'x'),
-          torus(
-            0.15,
-            0.03,
-            (() => {
-              const m = mat('#111');
-              m.emissive.set('#35e0ff');
-              m.emissiveIntensity = 2;
-              return m;
-            })(),
-            s * 0.81,
-            0.12,
-            0,
-            false,
-          ),
-        ),
+      // cascos de los que tapan la oreja: diadema por encima del pelo, almohadillas, tapa con su aro de luz y micro
+      tube(
+        Array.from({ length: 15 }, (_, i) => {
+          const a = (i / 14) * Math.PI;
+          return [Math.cos(a) * 0.86, 0.16 + Math.sin(a) * 1.0, -0.04];
+        }),
+        0.06,
+        mat('#2b2f38', 0.5),
+        36,
       ),
       tube(
-        [
-          [-0.68, 0.02, 0.1],
-          [-0.55, -0.25, 0.45],
-          [-0.25, -0.28, 0.66],
-        ],
-        0.025,
-        M.black,
-        14,
+        Array.from({ length: 9 }, (_, i) => {
+          const a = Math.PI * (0.27 + (i / 8) * 0.46);
+          return [Math.cos(a) * 0.8, 0.16 + Math.sin(a) * 0.94, -0.04];
+        }),
+        0.075,
+        mat('#3f7fd8', 0.8),
+        24,
       ),
+      [-1, 1].map(s => {
+        const al = sphere(0.27, mat('#1b1e25', 0.9), s * 0.7, 0.1, 0),
+          ta = sphere(0.25, mat('#e9ecf1', 0.35), s * 0.83, 0.1, 0),
+          luz = mat('#35e0ff', 0.4);
+        al.scale.set(0.42, 1.08, 0.95);
+        ta.scale.set(0.42, 1.05, 0.92);
+        luz.emissive.set('#35e0ff');
+        luz.emissiveIntensity = 0.55;
+        const aro = torus(0.14, 0.022, luz, s * 0.915, 0.1, 0, false);
+        aro.rotation.y = Math.PI / 2;
+        return [al, ta, aro, box(0.07, 0.24, 0.1, mat('#2b2f38', 0.5), s * 0.87, 0.26, -0.04, 0.03)];
+      }),
+      tube(
+        [
+          [-0.8, -0.04, 0.08],
+          [-0.74, -0.22, 0.36],
+          [-0.52, -0.3, 0.6],
+          [-0.3, -0.27, 0.7],
+        ],
+        0.026,
+        mat('#2b2f38', 0.5),
+        18,
+      ),
+      sphere(0.07, mat('#1b1e25', 0.95), -0.27, -0.265, 0.71),
       tube(
         [
           [-0.3, -0.62, 0.2],
