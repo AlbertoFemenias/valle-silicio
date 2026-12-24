@@ -145,7 +145,7 @@ async def main():
                 elif g[1] == 'nieve':
                     await pg.wait_for_timeout(50); await foto('juego-nieve')
                     for i in range(60):
-                        q = await E("() => { const J = __cdw.juegos._nieve, W = __cdw.world, k = J.K.find(k => k.y > -.3 && k.ko < 0); if (!k) return null; const v = J.gr.localToWorld(k.n.position.clone().setY(1.3)).project(W.camera); return [(v.x + 1) * 640, (1 - v.y) * 360]; }")
+                        q = await E("() => { const J = __cdw.juegos._nieve, W = __cdw.world, k = J.K.find(k => k.y > -.3 && k.ko < 0); if (!k) return null; const v = J.gr.localToWorld(k.n.position.clone().setY(1.3)).project(W.camera); return [(v.x + 1) * innerWidth / 2, (1 - v.y) * innerHeight / 2]; }")
                         if q: await pg.mouse.move(*q); await pg.mouse.down(); await pg.mouse.up()
                         await T(0.75)
                     print('    aciertos:', await E('__cdw.juegos._nieve.n'))
@@ -170,6 +170,8 @@ async def main():
         else: errores.append('no se llega al final')
         n = await E('Object.keys(__cdw.save.done).length')
         if n != N: errores.append(f'solo se han hecho {n} misiones de {N}')
+        for k, v in (await E('window.__mal || {}')).items():
+            if v > 2: errores.append(f'{k} ({v} veces)')
         await foto('continuara'); print('  bytes:', await E('__cdw.save.sp'), '· exámenes:', await E('JSON.stringify(__cdw.save.exa)')); await b.close()
 
 try: asyncio.run(main())

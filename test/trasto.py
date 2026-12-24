@@ -37,6 +37,8 @@ async def uno(p, sem):
         m = await E("() => { const s = __cdw.save, o = []; if (!(s.sp >= 0) || !Number.isInteger(s.sp)) o.push('dinero raro: ' + s.sp); for (const k of ['cards', 'own', 'spk']) if (new Set(s[k]).size !== s[k].length) o.push(k + ' repetido: ' + s[k]); if (document.querySelectorAll('.modal').length > 1) o.push('dos ventanas a la vez: ' + [...document.querySelectorAll('.modal')].map(m => m.innerText.slice(0, 40)).join(' / ')); if (document.querySelectorAll('#work').length > 1 || document.querySelectorAll('#hub').length > 1 || document.querySelectorAll('#dlg').length > 1) o.push('interfaz repetida'); return o; }")
         for x in m: mios.append(f'{x} tras {traza[-2:]}')
         if any('ERR' in m or 'annot' in m or 'undefined' in m or 'not a' in m for m in mios): mios.append(f'  semilla {sem}, paso {i}, venía de {traza[-8:]}'); break
+    try: mios += [f'{ancho} {k} ({v})' for k, v in (await E('window.__mal || {}')).items() if v > 3]
+    except Exception: pass
     u = [*dict.fromkeys(mios)]; print(f'  semilla {sem} {ancho}: {i + 1} pasos, {len(u)} cosas', flush=True); errores.extend(u[:8]); await b.close()
 async def main():
     async with async_playwright() as p:

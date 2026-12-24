@@ -708,13 +708,31 @@ export class Mesa {
       };
     el.addEventListener('pointerdown', e => {
       if (!this.active || !this.B) return;
-      const [x, y] = xy(e),
-        v = e.button ? null : this.pick(x, y);
+      const [x, y] = xy(e);
+      // un segundo dedo no agarra otra cosa: con dos se acerca y se aleja
+      if (this.drag && this.drag.id !== e.pointerId) {
+        const d = this.drag;
+        if (!d.pieza && !d.pinza) d.pinza = { id: e.pointerId, x, y, l: Math.hypot(x - d.x, y - d.y) || 1, z: this.zoom };
+        return;
+      }
+      const v = e.button ? null : this.pick(x, y);
       try {
         el.setPointerCapture(e.pointerId);
       } catch {}
       this.cb.down?.();
-      this.drag = { v, x0: x, y0: y, x, y, b: e.button, pan: this.pan.clone(), giro: this.giro, alza: this.alza, moved: false };
+      this.drag = {
+        id: e.pointerId,
+        v,
+        x0: x,
+        y0: y,
+        x,
+        y,
+        b: e.button,
+        pan: this.pan.clone(),
+        giro: this.giro,
+        alza: this.alza,
+        moved: false,
+      };
     });
     el.addEventListener('pointermove', e => {
       if (!this.active || !this.B) return;
@@ -741,6 +759,17 @@ export class Mesa {
         );
         return;
       }
+      if (d.pinza) {
+        const o = d.id === e.pointerId ? d : d.pinza.id === e.pointerId ? d.pinza : null;
+        if (!o) return;
+        o.x = x;
+        o.y = y;
+        d.moved = true;
+        this.meta = null;
+        this.zoom = clamp((d.pinza.z * Math.hypot(d.x - d.pinza.x, d.y - d.pinza.y)) / d.pinza.l, 0.8, 5);
+        return;
+      }
+      if (d.id !== e.pointerId) return;
       d.x = x;
       d.y = y;
       if (!d.moved && Math.hypot(x - d.x0, y - d.y0) > 6) {
@@ -773,6 +802,7 @@ export class Mesa {
     });
     const up = e => {
       const d = this.drag;
+      if (d && d.id !== e.pointerId && d.pinza?.id !== e.pointerId) return;
       this.drag = null;
       if (!d || !this.active || !this.B) return;
       el.style.cursor = 'default';

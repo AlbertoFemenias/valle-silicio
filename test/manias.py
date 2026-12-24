@@ -39,6 +39,16 @@ async def main():
         for _ in range(12):
             await asyncio.sleep(0.15); await E("() => H.T(1)"); await pg.keyboard.press('Escape')
         mira(await E("() => !__cdw.world.mode"), 'Escape no baja de la noria')
+        # repetir cada misión y salir mientras hablan: se vuelve al pueblo, y las herramientas de la siguiente se ven
+        await E("() => { const G = __cdw, s = G.save; for (const l of G.LEVELS) s.done[l.id] = s.seals[l.id] = 1; for (const c of G.CHATS) s.chats[c.id] = 'ok'; Object.assign(s.jg, { gallinas: 9, nieve: 9, arcade: 9 }); s.exa = { 1: 9, 2: 9 }; }")
+        for id in await E("() => __cdw.LEVELS.map(l => l.id)"):
+            await E("id => { __cdw.fast(true); __cdw.play(id); }", id)
+            for _ in range(80):
+                if await E("() => !!document.querySelector('#work')"): break
+                await pg.keyboard.press('Enter'); await asyncio.sleep(0.05)
+            await asyncio.sleep(0.5); await pg.click('#tools .out'); await asyncio.sleep(0.6)
+            r = await E("() => [document.body.className, !!document.querySelector('#hub'), !!document.querySelector('#dlg')]")
+            mira(r == ['', True, False], f'{id}: al salir a media conversación, {r}')
         await b.close()
         # sin gráficos 3D: se dice, y se dice qué hacer
         b = await p.chromium.launch(args=['--disable-gpu', '--disable-3d-apis'])

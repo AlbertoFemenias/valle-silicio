@@ -81,11 +81,32 @@ let save = nueva();
 try {
   save = lee(localStorage.getItem(KEY));
 } catch {}
+let sinSitio = false,
+  /** Otra pestaña ha guardado encima: esta deja de escribir, para no borrarle nada. */
+  ajena = false;
 const store = () => {
+  if (ajena) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
-  } catch {}
+  } catch {
+    if (sinSitio || !world) return;
+    sinSitio = true;
+    toast(
+      'Este navegador no deja guardar la partida. Antes de cerrar, guárdala en un fichero: Menú, Ajustes.',
+      null,
+      true,
+      12000,
+    );
+  }
 };
+addEventListener('storage', e => {
+  if (e.key !== KEY || !world || ajena) return;
+  ajena = true;
+  aviso(
+    'La partida sigue en otra pestaña',
+    'La tienes abierta dos veces, y aquí ya no se guarda nada para no pisar la otra. Cierra esta pestaña y sigue en la otra.<br><button class="btn" style="margin-top:18px" onclick="location.reload()">Prefiero seguir aquí</button>',
+  );
+});
 const level = id => LEVELS.find(l => l.id === id) || JOBS.find(l => l.id === id),
   next = () => LEVELS.find(l => !(l.id in save.done)),
   open = l => save.all || l.id in save.done || (l === next() && goalNow().k === 'go');
@@ -126,7 +147,14 @@ R.shadowMap.enabled = true;
 R.shadowMap.type = THREE.PCFShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping;
 R.toneMappingExposure = 1.12;
-const env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
+const luzDeSala = () => new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
+let env = luzDeSala();
+/* Al suspender un portátil, el navegador puede tirar lo que había en la gráfica. three.js lo vuelve a subir todo menos esta luz, que se calculó allí mismo. */
+gl.addEventListener('webglcontextrestored', () => {
+  env = luzDeSala();
+  for (const v of [world, view]) if (v) v.scene.environment = env;
+  resize();
+});
 let FACE = {};
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }),
   comp = new EffectComposer(R, rt),
@@ -466,6 +494,8 @@ function progreso(id) {
 function clearUi() {
   ui.replaceChildren();
   dlg = null;
+  // si se corta una conversación a medias, nadie más va a quitar esto, y esconde las herramientas
+  document.body.classList.remove('talking');
   pin = tag = null;
   world.walk = false;
   world.target = null;
@@ -540,6 +570,7 @@ function title() {
       store();
       fun.sync();
       for (const k of Object.keys(hub)) delete hub[k];
+      world.ride(null);
       snd.station(0);
       title();
     }),
@@ -877,10 +908,12 @@ function pins() {
     x = x < w / 2 ? w - 70 : 70;
     y = h * 0.6;
   }
+  // a la derecha están el mapa y los bytes; a la izquierda, la tarjeta de la tarea
   const m = w < 760 ? 60 : 90,
+    alto = w < 760 || clamp(x, m, w - m) < 470 || clamp(x, m, w - m) > w - 300 ? 326 : 80,
     out = !p.on || x < m || x > w - m;
   pin.style.left = clamp(x, m, w - m) + 'px';
-  pin.style.top = clamp(y, w < 760 || clamp(x, m, w - m) < 470 || clamp(x, m, w - m) > w - 300 ? 290 : 80, h - 200) + 'px';
+  pin.style.top = clamp(y, alto, Math.max(alto, h - 200)) + 'px';
   const ps = world.places[pin.house].pos,
     d = Math.hypot(ps.x - world.me.x, ps.z - world.me.z),
     t = `${out && x < w / 2 ? '◂ ' : ''}${shortOf(pin.house)} · ${Math.round(d)} m${out && x >= w / 2 ? ' ▸' : ''}`,
@@ -1103,7 +1136,7 @@ function quests() {
         ]
       : [];
   const m = el(
-    `<div class="modal"><div class="sheet paper" style="width:min(900px,100%)"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Qué hago ahora</span><div class="two" style="margin-top:6px"><div><h2>${esc(n ? CHAPTERS[n.ch].title : 'Has terminado')}</h2><p style="margin:4px 0 12px">${esc(T.p)}</p>${n ? `<ol class="steps">${st.map(([t, d, c]) => `<li class="${d ? 'd' : c ? 'c' : ''}">${esc(t)}</li>`).join('')}</ol><p class="why" style="font-size:16px"><b>Para qué:</b> ${esc(n.why)}</p>` : ''}<button class="btn go" style="margin-top:12px">${T.b || 'Llévame allí'}</button></div><div><h3 class="h3">Si te apetece repasar</h3><button class="jb es"><img src="${FACE[GUIA]}" alt=""><span><b>Modo estudio</b><small>Teoría, preguntas, tarjetas y averías al azar</small></span></button><h3 class="h3">Por gusto</h3><div class="pgs">${fun
+    `<div class="modal"><div class="sheet paper" style="width:min(900px,100%)"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Qué hago ahora</span><div class="two" style="margin-top:6px"><div><h2>${esc(n ? CHAPTERS[n.ch].title : G.k === 'end' ? 'Has terminado' : T.t)}</h2><p style="margin:4px 0 12px">${esc(T.p)}</p>${n ? `<ol class="steps">${st.map(([t, d, c]) => `<li class="${d ? 'd' : c ? 'c' : ''}">${esc(t)}</li>`).join('')}</ol><p class="why" style="font-size:16px"><b>Para qué:</b> ${esc(n.why)}</p>` : ''}<button class="btn go" style="margin-top:12px">${T.b || 'Llévame allí'}</button></div><div><h3 class="h3">Si te apetece repasar</h3><button class="jb es"><img src="${FACE[GUIA]}" alt=""><span><b>Modo estudio</b><small>Teoría, preguntas, tarjetas y averías al azar</small></span></button><h3 class="h3">Por gusto</h3><div class="pgs">${fun
       .progress()
       .map(
         ([i, n, a, b]) => `<button data-al><span>${i} ${n}</span><b>${a}/${b}</b><i style="--p:${(a / b) * 100}%"></i></button>`,
@@ -1420,6 +1453,8 @@ function abrePartida() {
         for (const k of Object.keys(hub)) delete hub[k];
         snd.setOn(save.snd);
         snd.setMusic(save.mus);
+        snd.station(save.st || 0);
+        world.ride(null);
         fun.sync();
         document.querySelectorAll('.modal').forEach(x => x.remove());
         title();
