@@ -14,6 +14,7 @@ import {
   land,
   routeTo as route,
 } from './terrain.js';
+import { asienta } from './red.js';
 export { ROADS, RAIL } from './terrain.js';
 CIMA.yaw = Math.atan2(0 - CIMA.x, 20 - CIMA.z);
 /** La central, al pie de la presa. */
@@ -470,6 +471,7 @@ export function layout() {
   pad(CENTRAL.x, CENTRAL.z, 0, 4.6, 4.2, CENTRAL.y(), 3.5);
   pad(FARERO.x + Math.sin(FARERO.yaw) * 0.6, FARERO.z + Math.cos(FARERO.yaw) * 0.6, FARERO.yaw, 3, 3, FARERO.y(), 2.2);
   despeja();
+  asienta();
   for (const o of [SPOTS, FUN]) for (const k in o) if (o[k].x !== undefined) o[k].y = ground(o[k].x, o[k].z);
 }
 const F = id => BUILDINGS.find(b => b.id === id) || SPOTS[id] || FUN[id];

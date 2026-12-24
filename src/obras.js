@@ -9,6 +9,7 @@ import {
   DAM,
   CIMA,
   ARROYO,
+  RAIL,
   BOCAS,
   FONDO,
   RAMPS,
@@ -485,73 +486,173 @@ export function presa(W, showcase) {
 }
 /** Rocas a los lados del torrente. */
 export function torrente(W) {
-  const S = ARROYO.S,
-    roca = col('#8b8a88', 0.95);
-  for (let i = 2; i < S.length - 2; i += 2)
+  const roca = [col('#9a9289', 0.95), col('#8a837b', 0.95), col('#a59d92', 0.95)],
+    blanca = new THREE.MeshStandardMaterial({ color: '#f3fbff', roughness: 0.6, transparent: true, opacity: 0.8 });
+  let n = 0;
+  const piedra = (x, z, e, sube = 0.25, y) => {
+    const o = new THREE.Mesh(new THREE.DodecahedronGeometry(e, 1), roca[n++ % 3]),
+      A = o.geometry.attributes.position;
+    // cada una, un poco distinta
+    for (let i = 0; i < A.count; i++) {
+      const k = 1 + 0.13 * Math.sin(A.getX(i) * 7 + n) * Math.sin(A.getY(i) * 6 + n * 2) + 0.08 * Math.sin(A.getZ(i) * 11 + n);
+      A.setXYZ(i, A.getX(i) * k, A.getY(i) * k * 0.82, A.getZ(i) * k);
+    }
+    o.geometry.computeVertexNormals();
+    o.position.set(x, (y ?? Math.min(...[-0.5, 0, 0.5].flatMap(a => [-0.5, 0, 0.5].map(b => land(x + a, z + b))))) + e * sube, z);
+    o.rotation.set(n * 0.7, n * 1.9, n * 0.4);
+    o.castShadow = o.receiveShadow = true;
+    o.userData.apoyado = true;
+    W.put(o);
+  };
+  for (const { x, z, top, bot, w } of ARROYO.L) {
+    // dos láminas de agua, una algo adelantada, para que tenga cuerpo
+    fall(W, x, z + 0.12, w, top + 0.06, bot, 1.5);
+    fall(W, x + 0.25, z + 0.3, w * 0.55, top + 0.02, bot, 1.75);
     for (const k of [-1, 1]) {
-      if (Math.abs(S[i + 2].y - S[i - 2].y) > 5) continue; // en plena caída, la roca es la pared
-      const p = S[i],
-        d = 2.5 + ((i * 7) % 5) * 0.22,
-        x = p.x + p.tz * d * k,
-        z = p.z - p.tx * d * k,
-        e = 0.45 + ((i * 13 + k) % 7) * 0.12,
-        o = new THREE.Mesh(new THREE.DodecahedronGeometry(e, 0), roca);
-      o.position.set(x, Math.min(...[-0.6, 0, 0.6].flatMap(a => [-0.6, 0, 0.6].map(b => land(x + a, z + b)))) + e * 0.25, z);
-      o.rotation.set(i, i * 2, k);
-      o.castShadow = o.receiveShadow = true;
+      if (land(x + k * (w / 2 + 1.4), z - 0.5) > top - 0.3) piedra(x + k * (w / 2 + 0.7), z - 0.5, 0.75, 0.1, top - 0.1);
+      if (land(x + k * (w / 2 + 1.2), z + 2) > bot - 0.6) piedra(x + k * (w / 2 + 0.75), z + 1.9, 0.75, 0.1, bot - 0.2);
+      piedra(x + k * (w / 2 + 0.2), z + 2.5, 0.55, 0.1, bot - 0.1);
+    }
+    for (let i = 0; i < 15; i++) {
+      const o = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22 + ((i * 7) % 5) * 0.06, 2), blanca);
+      o.position.set(x + (((i * 0.618) % 1) - 0.5) * (w + 0.5), bot + 0.02, z + 1.55 + ((i * 0.37) % 1) * 1.1);
+      o.scale.y = 0.5;
+      o.userData.apoyado = true;
       W.put(o);
     }
+  }
+  // cantos por las orillas de los tramos llanos
+  for (const S of ARROYO.T)
+    for (let i = 1; i < S.length - 1; i += 2)
+      for (const k of [-1, 1]) {
+        if ((i * 5 + k) % 3 === 0) continue;
+        const p = S[i],
+          d = 2.25 + ((i * 7) % 5) * 0.12;
+        piedra(p.x + p.tz * d * k, p.z - p.tx * d * k, 0.28 + ((i * 13 + k) % 6) * 0.07);
+      }
+}
+
+// ───── puente del tren ─────
+/** Caballete de madera: pilotes con riostras cada cuatro metros, vigas que siguen la curva, traviesas y guardarraíles. */
+export function puenteTren(W) {
+  const S = RAIL.S,
+    i0 = S.findIndex((p, i) => p.br && !S[i - 1]?.br && Math.abs(p.z - 55) < 6),
+    B = [];
+  for (let i = i0 - 1; i < S.length; i++) {
+    B.push(S[i]);
+    if (i > i0 && !S[i].br) break;
+  }
+  const mad = tmat('wood', '#8a5f3c'),
+    osc = tmat('wood', '#6d4a30'),
+    pto = (p, u, h) => [p.x + p.tz * u, p.y + h, p.z - p.tx * u],
+    // viga recta entre dos puntos
+    viga = (a, b, w, h, m) => {
+      const A = new V3(...a),
+        D = new V3(...b).sub(A),
+        L = D.length(),
+        o = new THREE.Mesh(new THREE.BoxGeometry(w, h, L + 0.04), m);
+      o.position.copy(A).addScaledVector(D, 0.5);
+      o.lookAt(new V3(...b));
+      o.castShadow = o.receiveShadow = true;
+      o.userData.apoyado = true;
+      W.put(o);
+    };
+  // largueros bajo los carriles y guardarraíl en las puntas de las traviesas
+  for (let i = 0; i < B.length - 1; i++) {
+    for (const u of [-0.95, -0.6, 0.6, 0.95]) viga(pto(B[i], u, -0.2), pto(B[i + 1], u, -0.2), 0.24, 0.44, mad);
+    for (const u of [-1.42, 1.42]) viga(pto(B[i], u, 0.2), pto(B[i + 1], u, 0.2), 0.16, 0.14, osc);
+  }
+  // traviesas largas, cada medio metro
+  for (let i = 0; i < B.length - 1; i++)
+    for (const t of [0, 0.5]) {
+      const a = B[i],
+        b = B[i + 1],
+        p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, tx: a.tx, tz: a.tz };
+      viga(pto(p, -1.6, 0.08), pto(p, 1.6, 0.08), 0.24, 0.13, osc);
+    }
+  // caballetes
+  let antes = null;
+  for (let i = 3; i < B.length - 2; i += 4) {
+    const p = B[i],
+      suelo = Math.min(...[-2.2, 0, 2.2].map(u => land(p.x + p.tz * u, p.z - p.tx * u))),
+      h = p.y - suelo + 0.7;
+    viga(pto(p, -1.75, -0.57), pto(p, 1.75, -0.57), 0.34, 0.3, mad);
+    const pie = u => u * (1 + 0.2 * h * 0.3);
+    for (const u of [-1.35, -0.45, 0.45, 1.35]) viga(pto(p, u, -0.7), pto(p, Math.abs(u) > 1 ? pie(u) : u, -h), 0.25, 0.25, mad);
+    if (h > 2.2) {
+      const a = 1.4,
+        b = 1.35 * (1 + 0.06 * (h - 1));
+      viga(pto(p, -a, -0.85), pto(p, b, -h + 0.95), 0.08, 0.2, osc);
+      viga(pto(p, a, -0.85), pto(p, -b, -h + 0.95), 0.08, 0.2, osc);
+    }
+    // durmientes a lo largo, de caballete a caballete
+    if (antes && h > 2.4 && antes.h > 2.4)
+      for (const u of [-1.5, 1.5]) viga(pto(antes, u, -1.45), pto(p, u, -1.45), 0.1, 0.18, osc);
+    antes = Object.assign(Object.create(p), { h });
+  }
+  // estribos de piedra
+  for (const [p, k] of [
+    [B[0], 1],
+    [B.at(-1), -1],
+  ]) {
+    const g = group(
+      box(4.2, 3.6, 1.3, tmat('stone', '#a39d92'), 0, -3.9, k * 0.5),
+      box(4.5, 0.18, 1.5, tmat('stone', '#8f897e'), 0, -0.5, k * 0.5),
+    );
+    g.position.set(p.x, p.y, p.z);
+    g.rotation.y = Math.atan2(p.tx, p.tz);
+    W.put(g);
+  }
 }
 
 // ───── sendero y refugio ─────
+/** El sendero es la propia ladera, pisada (red.js). Aquí van las marcas blancas y verdes de sendero local, los hitos y las piedras sueltas. */
 export function sendero(W) {
   const S = ROADS.find(r => r.id === 'refugio').S,
-    n = S.length;
-  const poste = (x, z, h = 1) => {
-    const o = cyl(0.055, 0.07, h + 0.4, C.wood, 0, -0.4, 0, 7);
-    const g = group(o);
+    n = S.length,
+    lado = (k, d, alto) =>
+      [1, -1].map(e => [S[k].x + S[k].tz * d * e, S[k].z - S[k].tx * d * e]).sort((a, b) => (land(...b) - land(...a)) * alto)[0],
+    verde = col('#2f8a4e', 0.7);
+  for (let k = 9; k < n - 10; k += 24) {
+    const [x, z] = lado(k, 1.5, 1);
+    if (nearestRoad(x, z).d < 1.25) continue;
+    const g = group(
+      cyl(0.07, 0.085, 1.5, C.wood, 0, -0.45, 0, 10),
+      cyl(0.076, 0.076, 0.1, C.white, 0, 0.84, 0, 12),
+      cyl(0.076, 0.076, 0.1, verde, 0, 0.73, 0, 12),
+    );
     g.position.set(x, land(x, z), z);
     W.put(g);
-    return [x, land(x, z) + h * 0.86, z];
-  };
-  // cuerda por el lado del barranco
-  for (let k = 0, A = null; k < n - 6; k += 4) {
-    const p = S[k],
-      l = land(p.x + p.tz * 3.2, p.z - p.tx * 3.2),
-      r = land(p.x - p.tz * 3.2, p.z + p.tx * 3.2),
-      e = l < r ? 1 : -1;
-    if (p.y - Math.min(l, r) < 1.1 || k < 12) {
-      A = null;
-      continue;
-    }
-    const x = p.x + p.tz * 1.5 * e,
-      z = p.z - p.tx * 1.5 * e;
-    if (nearestRoad(x, z).d < 1.3) {
-      A = null;
-      continue;
-    }
-    const B = poste(x, z);
-    if (A && Math.hypot(A[0] - B[0], A[2] - B[2]) < 6)
-      W.put(
-        tube([A, [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 - 0.16, (A[2] + B[2]) / 2], B], 0.018, col('#d8c9a4', 0.95), 8),
-        A[0],
-        A[2],
-      );
-    A = B;
+    W.cir(x, z, 0.12);
   }
-  // traviesas en lo más empinado
-  for (let k = 10; k < n - 8; k++) {
-    const p = S[k];
-    if (Math.abs(S[k + 1].y - p.y) < 0.16 || k % 2) continue;
-    const o = box(1.9, 0.12, 0.16, C.wood, 0, 0, 0);
-    o.position.set(p.x, p.y + 0.05, p.z);
-    o.rotation.y = Math.atan2(p.tx, p.tz);
+  const piedra = (x, z, e, i, f) => {
+    const o = new THREE.Mesh(new THREE.DodecahedronGeometry(e, 1), C.stone);
+    o.scale.set(1.2, f, 0.9);
+    o.rotation.y = i * 1.7;
+    o.position.set(
+      x,
+      Math.min(land(x + e * 0.6, z), land(x - e * 0.6, z), land(x, z + e * 0.6), land(x, z - e * 0.6)) + e * f * 0.3,
+      z,
+    );
+    o.castShadow = o.receiveShadow = true;
+    o.userData.apoyado = true;
     W.put(o);
+  };
+  // piedras: medio enterradas en la huella donde aprieta la cuesta, y sueltas por el borde
+  for (let k = 5; k < n - 5; k++) {
+    const p = S[k],
+      cuesta = Math.abs(S[k + 1].y - S[k - 1].y) / 2,
+      u = Math.sin(k * 12.9) * 0.75;
+    if (cuesta > 0.12 && k % 2 === 0) piedra(p.x + p.tz * u, p.z - p.tx * u, 0.17 + 0.1 * Math.abs(Math.sin(k * 3.3)), k, 0.3);
+    if (k % 3 === 0) {
+      const e = k % 2 ? 1 : -1,
+        d = 1.1 + 0.5 * Math.abs(Math.sin(k * 5.1));
+      piedra(p.x + p.tz * d * e, p.z - p.tx * d * e, 0.1 + 0.16 * Math.abs(Math.sin(k * 7.7)), k, 0.65);
+    }
   }
   // hitos de piedra en las curvas
   for (const k of [Math.round(n * 0.44), Math.round(n * 0.64), Math.round(n * 0.83)]) {
-    const p = S[k],
-      l = [1, -1].map(e => [p.x + p.tz * 2.1 * e, p.z - p.tx * 2.1 * e]).sort((a, b) => land(...b) - land(...a))[0];
+    const l = lado(k, 2.1, 1);
     const g = group(
       [0.36, 0.3, 0.24, 0.17, 0.1].map((r, i) => {
         const o = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), C.stone);
@@ -561,7 +662,8 @@ export function sendero(W) {
         return o;
       }),
     );
-    g.position.set(l[0], land(l[0], l[1]), l[1]);
+    // asienta en lo más bajo de su hueco: en cuesta, medio metida en la ladera
+    g.position.set(l[0], Math.min(...[-0.35, 0, 0.35].flatMap(a => [-0.35, 0, 0.35].map(b => land(l[0] + a, l[1] + b)))), l[1]);
     W.put(g);
     W.cir(l[0], l[1], 0.4);
   }
@@ -727,37 +829,9 @@ export function barrizal(W) {
     S = r.S,
     n = S.length,
     P = i => S[((i % n) + n) % n];
-  // saltos: tierra apisonada, con su mesa y su recepción
+  // los saltos son el propio terreno (relieve); aquí, el canto pintado y las banderas del labio
   for (const q of RAMPS) {
-    const m = 10,
-      L = Math.ceil(q.n * 2.5),
-      c = P(q.i + Math.round(q.n / 2)),
-      o = rejilla(
-        m,
-        L,
-        (i, j) => {
-          const v = (j / L) * q.n,
-            k = Math.floor(v),
-            f = v - k,
-            a = P(q.i + k),
-            b = P(q.i + k + 1),
-            u = (i / m - 0.5) * 6.8,
-            tx = a.tx + (b.tx - a.tx) * f,
-            tz = a.tz + (b.tz - a.tz) * f,
-            e =
-              Math.abs(u) > 2.1
-                ? 1 - Math.min(1, (Math.abs(u) - 2.1) / 1.2) ** 2 * (3 - 2 * Math.min(1, (Math.abs(u) - 2.1) / 1.2))
-                : 1,
-            y = a.y + (b.y - a.y) * f,
-            h = perfil(q, v) * e;
-          return [a.x + (b.x - a.x) * f + tz * u, y + h + (e < 0.02 || h < 0.02 ? -0.12 : 0.085), a.z + (b.z - a.z) * f - tx * u];
-        },
-        tierra,
-      );
-    o.material.side = THREE.DoubleSide;
-    W.put(o, c.x, c.z);
     if (q.t < 0.6) continue;
-    // canto pintado y banderas en el labio
     const a = P(q.i + Math.round(q.a)),
       y = a.y + q.t;
     const lab = box(4.2, 0.05, 0.22, C.white, 0, 0, 0);
@@ -942,34 +1016,8 @@ export function barrizal(W) {
 }
 
 // ───── final de la calle del Roble ─────
-export function glorieta(W, strip) {
-  const n = 56,
-    aro = R =>
-      Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * tau;
-        return { x: FONDO.x + Math.cos(a) * R, z: FONDO.z + Math.sin(a) * R, y: FONDO.y, tx: -Math.sin(a), tz: Math.cos(a) };
-      }),
-    calle = ROADS.find(r => r.id === 'roble'),
-    p = calle.S.at(-1),
-    abre = q => {
-      // hueco por donde entra la calle
-      const dx = q.x - FONDO.x,
-        dz = q.z - FONDO.z,
-        f = -(dx * p.tx + dz * p.tz),
-        l = Math.abs(dx * p.tz - dz * p.tx);
-      return f > 0 && l < calle.w + 0.12;
-    },
-    d = new THREE.Mesh(new THREE.RingGeometry(1.7, FONDO.r, 56, 1), C.road);
-  d.rotation.x = -Math.PI / 2;
-  d.position.set(FONDO.x, FONDO.y + 0.052, FONDO.z);
-  d.receiveShadow = true;
-  W.put(d);
-  const S = aro(FONDO.r),
-    o = { closed: true, skip: (i, a, b) => abre(a) || abre(b) };
-  // tz * k apunta hacia fuera
-  strip(W, S, 0, 0.18, 0.13, C.curb, { ...o, da: -0.09 });
-  strip(W, S, 0.18, 1.5, 0.13, C.side, o);
-  strip(W, S, 1.5, 1.62, 0.13, C.side, { ...o, db: -0.9 });
+export function glorieta(W) {
+  const p = ROADS.find(r => r.id === 'roble').S.at(-1);
   // isleta con su roble, que para algo se llama así la calle
   const is = group(
     cyl(1.8, 1.86, 0.3, C.curb, 0, -0.1, 0, 36),

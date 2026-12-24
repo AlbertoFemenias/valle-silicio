@@ -305,8 +305,9 @@ export const ROADS = [
     for (let i = 0; i < 6; i++) q *= 1.14 / lakeD(LAKE.x + c * LAKE.rx * q, LAKE.z + s * LAKE.rz * q);
     P.push([LAKE.x + c * LAKE.rx * q, LAKE.z + s * LAKE.rz * q]);
   }
-  P.unshift([41.2, 65.8]);
-  P.push([104, 62], [95, 44], [91.5, 31]);
+  // sale de la calle del Muelle y acaba donde acaba el camino de la granja: es el mismo camino
+  P.unshift([45.5, 62.5]);
+  P.push([104, 62], [95, 44], [91, 30]);
   // del final del camino de la presa al refugio, en zigzag por la ladera
   ROADS.push({
     id: 'refugio',
@@ -316,8 +317,8 @@ export const ROADS = [
     kind: 'dirt',
     P: [
       [-53, -46],
-      [-47, -52],
-      [-40, -58],
+      [-46, -48.5],
+      [-38.5, -55],
       [-29, -63],
       [-12, -67.5],
       [-5, -73],
@@ -507,11 +508,11 @@ export function buildTerrain() {
         },
         [1e9],
       )[1];
-  const tie = (r, end, S) => {
+  const tie = (r, end, S, lar = 40) => {
     const n = r.S.length,
       p = r.S[end ? n - 1 : 0],
       y = near(S, p).y - p.y;
-    for (let k = 0; k < Math.min(40, n); k++) r.S[end ? n - 1 - k : k].y += y * (1 - sm(0, Math.min(40, n), k));
+    for (let k = 0; k < Math.min(lar, n); k++) r.S[end ? n - 1 - k : k].y += y * (1 - sm(0, Math.min(lar, n), k));
   };
   const R = k => ROADS.find(r => r.id === k);
   tie(R('ronda'), 0, main);
@@ -562,23 +563,32 @@ export function buildTerrain() {
   smooth(R('radio').S, 5);
   for (const k of ['ronda', 'roble', 'radio', 'presa', 'camping', 'granja']) tie(R(k), 0, main);
   tie(R('ronda'), 1, main);
+  tie(R('granja'), 1, R('lago').S, 16);
+  tie(R('lago'), 0, R('muelle').S, 14);
   {
     const S = R('refugio').S,
       a = near(R('presa').S, S[0]).y,
       n = S.length - 1;
+    // sube a su aire: se arrima al monte donde puede, en vez de ir como una rampa
     S.forEach((p, i) => {
-      p.y = lerp(a, CIMA.y, i / n);
+      const l = lerp(a, CIMA.y, i / n);
+      p.y = l + clamp(raw(p.x, p.z) - l, -2.2, 2.2) * 0.75 * sm(0, 10, i) * (1 - sm(n - 14, n - 4, i));
     });
-    smooth(S, 8);
+    smooth(S, 6);
+    const y0 = a - S[0].y,
+      y1 = CIMA.y - S[n].y;
+    S.forEach((p, i) => {
+      p.y += y0 * (1 - sm(0, 14, i)) + y1 * sm(n - 14, n, i);
+    });
   }
   stamp(RAIL.S, 3, 5, 4, 0.2, p => p.tun || p.br);
   for (const r of [...ROADS].reverse())
     stamp(
       r.S,
-      r.w + r.side + 1.6,
-      r.kind === 'town' ? 6 : 4.5,
+      r.id === 'refugio' ? 1.45 : r.w + r.side + 1.6,
+      r.id === 'refugio' ? 3.2 : r.kind === 'town' ? 6 : 4.5,
       r.kind === 'dirt' ? 3 : 1,
-      r.kind === 'dirt' ? 0.1 : 0.25,
+      r.kind === 'dirt' ? 0 : 0.25,
       p => p.br,
     );
   // la calle del Roble acaba en una glorieta para dar la vuelta
@@ -608,15 +618,29 @@ export function despeja() {
     return m;
   };
   const L = [
-    ...ROADS.map(r => [r.S, r.w + r.side + 0.5, p => p.br, r.w + r.side - 0.2]),
-    [RAIL.S, 2.7, p => p.tun || p.br, 0],
-  ].map(([S, core, no, up]) => [cerca(S, core + 4, no), core, up]);
-  for (const [m, core] of L)
+    // los caminos de tierra son el terreno mismo: ni se levantan ni se hunden
+    ...ROADS.map(r =>
+      r.kind === 'dirt'
+        ? [r.S, r.id === 'refugio' ? 1 : r.w + 0.4, p => p.br, 0, 0]
+        : [r.S, r.w + r.side + 0.5, p => p.br, r.w + r.side - 0.2, 0.12],
+    ),
+    [RAIL.S, 2.7, p => p.tun || p.br, 0, 0.12],
+  ].map(([S, core, no, up, q]) => [cerca(S, core + 4, no), core, up, q]);
+  for (const [m, core, , q] of L)
     for (const [k, [d, y]] of m) {
-      const t = y - 0.12 + Math.max(0, d - core) * 0.75;
+      const t = y - q + Math.max(0, d - core) * 0.75;
       if (H[k] > t) H[k] = t;
-      if (H2[k] > t + 0.05) H2[k] = t + 0.05;
+      if (H2[k] > t + (q ? 0.05 : 0)) H2[k] = t + (q ? 0.05 : 0);
     }
+  // y si una explanada se ha comido parte de un camino de tierra, se le devuelve su sitio
+  ROADS.forEach((r, i) => {
+    if (r.kind !== 'dirt') return;
+    const [m, core] = L[i];
+    for (const [k, [d, y]] of m) {
+      const t = y - Math.max(0, d - core) * 1.1;
+      if (K[k] !== 1 && K[k] !== 2 && K[k] !== 4 && H[k] < t) H[k] = H2[k] = t;
+    }
+  });
   const alto = new Map();
   for (const [m, , up] of L) for (const [k, [d, y]] of m) if (d < up) alto.set(k, Math.max(alto.get(k) ?? -99, y + 0.05));
   for (const [k, y] of alto) H2[k] = y;
@@ -658,7 +682,6 @@ function peraltes() {
       if (t > 0.25) K[k] = 3;
     }
     H[k] = H2[k] = h;
-    if (d < r.w - 0.2) H2[k] = p.y + 0.05;
   }
 }
 /** Hombros de la presa: la ladera sube hasta la coronación a los dos lados. */
@@ -709,31 +732,59 @@ function mirador() {
       if (H[k] > c) H[k] = H2[k] = c;
     }
 }
-/** Torrente que baja del deshielo al embalse, a saltos: un remanso, una caída, otro remanso. */
+/** Torrente que baja del deshielo al embalse en tres saltos: T, los tramos llanos; L, las cascadas (borde, pie y ancho). */
 export const ARROYO = {
   P: [
-    [-66, -129],
-    [-70, -121],
-    [-63, -114],
-    [-65, -107],
-    [-58, -101],
-    [-56, -95.5],
+    [-65, -129],
+    [-68, -122],
+    [-61.5, -116],
+    [-60, -109],
+    [-59, -104],
+    [-58, -98],
   ],
 };
 function arroyo() {
-  const S = (ARROYO.S = spline(ARROYO.P));
-  let y = 99;
-  S.forEach((p, i) => {
-    y = Math.min(y, i > S.length - 7 ? RES.y : raw(p.x, p.z) - 0.6);
-    p.y = Math.max(RES.y, y);
-  });
-  for (const p of S) {
-    const q = 5,
-      f = (p.y - RES.y) / q,
-      e = Math.floor(f);
-    p.y = RES.y + (e + sm(0.35, 0.95, f - e)) * q;
+  const S = (ARROYO.S = spline(ARROYO.P)),
+    // hasta dónde llega cada rellano, y a qué altura corre
+    R = [
+      [-109, 62, 0.16],
+      [-104, 46, 0.05],
+      [-99, 29.5, 0.05],
+    ],
+    agua = z => {
+      for (const [f, y, m] of R) if (z <= f) return y + (f - z) * m;
+      return RES.y;
+    },
+    ejeX = z => S.reduce((a, b) => (Math.abs(b.z - z) < Math.abs(a.z - z) ? b : a)).x;
+  for (const p of S) p.y = agua(p.z);
+  for (let z = -130; z <= -97; z++) {
+    const c = ejeX(Math.min(-98, z)),
+      y = agua(z);
+    for (let x = Math.floor(c - 15); x <= c + 15; x++) {
+      const d = Math.abs(x - c),
+        k = id(x - X0, z - Z0);
+      if (z < Z0 || K[k] === 5) continue;
+      // el lecho, la orilla, y a partir de ahí el monte tal como era, sin tapar ni quedar colgado
+      const o = Math.max(0, d - 2.4),
+        r = noise(x * 5, z * 5) * 1.4,
+        lo = z > -99 ? -99 : y + 0.4 - o * 2.6,
+        hi = y + 0.45 + o * (2.1 + r);
+      const h = d < 1.5 ? y - 0.75 : d < 2.4 ? lerp(y - 0.75, y + 0.45, (d - 1.5) / 0.9) : clamp(H[k], lo, hi);
+      if (z > -99 && H[k] < h) continue;
+      H[k] = H2[k] = h;
+    }
   }
-  cauce(S, 1, 2.3, 0.9, 1);
+  ARROYO.T = [];
+  let z0 = -130;
+  ARROYO.L = R.map(([f, y], i) => {
+    const T = S.filter(p => p.z > z0 && p.z < f - 0.2),
+      u = T.at(-1);
+    T.push({ ...u, x: ejeX(f + 0.5), z: f + 0.45, tx: 0, tz: 1 });
+    if (z0 > -130) T.unshift({ ...T[0], x: ejeX(z0), z: z0 + 0.3, tx: 0, tz: 1 });
+    ARROYO.T.push(T);
+    z0 = f + 0.9;
+    return { x: ejeX(f + 0.5), z: f, top: y, bot: agua(f + 1), w: 3.1 + i * 0.35 };
+  });
 }
 /** Bocas de túnel: el monte se echa encima de cada una, para que por arriba y por los lados sea tierra y no un decorado. */
 export const BOCAS = [];
@@ -788,6 +839,18 @@ const raw = (x, z, H1 = H) => {
 };
 export const land = raw;
 export const kindAt = (x, z) => K[id(clamp(Math.round(x - X0), 0, NX - 1), clamp(Math.round(z - Z0), 0, NZ - 1))];
+/** Terreno (h) y altura a la que se pisa (g) de un punto. */
+export const piso = (x, z, h, g) => {
+  const k = id(Math.round(x - X0), Math.round(z - Z0));
+  H[k] = h;
+  H2[k] = g;
+};
+/** El terreno como se ve: con los saltos del circuito, que son de la misma tierra. */
+export const relieve = (x, z) => {
+  let h = raw(x, z);
+  for (const q of RAMPS) h += salto(q, x, z);
+  return h;
+};
 export const setLand = (x, z, h) => {
   H[id(Math.round(x - X0), Math.round(z - Z0))] = h;
 };

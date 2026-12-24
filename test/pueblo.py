@@ -13,6 +13,8 @@ INUNDA = r'''async () => { const G = __cdw, W = G.world, m = W.me, L = W.life, S
   const llega = (x, z, r, y) => { for (let i = Math.floor((x - r) / S); i <= Math.ceil((x + r) / S); i++) for (let j = Math.floor((z - r) / S); j <= Math.ceil((z + r) / S); j++) { const v = Y.get(key(i, j)); if (v !== undefined && Math.hypot(i * S - x, j * S - z) <= r && (y === undefined || Math.abs(v + 1 - y) < 1.7)) return true; } return false; };
   const mal = []; for (const s of L.sp) if (!llega(s.x, s.z, 1.1, s.y)) mal.push('chispa ' + s.i); for (const c of L.cd) if (!llega(c.x, c.z, 1.25, c.y)) mal.push('cromo ' + c.i);
   for (const k in W.places) if (k !== 'gnomo' && !llega(W.places[k].pos.x, W.places[k].pos.z, W.places[k].r || 2)) mal.push('sitio ' + k);
+  // los caminos de tierra son terreno: que ninguna explanada los corte
+  for (const r of G.TR.ROADS) if (r.kind === 'dirt') r.S.forEach((p, i) => { const a = r.S[i - 1]; if (a && !p.br && !a.br && r.id !== 'barrizal' && Math.abs(suelo(p.x, p.z) - suelo(a.x, a.z)) > 0.75) mal.push('escalón en ' + r.id + ' ' + p.x.toFixed(0) + ',' + p.z.toFixed(0)); });
   return { mal, casillas: Y.size }; }'''
 
 async def main():

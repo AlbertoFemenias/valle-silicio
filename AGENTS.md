@@ -54,7 +54,8 @@ python3 test/foto.py 0.1 cafeteria   # fotos de misiones y sitios en fotos/, par
 | `src/terrain.js` · `src/town.js` · `src/map.js` | Relieve, edificios y sitios, mapa (es una foto del propio valle) |
 | `src/world.js` · `src/scenery.js` · `src/life.js` · `src/water.js` | Quien juega, cámara, paisaje, lo que se mueve y el agua |
 | `src/tienda.js` · `src/ui/tienda.js` | PcCumpunentes: artículos con su referencia de fabricante **real y comprobada**, y la web. Para encargar una pieza en una etapa: `panel: 'tienda'`, `pide: '<id>'` y `acc: ENCARGO` |
-| `src/obras.js` | Obras grandes: túneles, presa, torrente, sendero y refugio, El Barrizal, puente del lago, glorieta y casa del farero. Su relieve se prepara al final de `terrain.js` (`despeja`) |
+| `src/red.js` · `src/calles.js` | La red de calles como una sola pieza: distancia al borde (sin dibujo) y su malla. Los caminos de tierra no llevan malla: son el propio terreno, pintado en su material (`mascara`, `suelo`) |
+| `src/obras.js` | Obras grandes: túneles, presa, torrente, puente del tren, sendero y refugio, El Barrizal, puente del lago, glorieta y casa del farero. Su relieve se prepara al final de `terrain.js` (`despeja`) |
 | `src/posar.js` | Apoyar cosas en la cuesta (`inclina`, `cimiento`), formas de los árboles y sombra de contacto |
 | `src/build3d.js` · `src/models.js` · `src/bust.js` · `src/drawn.js` · `src/kit3d.js` | Casas, personas y vehículos, retratos, dibujos y piezas de modelado |
 | `src/fun.js` · `src/finds.js` · `src/guinos.js` | Carreras, pesca, logros, cosas escondidas y rincones |

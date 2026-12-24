@@ -1,6 +1,6 @@
 // Modelos con detalle: personas, coches, tren, animales y barcas. Cada pieza se funde en una sola malla con colores por vértice.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mat, lbox as rbox, cyl, sphere, ltorus as torus, tube, group, canvasTex, glow, M } from './kit3d.js';
 import { box, col, C, sign } from './build3d.js';
 import { face, P as WHO } from './bust.js';
@@ -24,7 +24,7 @@ const plain = (m, one) =>
   m.isMeshStandardMaterial &&
   !m.map &&
   !m.transparent &&
-  !m.vertexColors &&
+  (!m.vertexColors || (one && m.userData.pelo)) &&
   !m.userData.own &&
   !m.alphaTest &&
   (one || m.side === THREE.FrontSide) &&
@@ -41,6 +41,7 @@ export function fuse(root, one) {
     if (!o.isMesh || o.isInstancedMesh || o.userData.live || Array.isArray(o.material) || !plain(o.material, one)) return;
     for (let p = o; p && p !== root; p = p.parent) if (p.userData.live) return;
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    const pelo = o.material.userData.pelo && g.attributes.color.array;
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
     const n = g.attributes.position.count,
@@ -51,7 +52,7 @@ export function fuse(root, one) {
       a[i * 3 + 1] = c.g;
       a[i * 3 + 2] = c.b;
     }
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(pelo || a, 3));
     const m = one ? ONE : fm(o.material),
       k = m.uuid + (one ? '' : o.castShadow);
     (by.get(k) || by.set(k, { m, s: o.castShadow, l: [] }).get(k)).l.push(g);
@@ -1198,84 +1199,622 @@ export function wagon(c, n) {
 }
 
 // ───── animales y barcas ─────
+/** Cuerpo torneado a lo largo de z: secciones [z, y, medio ancho, medio alto] y color por punto. q < 1, más cuadrado. */
+function bulto(secs, c, seg = 30, lados = 22, q = 0.86, lona) {
+  const n = secs.length - 1,
+    en = t => {
+      const f = t * n,
+        i = Math.min(n - 1, Math.floor(f)),
+        u = f - i,
+        g = k => secs[Math.max(0, Math.min(n, k))];
+      return [0, 1, 2, 3].map(j => {
+        const [a, b, d, e] = [g(i - 1)[j], g(i)[j], g(i + 1)[j], g(i + 2)[j]];
+        return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u * u * u);
+      });
+    },
+    P = [],
+    K = [],
+    I = [],
+    uv = [],
+    co = new THREE.Color(),
+    cu = v => Math.sign(v) * Math.pow(Math.abs(v), q);
+  for (let i = 0; i <= seg; i++) {
+    const [z, y, rx, ry] = en(i / seg);
+    for (let j = 0; j <= lados; j++) {
+      const a = (j / lados) * tau,
+        x = cu(Math.cos(a)) * Math.max(0, rx),
+        Y = y + cu(Math.sin(a)) * Math.max(0, ry);
+      P.push(x, Y, z);
+      uv.push(j / lados, i / seg);
+      co.set(lona ? '#ffffff' : c(x, Y, z));
+      K.push(co.r, co.g, co.b);
+      if (i < seg && j < lados) {
+        const k = i * (lados + 1) + j;
+        I.push(k, k + 1, k + lados + 1, k + 1, k + lados + 2, k + lados + 1);
+      }
+    }
+  }
+  const o = pelaje(P, K, I, lados + 1);
+  if (!lona) return o;
+  // capa pintada en una lona: el dibujo sale nítido sin gastar más triángulos
+  const N = lona,
+    D = new Uint8ClampedArray(N * N * 4);
+  for (let i = 0; i < N; i++) {
+    const [z, y, rx, ry] = en((i + 0.5) / N);
+    for (let j = 0; j < N; j++) {
+      const a = ((j + 0.5) / N) * tau;
+      co.set(c(cu(Math.cos(a)) * rx, y + cu(Math.sin(a)) * ry, z)).getRGB(RGB, THREE.SRGBColorSpace);
+      D.set([RGB.r * 255, RGB.g * 255, RGB.b * 255, 255], ((N - 1 - i) * N + j) * 4);
+    }
+  }
+  o.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  o.material = new THREE.MeshStandardMaterial({
+    map: canvasTex(N, N, x => x.putImageData(new ImageData(D, N, N), 0, 0)),
+    roughness: 0.9,
+    side: THREE.DoubleSide,
+  });
+  return o;
+}
+const RGB = {};
+function pelaje(P, K, I, fila) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  if (fila) {
+    // la costura: la misma normal en los dos bordes
+    const N = g.attributes.normal,
+      v = new THREE.Vector3(),
+      w = new THREE.Vector3();
+    for (let i = 0; i < N.count; i += fila) {
+      v.fromBufferAttribute(N, i)
+        .add(w.fromBufferAttribute(N, i + fila - 1))
+        .normalize();
+      for (const k of [i, i + fila - 1]) N.setXYZ(k, v.x, v.y, v.z);
+    }
+  }
+  const o = new THREE.Mesh(g, LANA);
+  o.castShadow = o.receiveShadow = true;
+  return o;
+}
+const LANA = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.9,
+  side: THREE.DoubleSide,
+  userData: { pelo: true },
+});
+const giro = (g, x, y, z) => {
+  g.position.set(x, y, z);
+  return g;
+};
+/** Pone patas, cabeza y rabo a andar, a pastar o a mirar. g.paso(t, v: 0 quieto a 1 andando, come: 0 a 1). */
+function anda(g, { patas, cuello, testa, rabo, gira, cabeza }) {
+  for (const q of [...patas, testa, rabo]) fuse(q, true);
+  // el cuello se funde sin llevarse la cabeza
+  testa.removeFromParent();
+  fuse(cuello, true);
+  cuello.add(testa);
+  g.paso = (t, v, come) => {
+    patas.forEach((p, i) => (p.rotation.x = Math.sin(t * 5.5 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.42 * v));
+    cuello.rotation.x = gira * come + Math.sin(t * 5.5) * 0.04 * v;
+    testa.rotation.x = cabeza[0] + (cabeza[1] - cabeza[0]) * come + (come > 0.9 ? Math.sin(t * 3.1) * 0.07 : 0);
+    cuello.rotation.y = (1 - come) * Math.sin(t * 0.37) * 0.3 * (1 - v);
+    rabo.rotation.z = Math.sin(t * 1.7) * 0.22 * (0.4 + 0.6 * Math.max(0, Math.sin(t * 0.31)));
+  };
+  g.paso(0, 0, 0);
+  return g;
+}
+/** Vaca berrenda: en negro las pares y en colorado las otras, cada una con sus manchas. */
 export const cow = i => {
-  const w = mat('#f4efe4', 0.9),
-    b = mat(i % 2 ? '#2a2622' : '#7a4a2e', 0.9),
-    p = mat('#e6a596', 0.8),
-    h = mat('#d9cbaa', 0.6),
-    g = group(rbox(0.74, 0.72, 1.45, w, 0, 0.62, 0, 0.28));
-  g.add(
+  const cl = '#f3ede0',
+    os = i % 2 ? '#8a4b28' : '#2b2725',
+    ro = '#dfa091',
+    w = mat(cl, 0.9),
+    b = mat(os, 0.9),
+    p = mat(ro, 0.8),
+    h = mat('#d8c9a6', 0.55),
+    pez = mat('#3b332d', 0.7),
+    s = i * 2.7 + 0.6,
+    tono = (x, y, z) =>
+      Math.sin(x * 4.1 + s) * Math.sin(y * 3.7 + s * 1.7 + x) +
+      Math.sin(z * 4.6 + s * 2.3 + x * 1.5) * 0.95 +
+      0.3 * Math.sin(z * 11 + x * 7 + s) -
+      0.18,
+    mancha = (x, y, z) => tono(x, y, z) > 0,
+    // el borde se funde en un par de dedos: así la mancha sale redonda y no a escalones
+    C0 = new THREE.Color(cl),
+    C1 = new THREE.Color(os),
+    pinta = (x, y, z) => new THREE.Color().lerpColors(C0, C1, Math.min(1, Math.max(0, tono(x, y, z) / 0.07 + 0.5)));
+  const lomo = bulto(
     [
-      [0.3, 1.05, 0.35, 0.28],
-      [-0.32, 0.95, -0.25, 0.32],
-      [0.1, 1.28, -0.4, 0.24],
-      [0.34, 0.85, -0.5, 0.2],
-      [-0.2, 1.22, 0.3, 0.2],
-    ].map(([x, y, z, r]) => {
-      const o = sphere(r, b, x, y, z, 10);
-      o.scale.set(0.55, 0.9, 1.15);
-      return o;
-    }),
-    at(cyl(0.2, 0.27, 0.45, w, 0, 0, 0, 12), 0, 1.18, 0.78, 0.9),
-    rbox(0.36, 0.42, 0.42, w, 0, 1.18, 1.0, 0.13),
-    rbox(0.3, 0.24, 0.24, p, 0, 1.16, 1.22, 0.1),
-    [-0.07, 0.07].map(x => sphere(0.026, mat('#8a4a42'), x, 1.3, 1.34, 6)),
+      [-0.8, 1.06, 0, 0],
+      [-0.79, 1.06, 0.13, 0.14],
+      [-0.7, 1.02, 0.27, 0.29],
+      [-0.5, 0.98, 0.335, 0.36],
+      [-0.2, 0.94, 0.375, 0.385],
+      [0.1, 0.93, 0.385, 0.395],
+      [0.36, 0.96, 0.34, 0.385],
+      [0.58, 1.0, 0.255, 0.335],
+      [0.7, 1.04, 0.16, 0.22],
+      [0.74, 1.06, 0, 0],
+    ],
+    pinta,
+    30,
+    32,
+    0.86,
+    256,
+  );
+  const cuerpo = group(
+    lomo,
+    // ubre
+    (() => {
+      const u = sphere(0.18, p, 0, 0.6, -0.32, 18);
+      u.scale.set(0.95, 0.72, 1.05);
+      return u;
+    })(),
+    [-1, 1].map(k => [-0.39, -0.25].map(z => cyl(0.02, 0.016, 0.07, p, k * 0.07, 0.43, z, 8))),
+  );
+  fuse(cuerpo, true);
+  const pata = (k, z, de) =>
+    giro(
+      group(
+        (() => {
+          // el muslo entra en el cuerpo, más ancho de lado que de frente
+          const o = cyl(de ? 0.125 : 0.16, 0.06, 0.5, w, 0, -0.4, 0, 20),
+            A = o.geometry.attributes.position;
+          for (let j = 0; j < A.count; j++) if (A.getY(j) > 0) A.setX(j, A.getX(j) * 0.45 - k * 0.03);
+          o.geometry.computeVertexNormals();
+          return o;
+        })(),
+        sphere(0.063, w, 0, -0.41, 0, 12),
+        cyl(0.055, 0.052, 0.27, w, 0, -0.66, 0, 12),
+        sphere(0.055, w, 0, -0.65, 0.004, 10),
+        cyl(0.06, 0.082, 0.1, pez, 0, -0.76, 0.012, 14),
+      ),
+      k * 0.185,
+      0.76,
+      z,
+    );
+  const patas = [pata(-1, 0.43, 1), pata(1, 0.43, 1), pata(-1, -0.53, 0), pata(1, -0.53, 0)];
+  const oreja = k => {
+    const o = sphere(0.1, b, 0, 0, 0, 12),
+      d = sphere(0.075, p, 0, 0.004, 0.022, 10);
+    o.scale.set(1.15, 0.55, 0.3);
+    d.scale.set(1.1, 0.45, 0.22);
+    // crotal amarillo, uno en cada oreja, como manda la ley
+    const g = group(o, d, rbox(0.055, 0.06, 0.012, mat('#f0c531', 0.6), k * 0.03, -0.075, 0.03, 0.01));
+    g.position.set(k * 0.225, 0.075, -0.05);
+    g.rotation.z = -k * 0.2;
+    return g;
+  };
+  const testa = group(
+    bulto(
+      [
+        [-0.15, 0.03, 0, 0],
+        [-0.14, 0.03, 0.09, 0.09],
+        [-0.06, 0.03, 0.145, 0.15],
+        [0.05, 0.015, 0.145, 0.15],
+        [0.17, -0.005, 0.112, 0.125],
+        [0.28, -0.02, 0.098, 0.1],
+        [0.37, -0.03, 0.118, 0.1],
+        [0.43, -0.03, 0.1, 0.082],
+        [0.455, -0.03, 0, 0],
+      ],
+      (x, y, z) => (z > 0.31 ? ro : Math.abs(x) < 0.035 + Math.max(0, z) * 0.16 && y > -0.02 ? cl : os),
+      30,
+      24,
+      0.86,
+      128,
+    ),
     [-1, 1].map(k => [
-      sphere(0.045, M.white, k * 0.165, 1.46, 1.12, 8),
-      sphere(0.03, M.black, k * 0.18, 1.46, 1.145, 8),
-      at(rbox(0.22, 0.05, 0.13, b, 0, 0, 0, 0.03), k * 0.28, 1.5, 0.92, 0, 0, -k * 0.3),
+      (() => {
+        const o = sphere(0.02, mat('#7c3f38', 0.6), k * 0.052, 0.005, 0.436, 8);
+        o.scale.set(1, 0.75, 0.6);
+        return o;
+      })(),
+      sphere(0.037, M.white, k * 0.118, 0.062, 0.05, 12),
+      sphere(0.031, mat('#1d1512', 0.25), k * 0.129, 0.062, 0.058, 12),
+      sphere(0.009, M.white, k * 0.153, 0.076, 0.07, 6),
+      // párpado con pestañas: mirada de sueño
+      (() => {
+        const o = sphere(0.043, b, k * 0.115, 0.074, 0.046, 12);
+        o.scale.set(1, 0.72, 1.05);
+        return o;
+      })(),
       tube(
         [
-          [k * 0.11, 1.58, 0.92],
-          [k * 0.19, 1.68, 0.94],
-          [k * 0.17, 1.78, 0.98],
+          [k * 0.075, 0.15, -0.06],
+          [k * 0.17, 0.185, -0.055],
+          [k * 0.215, 0.26, -0.03],
+          [k * 0.195, 0.325, 0.0],
         ],
-        0.028,
+        0.021,
         h,
-        5,
+        10,
       ),
-      [0.46, -0.46].map(z => [cyl(0.085, 0.07, 0.62, w, k * 0.23, 0.08, z, 9), cyl(0.08, 0.09, 0.1, b, k * 0.23, 0, z, 9)]),
+      sphere(0.022, pez, k * 0.195, 0.33, 0.0, 8),
+      oreja(k),
     ]),
-    rbox(0.16, 0.05, 0.12, b, 0, 1.56, 1.04, 0.02),
-    sphere(0.17, p, 0, 0.62, -0.38, 10),
+    // boca y flequillo
     tube(
       [
-        [0, 1.25, -0.7],
-        [0, 1.1, -0.86],
-        [0, 0.72, -0.86],
+        [-0.085, -0.075, 0.41],
+        [0, -0.082, 0.446],
+        [0.085, -0.075, 0.41],
+      ],
+      0.006,
+      mat('#a8635a', 0.8),
+      8,
+    ),
+    [-0.045, 0, 0.045].map((x, j) => {
+      const o = sphere(0.055, i % 2 ? mat('#6e3a1e', 0.95) : b, x, 0.165 - Math.abs(x) * 0.3, -0.005 + j * 0.008, 10);
+      o.scale.set(0.75, 0.6, 1.1);
+      return o;
+    }),
+  );
+  const cuello = group(
+    bulto(
+      [
+        [-0.22, -0.1, 0.17, 0.25],
+        [-0.02, -0.02, 0.165, 0.235],
+        [0.16, 0.07, 0.135, 0.185],
+        [0.32, 0.155, 0.115, 0.15],
+        [0.42, 0.2, 0.09, 0.11],
+      ],
+      (x, y, z) => new THREE.Color().lerpColors(C0, C1, Math.min(1, Math.max(0, (z - 0.17) / 0.09))),
+      24,
+      26,
+    ),
+  );
+  if (i === 0) {
+    // la que manda lleva el cencerro
+    const a = at(torus(0.172, 0.02, mat('#9a3a2c', 0.8)), 0, 0.075, 0.17, 1.12);
+    a.scale.set(0.86, 1.4, 1.34);
+    cuello.add(a, cyl(0.045, 0.07, 0.12, M.brass, 0, -0.21, 0.27, 14), sphere(0.02, M.black, 0, -0.215, 0.27, 8));
+  }
+  giro(testa, 0, 0.23, 0.4);
+  cuello.add(testa);
+  giro(cuello, 0, 1.08, 0.56);
+  const rabo = giro(
+    group(
+      tube(
+        [
+          [0, 0, 0.03],
+          [0, -0.02, -0.06],
+          [0, -0.22, -0.1],
+          [0, -0.52, -0.07],
+        ],
+        0.022,
+        mancha(0, 1.2, -0.75) ? b : w,
+        12,
+      ),
+      (() => {
+        const o = sphere(0.055, b, 0, -0.6, -0.066, 12);
+        o.scale.set(0.8, 1.9, 0.8);
+        return o;
+      })(),
+    ),
+    0,
+    1.22,
+    -0.76,
+  );
+  return anda(group(cuerpo, patas, cuello, rabo), { patas, cuello, testa, rabo, gira: 1.5, cabeza: [0.36, -0.14] });
+};
+const VELLON = Array.from({ length: 84 }, (_, i) => {
+  const y = 1 - (2 * (i + 0.5)) / 84,
+    r = Math.sqrt(1 - y * y),
+    a = i * 2.39996 + Math.sin(i * 12.9) * 0.5;
+  return new THREE.Vector3(Math.cos(a) * r, y + Math.sin(i * 7.3) * 0.07, Math.sin(a) * r).normalize();
+});
+/** Vellón: una bola con rizos de lana, los huecos más oscuros. */
+function vellon(rx, ry, rz, n, claro, hondo) {
+  const g = mergeVertices(new THREE.IcosahedronGeometry(1, n).deleteAttribute('normal').deleteAttribute('uv')),
+    a = g.attributes.position,
+    v = new THREE.Vector3(),
+    P = [],
+    K = [],
+    c1 = new THREE.Color(claro),
+    c0 = new THREE.Color(hondo),
+    q = new THREE.Color();
+  for (let i = 0; i < a.count; i++) {
+    v.fromBufferAttribute(a, i).normalize();
+    let b = 9;
+    for (const p of VELLON) b = Math.min(b, p.distanceToSquared(v));
+    const e = Math.sqrt(Math.max(0, 1 - b / 0.052)),
+      R = 0.9 + 0.14 * e;
+    P.push(v.x * rx * R, v.y * ry * R, v.z * rz * R);
+    q.lerpColors(c0, c1, Math.min(1, 0.15 + e * 1.1));
+    K.push(q.r, q.g, q.b);
+  }
+  return pelaje(P, K, [...g.index.array]);
+}
+/** Oveja con su vellón. Una de cada cuatro sale de cara negra. */
+export const sheep = (i = 0) => {
+  const negra = i % 4 === 1,
+    ca = negra ? '#35302d' : '#eadfcb',
+    k = mat(ca, 0.9),
+    lana = negra ? ['#efe7d8', '#a89c88'] : ['#faf5ea', '#b9ad98'],
+    pez = mat('#2f2926', 0.7),
+    ros = mat(negra ? '#54403c' : '#dba79a', 0.85),
+    cuerpo = group(giro(vellon(0.35, 0.34, 0.52, 18, ...lana), 0, 0.65, -0.02));
+  fuse(cuerpo, true);
+  const pata = (s, z) =>
+    giro(
+      group(
+        cyl(0.062, 0.036, 0.34, k, 0, -0.24, 0, 10),
+        sphere(0.038, k, 0, -0.24, 0, 8),
+        cyl(0.032, 0.032, 0.14, k, 0, -0.36, 0, 10),
+        cyl(0.034, 0.045, 0.06, pez, 0, -0.42, 0.006, 10),
+      ),
+      s * 0.14,
+      0.42,
+      z,
+    );
+  const patas = [pata(-1, 0.25), pata(1, 0.25), pata(-1, -0.29), pata(1, -0.29)];
+  const testa = group(
+    bulto(
+      [
+        [-0.12, 0.01, 0, 0],
+        [-0.1, 0.01, 0.07, 0.08],
+        [-0.02, 0.01, 0.098, 0.108],
+        [0.08, 0, 0.085, 0.095],
+        [0.18, -0.022, 0.06, 0.07],
+        [0.245, -0.035, 0.052, 0.052],
+        [0.27, -0.038, 0, 0],
+      ],
+      () => ca,
+      30,
+      22,
+      0.95,
+    ),
+    giro(vellon(0.105, 0.085, 0.105, 7, ...lana), 0, 0.09, -0.045),
+    [-1, 1].map(s => [
+      (() => {
+        const o = sphere(0.075, k, s * 0.145, 0.03, -0.03, 12),
+          d = sphere(0.05, ros, s * 0.15, 0.027, -0.012, 10);
+        o.scale.set(1.15, 0.42, 0.6);
+        d.scale.set(1.1, 0.3, 0.45);
+        o.rotation.z = d.rotation.z = -s * 0.35;
+        return [o, d];
+      })(),
+      sphere(0.024, mat(negra ? '#e8d9a8' : '#fffaf0', 0.4), s * 0.076, 0.035, 0.055, 10),
+      sphere(0.018, mat('#1b1512', 0.25), s * 0.087, 0.035, 0.062, 10),
+      sphere(0.006, M.white, s * 0.1, 0.043, 0.07, 5),
+      sphere(0.009, pez, s * 0.02, -0.02, 0.262, 6),
+    ]),
+    (() => {
+      const o = sphere(0.03, ros, 0, -0.018, 0.25, 10);
+      o.scale.set(1.1, 0.7, 0.7);
+      return o;
+    })(),
+  );
+  const cuello = group(
+    (() => {
+      const o = vellon(0.15, 0.15, 0.23, 9, ...lana);
+      o.position.set(0, 0.03, 0.05);
+      o.rotation.x = -0.6;
+      return o;
+    })(),
+  );
+  giro(testa, 0, 0.16, 0.2);
+  cuello.add(testa);
+  giro(cuello, 0, 0.72, 0.38);
+  const rabo = giro(group(giro(vellon(0.05, 0.11, 0.05, 5, ...lana), 0, -0.07, 0)), 0, 0.74, -0.5);
+  return anda(group(cuerpo, patas, cuello, rabo), { patas, cuello, testa, rabo, gira: 1.55, cabeza: [0.22, -0.35] });
+};
+/** Tractor de los de toda la vida: capó estrecho, ruedas de tacos, asiento de chapa y arco de seguridad. */
+export function tractor() {
+  const az = mat('#2f6fa8', 0.42),
+    azo = mat('#24557f', 0.5),
+    cr = mat('#efe3c6', 0.5),
+    ne = mat('#23262b', 0.92),
+    hi = mat('#4a4f57', 0.55),
+    ac = mat('#a9b0b8', 0.35),
+    g = new THREE.Group();
+  // rueda tumbada sobre x: cubierta torneada, tacos en espiga, llanta y buje
+  const rueda = (R, w, lado, n) => {
+    const r = R * 0.62,
+      h = w / 2,
+      perfil = [
+        [r, -h * 0.82],
+        [R * 0.8, -h],
+        [R * 0.92, -h * 0.86],
+        [R * 0.95, 0],
+        [R * 0.92, h * 0.86],
+        [R * 0.8, h],
+        [r, h * 0.82],
+      ],
+      cub = new THREE.Mesh(
+        new THREE.LatheGeometry(
+          perfil.map(p => new THREE.Vector2(...p)),
+          40,
+        ),
+        mat('#23262b', 0.92),
+      ),
+      disco = new THREE.Mesh(
+        new THREE.LatheGeometry(
+          [
+            [0, h * 0.35],
+            [R * 0.2, h * 0.35],
+            [R * 0.26, h * 0.1],
+            [r * 0.82, h * 0.2],
+            [r * 0.9, h * 0.62],
+            [r * 1.03, h * 0.84],
+            [r * 1.03, -h * 0.84],
+            [r * 0.9, -h * 0.6],
+            [0, -h * 0.3],
+          ].map(p => new THREE.Vector2(...p)),
+          32,
+        ),
+        cr,
+      );
+    cub.material.side = disco.material.side = THREE.DoubleSide;
+    const q = group(cub, disco, cyl(R * 0.1, R * 0.12, h * 0.5, hi, 0, h * 0.3, 0, 14));
+    for (let i = 0; i < 6; i++)
+      q.add(
+        cyl(R * 0.028, R * 0.028, 0.03, hi, Math.cos((i * tau) / 6) * R * 0.17, h * 0.34, Math.sin((i * tau) / 6) * R * 0.17, 8),
+      );
+    if (n)
+      for (let i = 0; i < n; i++)
+        for (const s of [-1, 1]) {
+          const a = ((i + (s > 0 ? 0.5 : 0)) / n) * tau,
+            t = rbox(R * 0.085, h * 1.12, R * 0.1, ne, 0, -h * 0.56, 0, 0.012),
+            e = group(t);
+          t.rotation.x = s * 0.62;
+          t.position.set(0, 0, 0);
+          e.position.set(Math.cos(a) * R * 0.955, s * h * 0.45, Math.sin(a) * R * 0.955);
+          e.rotation.y = -a;
+          q.add(e);
+        }
+    q.rotation.z = lado > 0 ? -Math.PI / 2 : Math.PI / 2;
+    return group(q);
+  };
+  for (const k of [-1, 1]) {
+    g.add(at(rueda(0.74, 0.4, k, 15), k * 0.72, 0.74, -0.62), at(rueda(0.4, 0.22, k, 0), k * 0.56, 0.4, 1.08));
+    // aleta: media caña sobre la rueda de atrás
+    const s = new THREE.Shape();
+    s.absarc(0, 0, 0.88, 0.25, 2.75, false);
+    s.absarc(0, 0, 0.84, 2.75, 0.25, true);
+    const a = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: false, curveSegments: 22 }), az),
+      l = new THREE.Shape();
+    l.absarc(0, 0, 0.87, 0.25, 2.75, false);
+    const t = new THREE.Mesh(new THREE.ExtrudeGeometry(l, { depth: 0.03, bevelEnabled: false, curveSegments: 22 }), az);
+    for (const [o, x] of [
+      [a, k > 0 ? 0.5 : -0.92],
+      [t, k * 0.5 - 0.015],
+    ]) {
+      o.rotation.y = Math.PI / 2;
+      o.position.set(x, 0.74, -0.62);
+      o.castShadow = true;
+      const p = group(o);
+      g.add(p);
+    }
+    g.add(
+      cyl(0.07, 0.07, 0.06, mat('#d9402f', 0.4), k * 0.72, 1.36, -1.26, 12, 'z'),
+      // faros sobre orejetas
+      cyl(0.085, 0.07, 0.1, ac, k * 0.36, 1.02, 1.2, 18, 'z'),
+      cyl(0.072, 0.072, 0.012, mat('#fff3cf', 0.25), k * 0.36, 1.02, 1.257, 18, 'z'),
+      box(0.12, 0.04, 0.04, hi, k * 0.3, 1.0, 1.18),
+      // rejillas del capó, faldón y estribo
+      [0, 1, 2, 3, 4].map(i => box(0.012, 0.2, 0.05, ne, k * 0.281, 0.93, 0.42 + i * 0.1)),
+      box(0.3, 0.035, 0.42, hi, k * 0.4, 0.5, 0.1),
+      // brazos del enganche
+      tube(
+        [
+          [k * 0.2, 0.62, -1.02],
+          [k * 0.3, 0.45, -1.5],
+        ],
+        0.03,
+        hi,
+        2,
+      ),
+      tube(
+        [
+          [k * 0.18, 0.95, -1.05],
+          [k * 0.27, 0.5, -1.34],
+        ],
+        0.018,
+        ac,
+        2,
+      ),
+    );
+  }
+  const capo = side(
+    [
+      [0.1, 0.84],
+      [1.26, 0.8],
+      [1.34, 0.88],
+      [1.33, 1.16],
+      [1.22, 1.25],
+      [0.1, 1.33],
+    ],
+    0.52,
+    az,
+    0.05,
+  );
+  g.add(
+    capo,
+    // motor, caja de cambios y eje delantero
+    rbox(0.36, 0.42, 1.2, hi, 0, 0.5, 0.65, 0.05),
+    rbox(0.44, 0.5, 1.0, hi, 0, 0.5, -0.45, 0.08),
+    cyl(0.12, 0.12, 1.1, hi, 0, 0.74, -0.62, 14, 'x'),
+    box(0.95, 0.1, 0.12, hi, 0, 0.36, 1.08),
+    // calandra
+    rbox(0.4, 0.34, 0.04, cr, 0, 0.84, 1.35, 0.03),
+    [0, 1, 2, 3, 4, 5].map(i => box(0.32, 0.018, 0.05, ne, 0, 0.88 + i * 0.047, 1.352)),
+    // escape con su tapa y prefiltro del aire
+    cyl(0.035, 0.035, 0.75, ne, 0.15, 1.2, 0.85, 12),
+    cyl(0.06, 0.06, 0.3, ne, 0.15, 1.36, 0.85, 14),
+    at(cyl(0.042, 0.042, 0.012, ac, 0, 0, 0, 12), 0.15, 1.97, 0.83, -0.5),
+    cyl(0.03, 0.03, 0.2, hi, -0.14, 1.24, 0.62, 10),
+    cyl(0.075, 0.075, 0.1, ac, -0.14, 1.42, 0.62, 16),
+    // salpicadero, volante, palancas
+    rbox(0.44, 0.3, 0.1, azo, 0, 1.12, 0.06, 0.03),
+    [-0.11, 0.02, 0.13].map((x, i) =>
+      at(cyl(0.045 - i * 0.006, 0.045 - i * 0.006, 0.012, cr, 0, 0, 0, 14), x, 1.33, 0.006, Math.PI / 2),
+    ),
+    tube(
+      [
+        [0, 1.2, 0.05],
+        [0, 1.46, -0.16],
+      ],
+      0.022,
+      ne,
+      2,
+    ),
+    at(torus(0.185, 0.018, ne), 0, 1.47, -0.17, Math.PI / 2 - 0.68),
+    [0, 1, 2].map(i =>
+      at(cyl(0.01, 0.01, 0.18, ac, 0, 0, 0, 6), 0, 1.47, -0.17, Math.PI / 2 - 0.68, 0, 0).rotateZ((i * tau) / 3),
+    ),
+    tube(
+      [
+        [0.16, 0.98, -0.1],
+        [0.2, 1.25, -0.2],
+      ],
+      0.012,
+      ac,
+      2,
+    ),
+    sphere(0.03, mat('#c7362c', 0.4), 0.2, 1.26, -0.2, 10),
+    box(0.9, 0.04, 0.55, hi, 0, 0.92, -0.18),
+    // asiento de chapa sobre ballesta
+    tube(
+      [
+        [0, 0.95, -0.35],
+        [0, 1.02, -0.62],
+        [0, 1.12, -0.55],
       ],
       0.025,
-      w,
-      6,
+      hi,
+      8,
     ),
-    sphere(0.06, b, 0, 0.68, -0.86, 8),
-    at(torus(0.2, 0.025, M.red), 0, 1.16, 0.86, 1.2),
-    at(cyl(0.05, 0.07, 0.1, M.brass, 0, 0, 0, 8), 0, 0.96, 1.0),
+    rbox(0.42, 0.06, 0.36, ne, 0, 1.12, -0.55, 0.03),
+    at(rbox(0.42, 0.24, 0.05, ne, 0, 0, 0, 0.03), 0, 1.26, -0.74, -0.18),
+    // arco de seguridad
+    tube(
+      [
+        [-0.46, 0.8, -0.9],
+        [-0.46, 1.6, -0.92],
+        [-0.43, 2.02, -0.93],
+        [-0.33, 2.12, -0.93],
+        [0.33, 2.12, -0.93],
+        [0.43, 2.02, -0.93],
+        [0.46, 1.6, -0.92],
+        [0.46, 0.8, -0.9],
+      ],
+      0.035,
+      ne,
+      40,
+    ),
+    // barra de tiro y luz giratoria
+    box(0.12, 0.05, 0.5, hi, 0, 0.4, -1.2),
+    cyl(0.02, 0.02, 0.12, ac, 0, 0.4, -1.4, 8),
+    cyl(0.05, 0.055, 0.03, ne, 0.2, 2.15, -0.93, 14),
+    cyl(0.04, 0.045, 0.09, mat('#f09a2a', 0.3), 0.2, 2.18, -0.93, 14),
   );
-  return fuse(g);
-};
-export const sheep = () => {
-  const w = mat('#f6f1e6', 0.95),
-    k = mat('#3a332e', 0.9),
-    g = new THREE.Group();
-  for (let i = 0; i < 26; i++) {
-    const a = i * 2.4,
-      y = 1 - (2 * (i + 0.5)) / 26,
-      r = Math.sqrt(1 - y * y);
-    g.add(sphere(0.19, w, Math.cos(a) * r * 0.29, 0.66 + y * 0.25, Math.sin(a) * r * 0.42, 7));
-  }
-  g.add(
-    rbox(0.22, 0.26, 0.34, k, 0, 0.68, 0.62, 0.1),
-    sphere(0.15, w, 0, 0.98, 0.52, 8),
-    [-1, 1].map(s => [
-      at(rbox(0.16, 0.05, 0.09, k, 0, 0, 0, 0.02), s * 0.18, 0.88, 0.58, 0, 0, -s * 0.4),
-      sphere(0.032, M.white, s * 0.09, 0.86, 0.77, 7),
-      sphere(0.018, M.black, s * 0.092, 0.86, 0.797, 6),
-      [0.22, -0.24].map(z => cyl(0.045, 0.04, 0.42, k, s * 0.16, 0, z, 7)),
-    ]),
-  );
-  return fuse(g);
-};
+  return fuse(g, true);
+}
 export const duck = (male, kid) => {
   const b = mat(kid ? '#f2d45e' : male ? '#8d7f70' : '#a5835c', 0.85),
     h = mat(kid ? '#f2d45e' : male ? '#1f6b45' : '#8a6a48', 0.5),
@@ -1519,13 +2058,14 @@ export function gato() {
     muslo = sphere(0.155, pelo, -0.17, 0.13, 0.13, 20),
     rabo = gordo(
       [
-        [-0.27, 0.07, 0.2],
-        [-0.13, 0.06, 0.33],
-        [0.08, 0.055, 0.37],
-        [0.25, 0.06, 0.31],
-        [0.34, 0.075, 0.19],
+        // sigue la curva de la grupa y se recoge hasta las patas
+        [-0.19, 0.12, 0.17],
+        [-0.07, 0.09, 0.265],
+        [0.05, 0.062, 0.305],
+        [0.16, 0.05, 0.285],
+        [0.25, 0.05, 0.215],
       ],
-      t => (t > 0.94 ? 0.052 * Math.sqrt(Math.max(0.02, (1 - t) / 0.06)) : 0.052),
+      t => (0.046 + 0.05 * Math.pow(1 - t, 3)) * (t > 0.92 ? Math.sqrt(Math.max(0.02, (1 - t) / 0.08)) : 1),
       t => (t > 0.86 ? w : Math.sin(t * 34) > 0.25 ? b : a),
       30,
       12,

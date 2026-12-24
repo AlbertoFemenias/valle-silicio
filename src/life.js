@@ -363,7 +363,7 @@ export class Life {
     this.cows = [];
     for (let i = 0; i < 8; i++) {
       const c = i < 4,
-        g = c ? MD.cow(i) : MD.sheep();
+        g = c ? MD.cow(i) : MD.sheep(i);
       g.traverse(o => {
         o.castShadow = true;
       });
@@ -434,9 +434,15 @@ export class Life {
       a.v = lerp(a.v, a.go && Math.hypot(m.x - a.x, m.z - a.z) > 1.8 ? 0.55 : 0, 0.05);
       a.x += Math.sin(a.a) * a.v * dt;
       a.z += Math.cos(a.a) * a.v * dt;
-      a.g.position.set(a.x, land(a.x, a.z) + Math.abs(Math.sin(t * 4)) * a.v * 0.05, a.z);
+      a.g.position.set(a.x, land(a.x, a.z) + Math.abs(Math.sin(t * 5.5)) * a.v * 0.03, a.z);
       a.g.rotation.y += wrap(a.a - a.g.rotation.y) * 0.04;
-      a.g.rotation.x = a.go ? 0 : 0.05 * Math.sin(t * 0.8 + a.a);
+      // parada, agacha la cabeza y pasta; de vez en cuando la levanta y mira
+      a.come = lerp(
+        a.come || 0,
+        a.go || a.v > 0.1 || Math.sin(t * 0.23 + a.r * 9 + this.cows.indexOf(a) * 1.9) > 0.55 ? 0 : 1,
+        0.035,
+      );
+      a.g.paso(t + this.cows.indexOf(a) * 1.7, Math.min(1, a.v / 0.5), a.come);
     }
     for (const d of this.ducks) {
       if (d.lead === d.i) {

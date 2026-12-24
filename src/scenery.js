@@ -3,7 +3,7 @@ import { PUEBLO, ROTULO } from './config.js';
 import * as THREE from 'three';
 import { bake } from './kit3d.js';
 import { box, rbox, cyl, sphere, torus, tube, group, canvasTex, glow, M, C, col, tmat, sign, gable, bench } from './build3d.js';
-import { swanBoat, rowboat, person, fuse } from './models.js';
+import { swanBoat, rowboat, person, fuse, tractor } from './models.js';
 import {
   X0,
   X1,
@@ -22,9 +22,12 @@ import {
   noise,
   nearestRoad,
   lakeD,
+  RAMPS,
+  relieve,
 } from './terrain.js';
+import { mallaCalles, suelo } from './calles.js';
 import { waters as W0 } from './water.js';
-import { pasarela, tuneles, presa, torrente, sendero, corte, barrizal, glorieta, farero } from './obras.js';
+import { puenteTren, pasarela, tuneles, presa, torrente, sendero, corte, barrizal, glorieta, farero } from './obras.js';
 import { roadSign, arrows, paper, showcase } from './drawn.js';
 import { SPOTS, FUN, BUILDINGS } from './town.js';
 import { clamp, lerp } from './util.js';
@@ -63,6 +66,7 @@ export function terrainMesh(W) {
       bed: new THREE.Color('#5d6a58'),
       lawn: new THREE.Color('#6d9150'),
     };
+  suelo(mt);
   const paint = (x, z, h, ny) => {
     const n = noise(x * 1.7 + 50, z * 1.7),
       k = kindAt(x, z);
@@ -74,7 +78,6 @@ export function terrainMesh(W) {
     }
     c.lerp(P.rock, clamp((0.8 - ny) / 0.16) * clamp((h - 1) / 2));
     c.lerp(P.snow, clamp((h - 27 - n * 6) / 5) * clamp((ny - 0.35) / 0.2));
-    if (k === 3) c.lerp(P.dirt, 0.55);
     if (k === 4) c.lerp(P.dirt, 0.4);
     if (k === 5) c.lerp(P.lawn, 0.6);
     return c;
@@ -85,7 +88,12 @@ export function terrainMesh(W) {
       const w = N,
         d = 50,
         far = (cx < -120 && (cz < -20 || cz > 40)) || (cx >= 120 && (cz < -40 || cz > 30)) || cz < -140,
-        s = far ? 2.5 : 1,
+        // más fino donde están los saltos del circuito
+        saltos = RAMPS.some(q =>
+          q.S.some((p, i) => i % 8 === 0 && p.x > cx - 2 && p.x < cx + N + 2 && p.z > cz - 2 && p.z < cz + 52),
+        ),
+        alto = saltos ? relieve : land,
+        s = far ? 2.5 : saltos ? 0.5 : 1,
         nx = w / s,
         nz = d / s,
         pos = [],
@@ -98,9 +106,9 @@ export function terrainMesh(W) {
           const sk = i < 0 || j < 0 || i > nx || j > nz,
             x = cx + clamp(i, 0, nx) * s,
             z = cz + clamp(j, 0, nz) * s,
-            h = land(x, z),
-            dx = land(x + 1, z) - land(x - 1, z),
-            dz = land(x, z + 1) - land(x, z - 1),
+            h = alto(x, z),
+            dx = alto(x + 1, z) - alto(x - 1, z),
+            dz = alto(x, z + 1) - alto(x, z - 1),
             l = Math.hypot(dx, 2, dz);
           pos.push(x, h - (sk ? 2 : 0), z);
           nor.push(-dx / l, 2 / l, -dz / l);
@@ -185,156 +193,8 @@ export function strip(W, S, a, b, dy, m, { skip, closed, da = 0, db = 0, y, live
     else W.put(o, S[s].x, S[s].z);
   }
 }
-/** Remate redondeado de un camino de tierra. k: hacia delante (1) o hacia atrás (−1). */
-function cap(W, p, k, w, dy, m) {
-  const pos = [],
-    q = (a, r) => {
-      const x = p.x + p.tz * Math.cos(a) * r + p.tx * k * Math.sin(a) * r,
-        z = p.z - p.tx * Math.cos(a) * r + p.tz * k * Math.sin(a) * r;
-      return [x, Math.max(r > w ? 0 : -99, land(x, z)) + (r > w ? -0.4 : dy), z];
-    },
-    n = 12,
-    R = [0, w * 0.5, w, w + 0.7];
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < 3; j++) {
-      const a = (i / n) * Math.PI,
-        b = ((i + 1) / n) * Math.PI,
-        A = q(a, R[j]),
-        B = q(b, R[j]),
-        C2 = q(a, R[j + 1]),
-        D = q(b, R[j + 1]);
-      pos.push(...A, ...C2, ...D, ...A, ...D, ...B);
-    }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
-  g.computeVertexNormals();
-  if (g.attributes.normal.getY(20) < 0) {
-    const P = g.attributes.position.array;
-    for (let i = 0; i < P.length; i += 9) for (let e = 0; e < 3; e++) [P[i + 3 + e], P[i + 6 + e]] = [P[i + 6 + e], P[i + 3 + e]];
-    g.computeVertexNormals();
-  }
-  const o = new THREE.Mesh(g, m);
-  o.receiveShadow = true;
-  W.put(o, p.x, p.z);
-}
-/** Curva con más puntos justo donde la acera empieza o acaba, para que el corte no quede a escalones. */
-const fino = (S, f) => {
-  const o = [];
-  S.forEach((p, i) => {
-    o.push(p);
-    const q = S[i + 1];
-    if (q && f(i, p) !== f(i + 1, q))
-      for (let t = 1; t < 6; t++) {
-        const u = t / 6,
-          L = k => p[k] + (q[k] - p[k]) * u;
-        o.push({ ...p, x: L('x'), y: L('y'), z: L('z'), tx: L('tx'), tz: L('tz') });
-      }
-  });
-  return o;
-};
-const roadD = (x, z, not) => {
-  let d = 9;
-  for (const r of ROADS)
-    if (r !== not && r.kind !== 'dirt')
-      for (const p of r.S) {
-        const q = Math.hypot(p.x - x, p.z - z) - r.w;
-        if (q < d) d = q;
-      }
-  return d;
-};
-export function roads(W) {
-  const lane = [0.075, 0.065, 0.055, 0.06, 0.05, 0.045];
-  ROADS.forEach((r, ri) => {
-    const S = r.S,
-      o = { closed: r.closed },
-      dy = lane[ri] ?? 0.05;
-    if (r.kind === 'dirt') {
-      const br = S.map(p => p.br || roadD(p.x, p.z, r) < 0.3);
-      if (!r.closed && r.id !== 'lago')
-        for (
-          let i = S.length - 1;
-          i > 0 && [-1, 0, 1].some(k => land(S[i].x + S[i].tz * k * r.w, S[i].z - S[i].tx * k * r.w) - S[i].y > 0.5);
-          i--
-        )
-          br[i] = true;
-      const D = { ...o, drape: true, skip: (i, p) => br[i] };
-      for (const [a, b] of [
-        [-1, -0.5],
-        [-0.5, 0],
-        [0, 0.5],
-        [0.5, 1],
-      ])
-        strip(W, S, a * r.w, b * r.w, 0.06, K.dirt, D);
-      if (!r.closed)
-        for (const [i, k] of [
-          [br.indexOf(false), -1],
-          [br.lastIndexOf(false), 1],
-        ])
-          if (
-            !S[i].br &&
-            roadD(S[i].x, S[i].z, r) > 1.2 &&
-            land(S[i].x + S[i].tx * k * r.w, S[i].z + S[i].tz * k * r.w) - S[i].y < 0.5
-          )
-            cap(W, S[i], k, r.w, 0.06, K.dirt);
-      for (const k of [-1, 1])
-        strip(W, S, k * r.w, k * (r.w + 0.3), 0.06, K.dirt, {
-          ...o,
-          db: -0.7,
-          skip: i => br[i] || br[i - 1] || br[i + 1] || br[i + 2] || br[i - 2],
-        });
-      const hu = { ...D, skip: (i, p) => br[i] || (!r.closed && (i < 2 || i > S.length - 4)) };
-      strip(W, S, -r.w * 0.55, -r.w * 0.3, 0.08, (W.mudM ||= col('#8f6c43', 1)), hu);
-      strip(W, S, r.w * 0.3, r.w * 0.55, 0.08, W.mudM, hu);
-      return;
-    }
-    strip(W, S, -r.w, r.w, dy, C.road, o);
-    if (r.w > 2.4)
-      strip(W, S, -0.07, 0.07, dy + 0.012, C.line, {
-        ...o,
-        skip: (i, p) => i % 5 > 1 || (r.id !== 'mayor' && roadD(p.x, p.z, r) < 0.6),
-      });
-    for (const k of [-1, 1]) {
-      const side = (i, p) =>
-        (r.from !== undefined && (p.x < r.from || p.x > r.to)) ||
-        !r.side ||
-        roadD(p.x + p.tz * k * (r.w + 0.6), p.z - p.tx * k * (r.w + 0.6), r) < 0.25;
-      const e = r.w + r.side,
-        F = fino(S, side);
-      strip(W, F, k * r.w, k * (r.w + 0.18), 0.13, C.curb, { ...o, skip: side, da: -0.09 });
-      strip(W, F, k * (r.w + 0.18), k * e, 0.13, C.side, { ...o, skip: side });
-      strip(W, F, k * e, k * (e + 0.12), 0.13, C.side, { ...o, db: -0.9, skip: side });
-      strip(W, S, k * r.w, k * (r.w + 0.55), dy, K.grav, {
-        ...o,
-        db: -0.03,
-        skip: (i, p) => !side(i, p) || roadD(p.x + p.tz * k * (r.w + 1), p.z - p.tx * k * (r.w + 1), r) < 0.3 || p.br,
-      });
-      strip(W, S, k * (r.w + 0.55), k * (r.w + 0.8), dy - 0.03, K.grav, {
-        ...o,
-        db: -0.7,
-        skip: (i, p) => !side(i, p) || roadD(p.x + p.tz * k * (r.w + 1), p.z - p.tx * k * (r.w + 1), r) < 0.3 || p.br,
-      });
-    }
-  });
-  // la calle de la estación acaba en una explanada que llega al andén
-  {
-    const p = ROADS.find(r => r.id === 'estacion').S.at(-1),
-      L = [];
-    for (let t = -0.02; t <= 6; t += 0.5) {
-      const x = p.x + p.tx * t,
-        z = p.z + p.tz * t;
-      L.push({ x, z, y: Math.max(land(x, z), t < 1 ? p.y : -9), tx: p.tx, tz: p.tz });
-    }
-    for (const [a, b] of [
-      [-3.8, -1.9],
-      [-1.9, 0],
-      [0, 1.9],
-      [1.9, 3.8],
-    ])
-      strip(W, L, a, b, 0.1, C.side, { drape: true });
-    for (const k of [-1, 1]) strip(W, L, k * 3.8, k * 4.3, 0.1, C.side, { db: -0.5 });
-  }
-}
+/** Calles de asfalto y aceras; los caminos de tierra van pintados en el terreno. */
+export const roads = W => mallaCalles(W, strip);
 
 /** Pasarela de madera por donde la senda del lago cruza el río. */
 export const waters = W => pasarela(W) || W0(W, strip);
@@ -347,7 +207,7 @@ export function rails(W) {
   const cross = (i, p) => {
     if (o.skip(i, p)) return true;
     const q = nearestRoad(p.x, p.z);
-    return q.d < q.r.w && Math.abs(q.p.tx * p.tx + q.p.tz * p.tz) < 0.8;
+    return q.d < q.r.w + q.r.side && Math.abs(q.p.tx * p.tx + q.p.tz * p.tz) < 0.8;
   };
   strip(W, S, -1.5, 1.5, 0.05, K.grav, { ...o, skip: (i, p) => cross(i, p) || p.br });
   for (const k of [-1, 1]) {
@@ -355,6 +215,24 @@ export function rails(W) {
     strip(W, S, k * 0.72 - 0.05, k * 0.72 + 0.05, 0.2, K.rail, o);
     strip(W, S, k * 0.72 - 0.05, k * 0.72 - 0.051, 0.2, K.rail, { ...o, db: -0.16 });
     strip(W, S, k * 0.72 + 0.05, k * 0.72 + 0.051, 0.2, K.rail, { ...o, db: -0.16 });
+  }
+  // en los pasos a nivel, tablones entre los carriles y por fuera
+  const liso = i => !(cross(i, S[i]) && !o.skip(i, S[i]) && cross((i + 1) % n, S[(i + 1) % n]));
+  for (const [a, b] of [
+    [-0.62, 0.62],
+    [-1.55, -0.82],
+    [0.82, 1.55],
+  ]) {
+    strip(W, S, a, b, 0.15, K.plank, { closed: true, skip: liso });
+    for (const [q, e] of [
+      [a, -0.12],
+      [b, 0.12],
+    ])
+      strip(W, S, Math.min(q, q + e), Math.max(q, q + e), 0.15, K.plank, {
+        closed: true,
+        skip: liso,
+        [e < 0 ? 'da' : 'db']: -0.2,
+      });
   }
   const T = [];
   S.forEach((p, i) => {
@@ -371,48 +249,7 @@ export function rails(W) {
   tm.receiveShadow = true;
   tm.layers.set(1);
   W.scene.add(tm);
-  S.forEach((p, i) => {
-    if (p.br && i % 4 === 0) {
-      const h = p.y - Math.min(land(p.x, p.z), land(p.x + p.tz * 1.4, p.z - p.tx * 1.4)) + 1,
-        g = group(
-          box(0.22, h, 0.22, C.wood, -1.2, -h, 0),
-          box(0.22, h, 0.22, C.wood, 1.2, -h, 0),
-          box(3.2, 0.22, 0.3, C.wood, 0, -0.2, 0),
-          h > 2
-            ? tube(
-                [
-                  [-1.2, -h, 0],
-                  [1.2, -0.3, 0],
-                ],
-                0.08,
-                C.wood,
-                1,
-              )
-            : null,
-          h > 2
-            ? tube(
-                [
-                  [1.2, -h, 0],
-                  [-1.2, -0.3, 0],
-                ],
-                0.08,
-                C.wood,
-                1,
-              )
-            : null,
-        );
-      g.position.set(p.x, p.y, p.z);
-      g.rotation.y = Math.atan2(p.tx, p.tz);
-      W.put(g);
-    }
-    if (p.br)
-      for (const k of [-1, 1])
-        W.put(Object.assign(box(0.12, 0.14, 1.1, C.wood, 0, 0, 0), {}), p.x, p.z).position.set(
-          p.x + p.tz * 1.5 * k,
-          p.y + 0.05,
-          p.z - p.tx * 1.5 * k,
-        );
-  });
+  puenteTren(W);
   W.portals = [];
 }
 // ───── sitios ─────
@@ -851,7 +688,7 @@ export function landmarks(W) {
       );
     }
     const v = person(who);
-    v.position.set(0.15, 0.46, -0.35); // de pie en una tarima: se le ve de cintura para arriba
+    v.position.set(0.15, 0.74, -0.35); // de pie en una tarima: se le ve de cintura para arriba
     v.limbs.A.rotation.x = -0.9;
     v.limbs.B.rotation.x = -0.7;
     g.add(v);
@@ -1220,21 +1057,9 @@ export function landmarks(W) {
       }
     }
     W.pen = F;
-    const tr = group(
-      rbox(1, 0.8, 1.7, K.teal, 0, 0.7, 0.6, 0.1),
-      rbox(1.2, 1.3, 1, K.teal, 0, 0.6, -0.7, 0.1),
-      box(1.4, 0.1, 1.2, C.dark, 0, 1.95, -0.7),
-      [-1, 1].map(k =>
-        group(
-          cyl(0.75, 0.75, 0.4, C.dark, k * 0.8, 0.75, -0.8, 16, 'x'),
-          cyl(0.4, 0.4, 0.28, C.dark, k * 0.6, 0.4, 1, 14, 'x'),
-          cyl(0.3, 0.3, 0.42, K.yel, k * 0.81, 0.75, -0.8, 12, 'x'),
-        ),
-      ),
-      cyl(0.06, 0.06, 0.8, C.dark, 0.25, 1.5, 0.9, 8),
-    );
-    inclina(at(tr, 95.4, 14.6, 2.6), 1.1, 0.8);
-    cir(95.4, 14.6, 1.3);
+    const tr = tractor();
+    inclina(at(tr, 95.2, 17.6, -1.75), 1.1, 0.8);
+    cir(95.2, 17.6, 1.4);
   }
   // letras de la colina y dibujo en el trigo
   {
@@ -1446,7 +1271,7 @@ export function landmarks(W) {
     W.box(-95, -47.5, 0.7, 1.2, 2.2, ground(-95, -47.5) + 2.5);
   }
   barrizal(W);
-  glorieta(W, strip);
+  glorieta(W);
   // fútbol
   {
     const y = ground(-24, 67.8);
@@ -1668,7 +1493,8 @@ export function landmarks(W) {
   sg('pato', 'muelle', 7, 1, 'con crías');
   sg('pato', 'lago', 60, 1);
   sg('vaca', 'granja', 8, 1);
-  sg('tren', 'lago', road('lago').S.length - 28, -1);
+  sg('tren', 'lago', idx('lago', 95, 43.5) - 18, 1);
+  sg('tren', 'granja', road('granja').S.length - 3, 1);
   sg('v22', 'ronda', 40, 1);
   const Y = (x, z, a, b) => Math.atan2(a - x, b - z),
     post = (x, z, L) => {

@@ -138,7 +138,7 @@ export function waters(W, strip) {
   // el torrente del deshielo: la misma agua, más estrecha y sin fundido al final
   const tm = rm.clone();
   Object.assign(tm.uniforms, u, { en: { value: 1e6 } });
-  strip(W, ARROYO.S, -2.7, 2.7, 0.05, tm, { live: true });
+  for (const S of ARROYO.T) strip(W, S, -2.1, 2.1, 0.02, tm, { live: true });
 }
 export function fall(W, x, z, w, top, bot, sale = 1.7, giro = 0) {
   const H = top - bot + 0.6,

@@ -15,7 +15,7 @@ const NV = { value: 0 };
 function nevar(m, suelo) {
   if (m.userData.nevado) return;
   m.userData.nevado = 1;
-  const antes = m.userData.hueco ? m.onBeforeCompile : null;
+  const antes = m.userData.hueco || suelo ? m.onBeforeCompile : null;
   m.onBeforeCompile = s => {
     antes?.(s);
     s.uniforms.nv = NV;
