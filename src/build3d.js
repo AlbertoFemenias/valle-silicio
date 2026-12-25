@@ -14,6 +14,9 @@ export const cm = new Map(),
     if (!cm.has(k)) cm.set(k, mat(c, r, m));
     return cm.get(k);
   };
+/** Marcas para world.js: lo que se pisa (un porche, un escalón) y lo que corta el paso (una jardinera, unas cajas). */
+export const pisa = o => ((o.userData.pisa = true), o),
+  corta = o => ((o.userData.corta = true), o);
 /** Caja sencilla (12 triángulos) con las UV a escala real, para que las texturas no se estiren. */
 export function box(w, h, d, m, x = 0, y = 0, z = 0, k = 0) {
   const g = new THREE.BoxGeometry(w, h, d);
@@ -216,7 +219,7 @@ export const door = (c, x, z, h = 2.0, w = 1.05) =>
     box(w, h, 0.16, col(c, 0.6), x, 0, z),
     box(w * 0.62, h * 0.42, 0.18, col('#1a2230', 0.2), x, h * 0.48, z),
     sphere(0.05, M.brass, x + w * 0.36, h * 0.45, z + 0.12, 8),
-    box(w + 0.7, 0.1, 0.8, C.stone, x, 0, z + 0.4),
+    pisa(box(w + 0.7, 0.1, 0.8, C.stone, x, 0, z + 0.4)),
   );
 /** Toldo a rayas. */
 export function awning(w, c, y, z, dep = 1.3) {
@@ -256,7 +259,7 @@ export function gable(w, d, h, m, y, wall, over = 0.45) {
 }
 export const planter = (x, z) =>
   group(
-    box(1, 0.38, 0.45, C.wood, x, 0, z),
+    corta(box(1, 0.38, 0.45, C.wood, x, 0, z)),
     box(0.9, 0.02, 0.36, col('#5b4030', 1), x, 0.375, z),
     [-0.32, -0.02, 0.3].map((i, k) => {
       const o = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), k % 2 ? C.leaf2 : C.leaf);
@@ -362,12 +365,12 @@ export function building(b, W, W2 = W) {
     add(gable(w * (b.two ? 0.94 : 1), d * (b.two ? 0.9 : 1), 2.2, tmat('shingle', b.roof), top, wall));
     g.children.at(-1).position.z = -d / 2;
     add(box(0.8, 2, 0.8, tmat('brick', '#9a5b48'), w * 0.28, top + 0.6, -d / 2 - 1, 0.5));
-    add(box(w, 0.28, 2, C.wood, 0, 0, 1), box(w + 0.3, 0.14, 2.3, tmat('shingle', b.roof), 0, 2.75, 1.05));
+    add(pisa(box(w, 0.28, 2, C.wood, 0, 0, 1)), box(w + 0.3, 0.14, 2.3, tmat('shingle', b.roof), 0, 2.75, 1.05));
     for (const x of [-w / 2 + 0.2, -w / 6, w / 6, w / 2 - 0.2]) add(box(0.16, 2.5, 0.16, C.trim, x, 0.28, 1.85));
     add(
       box(w * 0.34, 0.07, 0.07, C.trim, -w / 3 + 0.05, 1.05, 1.85),
       box(w * 0.34, 0.07, 0.07, C.trim, w / 3 - 0.05, 1.05, 1.85),
-      box(1.6, 0.14, 0.6, C.stone, 0, 0, 2.25),
+      pisa(box(1.6, 0.14, 0.6, C.stone, 0, 0, 2.25)),
     );
     const dr = door(b.messy ? '#7a4a30' : '#a83c32', 0, F);
     dr.position.y = 0.28;
@@ -394,7 +397,7 @@ export function building(b, W, W2 = W) {
           col('#e2712a'),
           26,
         ),
-        box(1.2, 0.7, 0.8, C.wood, w / 2 + 1.2, 0, 1),
+        corta(box(1.2, 0.7, 0.8, C.wood, w / 2 + 1.2, 0, 1)),
       );
     }
     // la valla, el buzón y la entrada siguen la cuesta
@@ -511,7 +514,7 @@ export function building(b, W, W2 = W) {
   }
   if (b.kind === 'bank') {
     for (const x of [-3, -1.2, 1.2, 3]) add(cyl(0.3, 0.34, 3.9, C.white, x, 0.3, 0.9, 14));
-    add(box(w, 0.3, 1.9, C.stone, 0, 0, 0.8), box(w, 0.7, 1.7, C.trim, 0, 4.2, 0.8), door('#5a3a28', 0, F, 2.6, 1.4));
+    add(pisa(box(w, 0.3, 1.9, C.stone, 0, 0, 0.8)), box(w, 0.7, 1.7, C.trim, 0, 4.2, 0.8), door('#5a3a28', 0, F, 2.6, 1.4));
     add(windowBox(W, 1, 1.8, -2.1, 1.1, F), windowBox(W, 1, 1.8, 2.1, 1.1, F));
     S(b.sign, 3, 0.55, 4.55, 1.68);
   }
@@ -595,7 +598,7 @@ export function building(b, W, W2 = W) {
     for (const x of [-4, 4]) add(cyl(0.16, 0.16, 4.5, C.white, x, 0, 4.6, 10));
     for (const x of [-2, 2]) {
       add(
-        box(1.6, 0.16, 2.2, C.stone, x, 0, 4.6),
+        pisa(box(1.6, 0.16, 2.2, C.stone, x, 0, 4.6)),
         rbox(0.85, 1.7, 0.6, col('#c7362c', 0.4), x, 0.16, 4.6, 0.12),
         box(0.6, 0.4, 0.64, C.white, x, 1.2, 4.6),
         sphere(0.32, C.white, x, 2.15, 4.6, 14),
@@ -634,9 +637,9 @@ export function building(b, W, W2 = W) {
   if (b.id === 'amparo')
     // cajas de cartón y un monitor de tubo que espera turno
     add(
-      rbox(0.8, 0.62, 0.62, mat('#b98a56', 0.95), w / 2 - 0.75, 0, 0.85, 0.03),
+      corta(rbox(0.8, 0.62, 0.62, mat('#b98a56', 0.95), w / 2 - 0.75, 0, 0.85, 0.03)),
       rbox(0.6, 0.45, 0.5, mat('#c79a64', 0.95), w / 2 - 0.7, 0.62, 0.85, 0.03),
-      rbox(0.74, 0.62, 0.5, mat('#d9d0ba', 0.8), -w / 2 + 0.75, 0, 1, 0.06),
+      corta(rbox(0.74, 0.62, 0.5, mat('#d9d0ba', 0.8), -w / 2 + 0.75, 0, 1, 0.06)),
       rbox(0.46, 0.4, 0.4, mat('#cfc5ac', 0.8), -w / 2 + 0.75, 0.1, 0.62, 0.06),
       rbox(0.58, 0.44, 0.02, C.dark, -w / 2 + 0.75, 0.1, 1.25, 0.05),
     );

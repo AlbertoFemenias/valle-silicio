@@ -4,7 +4,7 @@ import { mat, lbox as rbox, cyl, sphere, ltorus as torus, tube, group, canvasTex
 import { box, col, C, sign, tmat } from './build3d.js';
 import { fuse, frog, person } from './models.js';
 import { paper, warn } from './drawn.js';
-import { ground, land, nearestRoad } from './terrain.js';
+import { ground, losa, land, nearestRoad } from './terrain.js';
 import { FUN, BUILDINGS } from './town.js';
 import { lerp, clamp } from './util.js';
 const tau = Math.PI * 2,
@@ -46,6 +46,7 @@ export class Guinos {
         box(2.4, 0.12, 2.2, dk, 0, 0.32, -0.1),
         rbox(2.4, 1.5, 2.2, dk, 0, 0.4, -0.1, 0.06),
       ); // carcasa
+    losa(x + 0.45 * Math.sin(r), z + 0.45 * Math.cos(r), r, 1.85, 1.75, y + 0.42);
     for (let i = 0; i < 9; i++)
       for (let j = 0; j < 4; j++)
         g.add(cyl(0.085, 0.085, 0.03, M.black, -1.0 + i * 0.13 + (j % 2) * 0.065, 1.7 - j * 0.12, 1.0, 6, 'z'));

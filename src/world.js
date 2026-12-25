@@ -8,6 +8,7 @@ import { smokeFx } from './kit3d.js';
 import {
   rbox,
   box,
+  pisa,
   cyl,
   sphere,
   torus,
@@ -30,7 +31,7 @@ import { TOMAS } from './tomas.js';
 import { fuse, person, idle, car, hero, gato, FOLKS } from './models.js';
 import { detalle, alcanza, gorroDe } from './gente.js';
 import { BUILDINGS, SPOTS, FUN, PLAZA, layout, routeTo } from './town.js';
-import { ROADS, BOCAS, ground, land, water, onDeck, nearestRoad, enSendero } from './terrain.js';
+import { ROADS, BOCAS, ground, losa, land, water, onDeck, nearestRoad, enSendero } from './terrain.js';
 import { terrainMesh, roads, waters, rails, landmarks, forest } from './scenery.js';
 import { Life } from './life.js';
 import { Guinos } from './guinos.js';
@@ -166,6 +167,20 @@ export class World {
     this.put = (o, x = o.position.x, z = o.position.z) => {
       const k = Math.floor((x + 200) / 54) + ',' + Math.floor((z + 200) / 54);
       if (!ch.has(k)) ch.set(k, new THREE.Group());
+      o.updateMatrixWorld(true);
+      o.traverse(q => {
+        if (!q.userData.pisa && !q.userData.corta) return;
+        // la medida sale de la propia pieza: caja de su geometría, girada como esté
+        q.geometry.computeBoundingBox();
+        const b = q.geometry.boundingBox,
+          e = q.matrixWorld.elements,
+          c = new V3((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2).applyMatrix4(q.matrixWorld),
+          yaw = Math.atan2(e[8], e[10]),
+          hw = (b.max.x - b.min.x) / 2,
+          hl = (b.max.z - b.min.z) / 2;
+        if (q.userData.pisa) losa(c.x, c.z, yaw, hw, hl, c.y);
+        else this.box(c.x, c.z, yaw, hw, hl, c.y);
+      });
       ch.get(k).add(o);
       if (window.__cdwtest) (this.puestos ||= []).push(audita(o, new Error().stack));
       return o;
@@ -361,18 +376,9 @@ export class World {
           put(q);
         };
         if (b.kind === 'gas') {
-          flat(new THREE.PlaneGeometry(15, 10.5), 0, 5.2, C.road);
-          {
-            const [x, z] = loc(b, 0, 5.2),
-              q = group(cimiento(15, 10.5, x, z, b.yaw, b.y - 0.045, 0, 0, C.curb));
-            q.position.set(x, b.y - 0.045, z);
-            q.rotation.y = b.yaw;
-            put(q);
-          }
           for (const k of [-1, 1]) flat(new THREE.PlaneGeometry(0.12, 4.4), k * 3.4, 4.6, C.line, 0.045);
         }
         if (b.kind === 'radio') {
-          flat(new THREE.CircleGeometry(6.4, 30), 1.2, 4.6, C.road);
           flat(new THREE.PlaneGeometry(b.w, 1.5), 0, 0.8, C.side, 0.05);
         }
       }
@@ -667,8 +673,8 @@ export class World {
     // atrezo de la calle
     const bz = id => BUILDINGS.find(b => b.id === id);
     for (const [c, b, lx, lz, r, kind, placa] of [
-      ['#b3443a', bz('taller'), -9, -1.9, 0, 'turismo', '8088'],
-      ['#5f8f6a', bz('taller'), -11.6, -2.1, 0.04, 'familiar', '1969'],
+      ['#b3443a', bz('taller'), -8.2, -2.7, 0, 'turismo', '8088'],
+      ['#5f8f6a', bz('taller'), -10.8, -2.9, 0.04, 'familiar', '1969'],
       ['#d9b45a', bz('gasolinera'), 0, 7.6, Math.PI / 2, 'turismo', '0386'],
       ['#4b6a8c', BUILDINGS.find(q => q.kind === 'station'), 9.8, -1.6, 0.4, 'camioneta', '1998'],
     ]) {
@@ -676,21 +682,21 @@ export class World {
       if (nearestRoad(x, z).d < nearestRoad(x, z).r.w + 1) continue;
       const coche = at(car(c, 0, 0, 0, { kind, placa }), x, z, b.yaw + r);
       // en los solares, encima de la losa; si no, apoyado en la cuesta
-      if (b.kind === 'station') inclina(coche, 1.5, 0.8);
+      if (b.kind !== 'garage') inclina(coche, 1.5, 0.8);
       else coche.position.y = b.y + 0.04;
       for (const s of [-1.1, 0, 1.1]) this.cir(x + Math.sin(b.yaw + r) * s, z + Math.cos(b.yaw + r) * s, 0.95);
     }
     // aparcamiento de zahorra al lado del taller, con sus rayas
     {
       const b = bz('taller'),
-        [x, z] = loc(b, -10.3, -2),
+        [x, z] = loc(b, -9.5, -2.75),
         g = group(
           (() => {
             const o = cimiento(6.2, 5.4, x, z, b.yaw, b.y, 0, 0, C.curb);
             o.position.y -= 0.05;
             return o;
           })(),
-          box(6, 0.06, 5.2, col('#a39a8b', 1), 0, -0.03, 0),
+          pisa(box(6, 0.06, 5.2, col('#a39a8b', 1), 0, -0.03, 0)),
           [-2.75, 0, 2.75].map(k => box(0.08, 0.01, 4.4, C.white, k, 0.031, 0)),
           [-1.35, 1.35].map(k => box(1.5, 0.12, 0.2, C.curb, k, 0.03, -2.25)),
         );
@@ -1233,6 +1239,8 @@ export class World {
       } else {
         m.gv = lerp(m.gv || 0, clamp(vs, -8, 8), 0.5);
         m.y = Math.abs(fall) < 0.02 ? g : lerp(m.y, g, 1 - Math.exp(-dt * 26));
+        // cuesta arriba y deprisa, que las ruedas no vayan por dentro del suelo (un escalón sí se sube poco a poco)
+        if (fall < 0 && fall > -0.3) m.y = Math.max(m.y, g - 0.02);
         if (m.y < g - 0.25) m.y = g - 0.25;
       }
       if (on && (K.has(' ') || this.jump) && !m.air) {
@@ -1448,7 +1456,8 @@ export class World {
         if (Math.abs(I) > N || Math.abs(J) > N || de[k(I, J)] >= 0) continue;
         const x = m.x + I * P,
           z = m.z + J * P;
-        if (!this.can(x, z, y) || !this.hueco(x, z, y, R)) continue;
+        // para salir de donde está arrimado, sin exigir holgura
+        if (!this.can(x, z, y) || !this.hueco(x, z, y, Math.max(Math.abs(I), Math.abs(J)) < 4 ? R - 0.15 : R)) continue;
         de[k(I, J)] = k(i, j);
         cola.push([I, J, ground(x, z, y + 0.7)]);
       }

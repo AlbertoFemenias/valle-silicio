@@ -303,7 +303,11 @@ export const ROADS = [
       s = Math.sin(a);
     let q = 1;
     for (let i = 0; i < 6; i++) q *= 1.14 / lakeD(LAKE.x + c * LAKE.rx * q, LAKE.z + s * LAKE.rz * q);
-    P.push([LAKE.x + c * LAKE.rx * q, LAKE.z + s * LAKE.rz * q]);
+    const x = LAKE.x + c * LAKE.rx * q,
+      z = LAKE.z + s * LAKE.rz * q,
+      // junto al campo de fútbol se arrima a la orilla, para no pisar la esquina
+      m = 1.5 * Math.exp(-(((x + 15) / 6) ** 2) - ((z - 73) / 7) ** 2);
+    P.push([x + m, z + m]);
   }
   // sale de la calle del Muelle y acaba donde acaba el camino de la granja: es el mismo camino
   P.unshift([45.5, 62.5]);
@@ -377,7 +381,8 @@ export const DECKS = [
   [46, 82, 4.2, 15, 0, 1.5],
   [34, 90, 9, 8, 0, 1.5],
   [4, 78, 1.5, 11, 0, 0.9],
-  [74, 104.5, 1.4, 5, 0.9, 0.8],
+  // el de la isla llega hasta donde la arena está a su altura
+  [74.55, 104.94, 1.4, 5.7, 0.9, 0.8],
 ];
 
 /** Glorieta del final de la calle del Roble. */
@@ -872,7 +877,29 @@ const raw = (x, z, H1 = H) => {
     k = id(a, b);
   return lerp(lerp(H[k], H[k + 1], u), lerp(H[k + NX], H[k + NX + 1], u), v);
 };
-export const land = raw;
+/** El suelo tal como se dibuja: cada casilla son dos triángulos, partidos por la misma diagonal que en la malla (scenery.js). Así se pisa justo lo que se ve. */
+const tri = (x, z, H1 = H) => {
+  const i = clamp(x - X0, 0, NX - 1.001),
+    j = clamp(z - Z0, 0, NZ - 1.001),
+    a = Math.floor(i),
+    b = Math.floor(j),
+    u = i - a,
+    v = j - b,
+    k = id(a, b),
+    p = H1[k],
+    q = H1[k + 1],
+    r = H1[k + NX],
+    s = H1[k + NX + 1];
+  if (Math.abs(q - r) <= Math.abs(p - s))
+    return u + v <= 1 ? p + (q - p) * u + (r - p) * v : s + (r - s) * (1 - u) + (q - s) * (1 - v);
+  return u >= v ? p + (q - p) * u + (s - q) * v : p + (s - r) * u + (r - p) * v;
+};
+export const land = tri;
+/** Lo pavimentado se pisa a la altura exacta de su malla. La cuenta la pone red.js cuando la red está hecha. */
+let firme = null;
+export const ponFirme = f => {
+  firme = f;
+};
 export const kindAt = (x, z) => K[id(clamp(Math.round(x - X0), 0, NX - 1), clamp(Math.round(z - Z0), 0, NZ - 1))];
 /** Terreno (h) y altura a la que se pisa (g) de un punto. */
 export const piso = (x, z, h, g, tipo) => {
@@ -883,7 +910,7 @@ export const piso = (x, z, h, g, tipo) => {
 };
 /** El terreno como se ve: con los saltos del circuito, que son de la misma tierra. */
 export const relieve = (x, z) => {
-  let h = raw(x, z);
+  let h = tri(x, z);
   for (const q of RAMPS) h += salto(q, x, z);
   return h;
 };
@@ -914,10 +941,24 @@ function salto(q, x, z) {
   return perfil(q, v) * (1 - sm(2.1, 3.3, u));
 }
 
+/** Losas: porches, escalones y tarimas que se pisan. Las apunta el dibujo (world.js) con la medida exacta de cada pieza. */
+const LOSAS = new Map();
+export const losa = (x, z, yaw, hw, hl, top) => {
+  const s = Math.sin(yaw),
+    c = Math.cos(yaw),
+    R = Math.hypot(hw, hl),
+    L = [x, z, s, c, hw, hl, top];
+  for (let i = Math.floor((x - R) / 4); i <= (x + R) / 4; i++)
+    for (let j = Math.floor((z - R) / 4); j <= (z + R) / 4; j++) {
+      const k = i * 1000 + j;
+      LOSAS.has(k) ? LOSAS.get(k).push(L) : LOSAS.set(k, [L]);
+    }
+};
 /** Altura del suelo que se pisa: terreno, puentes, tarimas y rampas. */
 let BR;
 export function ground(x, z, y = 99) {
-  let h = raw(x, z, H2);
+  const f = firme && firme(x, z);
+  let h = f ?? tri(x, z, firme ? H : H2);
   if (!BR) {
     BR = [];
     const mete = (S, alto, w, vale) =>
@@ -928,16 +969,17 @@ export function ground(x, z, y = 99) {
         // en los extremos el tablero se acaba ahí: ni un palmo de escalón antes de llegar
         BR.push([p.x, p.z, p.y + alto, w, p.tx, p.tz, (b.y - a.y) / 2, vale(a) ? -9 : -0.5, vale(b) ? 9 : 0.5]);
       });
-    for (const r of ROADS) mete(r.S, 0.05, r.w + 0.7, p => p.br);
+    for (const r of ROADS) mete(r.S, r.kind === 'dirt' ? 0.03 : 0.05, r.kind === 'dirt' ? 1.85 : r.w + 0.7, p => p.br);
     // el puente de madera del tren, por encima de las traviesas
-    mete(RAIL.S, 0.14, 1.75, p => p.br && !p.tun);
+    mete(RAIL.S, 0.14, 1.6, p => p.br && !p.tun);
   }
   if (h < 1e9) {
     let b = null,
       bd = 1e9;
     for (const q of BR) {
       const d = Math.hypot(q[0] - x, q[1] - z);
-      if (d < q[3] && d < bd) {
+      // a lo ancho, lo que mide el tablero de verdad; a lo largo, hasta la muestra siguiente
+      if (d < q[3] + 0.6 && d < bd && Math.abs((x - q[0]) * q[5] - (z - q[1]) * q[4]) < q[3]) {
         bd = d;
         b = q;
       }
@@ -956,6 +998,8 @@ export function ground(x, z, y = 99) {
     if (Math.abs(u) < hw && Math.abs(v) < hl && t > h && y > t - 1) h = t;
   }
   for (const q of RAMPS) h += salto(q, x, z);
+  for (const [a, b, s, c, hw, hl, t] of LOSAS.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || [])
+    if (t > h && y > t - 1 && Math.abs((x - a) * c - (z - b) * s) < hw && Math.abs((x - a) * s + (z - b) * c) < hl) h = t;
   return h;
 }
 /** Agua en un punto: altura de la superficie o null. */

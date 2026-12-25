@@ -41,7 +41,9 @@ export function alisa(casas) {
         t = kindAt(x, z);
       if (x === X0 || x === X1 || z === Z0 || z === Z1) continue;
       // el arcén de las calles se asienta; la calzada, la acera y su borde, no
-      const L = cerca(x, z);
+      const L = cerca(x, z),
+        cc = calle(x, z, L);
+      if (cc.hay && Math.min(cc.a, cc.e) < 1.2) continue;
       let m = 0.8 - 0.5 * clamp((h - 16) / 10);
       if (t === 3) {
         // de los caminos de tierra, solo el borde, y sin mover el circuito

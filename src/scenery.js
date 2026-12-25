@@ -2,7 +2,26 @@
 import { PUEBLO, ROTULO } from './config.js';
 import * as THREE from 'three';
 import { bake } from './kit3d.js';
-import { box, rbox, cyl, sphere, torus, tube, group, canvasTex, glow, M, C, col, tmat, sign, gable, bench } from './build3d.js';
+import { calle } from './red.js';
+import {
+  box,
+  pisa,
+  rbox,
+  cyl,
+  sphere,
+  torus,
+  tube,
+  group,
+  canvasTex,
+  glow,
+  M,
+  C,
+  col,
+  tmat,
+  sign,
+  gable,
+  bench,
+} from './build3d.js';
 import { swanBoat, rowboat, person, fuse, tractor, silo } from './models.js';
 import {
   X0,
@@ -89,13 +108,12 @@ export function terrainMesh(W) {
     for (let cz = Z0; cz < Z1; cz += 50) {
       const w = N,
         d = 50,
-        far = (cx < -120 && (cz < -20 || cz > 40)) || (cx >= 120 && (cz < -40 || cz > 30)) || cz < -140,
         // más fino donde están los saltos del circuito
         saltos = RAMPS.some(q =>
           q.S.some((p, i) => i % 8 === 0 && p.x > cx - 2 && p.x < cx + N + 2 && p.z > cz - 2 && p.z < cz + 52),
         ),
         alto = saltos ? relieve : land,
-        s = far ? 2.5 : saltos ? 0.5 : 1,
+        s = saltos ? 0.5 : 1,
         nx = w / s,
         nz = d / s,
         pos = [],
@@ -196,7 +214,16 @@ export function strip(W, S, a, b, dy, m, { skip, closed, da = 0, db = 0, y, live
   }
 }
 /** Calles de asfalto y aceras; los caminos de tierra van pintados en el terreno. */
-export const roads = W => mallaCalles(W, strip);
+export const roads = W => {
+  const L = ROADS[0].S.filter(p => p.br),
+    a = L[0],
+    b = L.at(-1),
+    len = Math.hypot(b.x - a.x, b.z - a.z) + 1.2,
+    tx = (b.x - a.x) / (len - 1.2),
+    tz = (b.z - a.z) / (len - 1.2);
+  W.puente = { x: a.x - tx * 0.6, z: a.z - tz * 0.6, tx, tz, len, S: L };
+  mallaCalles(W, strip);
+};
 
 /** Pasarela de madera por donde la senda del lago cruza el río. */
 export const waters = W => pasarela(W) || W0(W, strip);
@@ -211,9 +238,13 @@ export function rails(W) {
     const q = nearestRoad(p.x, p.z);
     return q.d < q.r.w + q.r.side && Math.abs(q.p.tx * p.tx + q.p.tz * p.tz) < 0.8;
   };
-  strip(W, S, -1.5, 1.5, 0.05, K.grav, { ...o, skip: (i, p) => cross(i, p) || p.br });
+  // el balasto pasa también por debajo de los pasos a nivel y llega hasta los estribos del puente
+  const enPuente = (i, p, q) => o.skip(i, p) || (p.br && q.br);
+  strip(W, S, -1.5, 1.5, 0.05, K.grav, { ...o, skip: (i, p, q) => cross(i, p) || enPuente(i, p, q) });
+  strip(W, S, -1.5, 1.5, 0.0495, K.grav, { ...o, skip: (i, p, q) => !cross(i, p) || enPuente(i, p, q) });
   for (const k of [-1, 1]) {
-    strip(W, S, k * 1.5, k * 2.5, 0.05, K.grav, { ...o, db: -0.5, skip: (i, p) => cross(i, p) || p.br });
+    strip(W, S, k * 1.5, k * 2.5, 0.05, K.grav, { ...o, db: -0.5, skip: (i, p, q) => cross(i, p) || enPuente(i, p, q) });
+    strip(W, S, k * 1.5, k * 2.5, 0.0495, K.grav, { ...o, db: -0.5, skip: (i, p, q) => !cross(i, p) || enPuente(i, p, q) });
     strip(W, S, k * 0.72 - 0.05, k * 0.72 + 0.05, 0.2, K.rail, o);
     strip(W, S, k * 0.72 - 0.05, k * 0.72 - 0.051, 0.2, K.rail, { ...o, db: -0.16 });
     strip(W, S, k * 0.72 + 0.05, k * 0.72 + 0.051, 0.2, K.rail, { ...o, db: -0.16 });
@@ -593,7 +624,7 @@ export function landmarks(W) {
     }
     const rf = gable(len, 8.2, 2.3, tmat('shingle', '#5a5f68'), 4.7, red, 0.5);
     rf.rotation.y = Math.PI / 2;
-    g.add(rf, box(8.6, 0.5, len, C.wood, 0, -0.55, 0));
+    g.add(rf, box(8.6, 0.5, len, C.wood, 0, -0.95, 0));
     for (const k of [-1, 1]) {
       const s = sign('PUENTE VIEJO · 1896', 4.6, 0.62, '#fff1c9');
       s.position.set(0, 5.35, k * (len / 2 + 0.56));
@@ -606,15 +637,36 @@ export function landmarks(W) {
     put(g);
     W.bridge = { x, z, yaw, len, y };
     W.em.push({ x, y: y + 3.8, z, c: '#ffc27a', k: 14, g: 'c' });
-    strip(
-      W,
-      ROADS[0].S.filter(p => p.br),
-      -4,
-      4,
-      0.02,
-      K.plank,
-      {},
-    );
+    // tablones de lado a lado, a ras del asfalto en las dos bocas, y una pletina en cada junta
+    {
+      const { x: X, z: Z, tx, tz, len: D } = W.puente,
+        alto = t => {
+          const q = calle(X + tx * t, Z + tz * t);
+          return q.y + 0.05;
+        },
+        n = Math.floor(D / 0.32),
+        o = new THREE.InstancedMesh(new THREE.BoxGeometry(8.1, 0.12, D / n - 0.018), K.plank, n),
+        M = new THREE.Matrix4(),
+        q = new THREE.Quaternion(),
+        E = new THREE.Euler(0, 0, 0, 'YXZ'),
+        co = new THREE.Color();
+      for (let i = 0; i < n; i++) {
+        const t = ((i + 0.5) * D) / n;
+        E.set(-Math.atan2(alto(t + 0.3) - alto(t - 0.3), 0.6), Math.atan2(tx, tz), 0);
+        o.setMatrixAt(i, M.compose(new V3(X + tx * t, alto(t) - 0.06, Z + tz * t), q.setFromEuler(E), new V3(1, 1, 1)));
+        o.setColorAt(i, co.setScalar(0.72 + 0.26 * Math.abs(Math.sin(i * 12.9))));
+      }
+      o.receiveShadow = true;
+      o.computeBoundingSphere();
+      W.scene.add(o);
+      for (const t of [0, D]) {
+        const g = group(box(6.9, 0.05, 0.3, C.metal, 0, -0.035, 0));
+        g.position.set(X + tx * t, alto(t), Z + tz * t);
+        g.rotation.y = Math.atan2(tx, tz);
+        g.userData.apoyado = true;
+        put(g);
+      }
+    }
   }
   tuneles(W);
   // muelle, feria y embarcaderos
@@ -791,7 +843,11 @@ export function landmarks(W) {
       );
     // andén de madera con su escalón, y el puesto del taquillero
     at(
-      group(box(4, 0.3, 2, K.red, 0, 0, 0), box(4.02, 0.05, 2.02, C.wood, 0, 0.29, 0), box(2, 0.15, 0.4, C.wood, 0, 0, -1.2)),
+      group(
+        box(4, 0.3, 2, K.red, 0, 0, 0),
+        pisa(box(4.02, 0.05, 2.02, C.wood, 0, 0.29, 0)),
+        pisa(box(2, 0.15, 0.4, C.wood, 0, 0, -1.2)),
+      ),
       34,
       90.4,
       0,
@@ -1938,6 +1994,8 @@ export function forest(W) {
   const rn = rng(4242),
     ok = (x, z, m) => {
       if (kindAt(x, z) || (x > -98 && x < 6 && z > 50 && z < 80)) return false;
+      const pav = calle(x, z);
+      if (pav.hay && Math.min(pav.a, pav.e) < m) return false;
       const h = land(x, z);
       if (h < 1.2 || h > 34 || water(x, z) !== null) return false;
       if (Math.hypot(land(x + 1, z) - h, land(x, z + 1) - h) > 1.1) return false;

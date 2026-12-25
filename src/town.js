@@ -14,7 +14,7 @@ import {
   land,
   routeTo as route,
 } from './terrain.js';
-import { asienta } from './red.js';
+import { asienta, pavimenta, EXPLANADAS } from './red.js';
 import { alisa } from './alisa.js';
 export { ROADS, RAIL } from './terrain.js';
 CIMA.yaw = Math.atan2(0 - CIMA.x, 20 - CIMA.z);
@@ -473,9 +473,20 @@ export function layout() {
   }
   pad(CENTRAL.x, CENTRAL.z, 0, 4.6, 4.2, CENTRAL.y(), 3.5);
   pad(FARERO.x + Math.sin(FARERO.yaw) * 0.6, FARERO.z + Math.cos(FARERO.yaw) * 0.6, FARERO.yaw, 3, 3, FARERO.y(), 2.2);
+  // explanadas de asfalto: la de los surtidores y la de la radio
+  for (const b of BUILDINGS) {
+    const en = (u, v) => ({
+      x: b.x + u * Math.cos(b.yaw) + v * Math.sin(b.yaw),
+      z: b.z - u * Math.sin(b.yaw) + v * Math.cos(b.yaw),
+      y: b.y - 0.05,
+    });
+    if (b.kind === 'gas') EXPLANADAS.push({ ...en(0, 5.7), yaw: b.yaw, hw: 7.5, hl: 6 });
+    if (b.kind === 'radio') EXPLANADAS.push({ ...en(1.2, 4.6), r: 6.4 });
+  }
   despeja();
   asienta();
   alisa(BUILDINGS);
+  pavimenta();
   for (const o of [SPOTS, FUN]) for (const k in o) if (o[k].x !== undefined) o[k].y = ground(o[k].x, o[k].z);
 }
 const F = id => BUILDINGS.find(b => b.id === id) || SPOTS[id] || FUN[id];

@@ -1,6 +1,6 @@
 // Las obras del valle: túneles, presa, torrente, sendero y refugio, El Barrizal, la glorieta del Roble y la casa del farero.
 import * as THREE from 'three';
-import { box, rbox, cyl, sphere, torus, tube, group, canvasTex, M, C, col, tmat, sign, gable, bench } from './build3d.js';
+import { box, pisa, rbox, cyl, sphere, torus, tube, group, canvasTex, M, C, col, tmat, sign, gable, bench } from './build3d.js';
 import { cimiento, inclina } from './posar.js';
 import {
   ROADS,
@@ -469,6 +469,11 @@ export function presa(W, showcase) {
       [x, , z] = en(a, 0, 1.5);
     W.box(DAM.x + x, DAM.z + z, -a, 1.6, 1.6, top + 0.1);
   }
+  // los arranques del muro, metidos en la ladera
+  for (const k of [-1, 1]) {
+    const [x, , z] = en(k * A, 0, 0.6);
+    W.box(DAM.x + x, DAM.z + z, -k * A, 1.2, 1.7, top + 0.1);
+  }
   W.fall = [DAM.x, y0, DAM.z + 3.4];
   // muros que encauzan la salida
   for (const k of [-1, 1]) {
@@ -901,12 +906,33 @@ export function barrizal(W) {
   // los saltos son el propio terreno (relieve); aquí, el canto pintado y las banderas del labio
   for (const q of RAMPS) {
     if (q.t < 0.6) continue;
-    const a = P(q.i + Math.round(q.a)),
-      y = a.y + q.t;
-    const lab = box(4.2, 0.05, 0.22, C.white, 0, 0, 0);
-    lab.position.set(a.x, y + 0.1, a.z);
-    lab.rotation.y = Math.atan2(a.tx, a.tz);
-    W.put(lab);
+    const a = P(q.i + Math.round(q.a));
+    // la raya va pintada en la tierra: sigue el lomo del salto punto a punto
+    {
+      const pos = [],
+        id = [],
+        N = 14;
+      for (let j = 0; j <= N; j++)
+        for (const v of [-0.12, 0.12]) {
+          const u = (j / N - 0.5) * 4.4,
+            x = a.x + a.tz * u + a.tx * v,
+            z = a.z - a.tx * u + a.tz * v;
+          pos.push(x, ground(x, z) + 0.03, z);
+          if (j < N && v < 0) id.push(j * 2, j * 2 + 2, j * 2 + 1, j * 2 + 1, j * 2 + 2, j * 2 + 3);
+        }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+      g.setIndex(id);
+      g.computeVertexNormals();
+      if (g.attributes.normal.getY(0) < 0) {
+        g.setIndex(id.map((_, k) => id[k - (k % 3) + [0, 2, 1][k % 3]]));
+        g.computeVertexNormals();
+      }
+      const lab = new THREE.Mesh(g, C.white);
+      lab.receiveShadow = true;
+      W.put(lab, a.x, a.z);
+    }
     for (const k of [-1, 1]) {
       const x = a.x + a.tz * 3.5 * k,
         z = a.z - a.tx * 3.5 * k,
@@ -1133,7 +1159,7 @@ export function farero(W) {
       gable(4.6, 3.6, 1.5, tmat('shingle', '#46566e'), 2.5, cal, 0.35),
       [-1, 1].flatMap(a => [-1, 1].map(b => box(0.16, 2.5, 0.16, C.trim, a * 2.28, 0, b * 1.78))),
       // porche
-      box(1.9, 0.14, 1.3, madera, 0, 0, 2.4),
+      pisa(box(1.9, 0.14, 1.3, madera, 0, 0, 2.4)),
       [-0.8, 0.8].map(k => cyl(0.06, 0.06, 2.1, C.trim, k, 0.1, 2.9, 8)),
       (() => {
         const t = box(2.2, 0.1, 1.5, tmat('shingle', '#46566e'), 0, 0, 0, 0.35);

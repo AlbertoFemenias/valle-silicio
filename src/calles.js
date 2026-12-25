@@ -4,10 +4,9 @@ import * as THREE from 'three';
 import { C, col } from './build3d.js';
 import { clamp, lerp } from './util.js';
 import { ROADS, FONDO, X0, X1, Z0, Z1 } from './terrain.js';
-import { calle, cerca, sm, smin, PARQUE } from './red.js';
+import { calle, cerca, sm, smin, PARQUE, PASO, nudo, EXPLANADAS } from './red.js';
 
 // ───── malla de calzada, bordillo y acera ─────
-const PASO = 0.5;
 export function mallaCalles(W, strip) {
   const celdas = new Set(),
     marca = (x, z, R) => {
@@ -23,15 +22,18 @@ export function mallaCalles(W, strip) {
   marca(FONDO.x, FONDO.z, FONDO.r + 3);
   marca(PARQUE.x, PARQUE.z, PARQUE.r + 1.5);
   for (const [a, b, c, d, w] of PARQUE.P) for (let t = 0; t <= 1; t += 0.05) marca(lerp(a, c, t), lerp(b, d, t), w + 2);
-  const V = new Map(),
+  for (const q of EXPLANADAS) marca(q.x, q.z, (q.r || Math.hypot(q.hw, q.hl)) + 2.5);
+  // en el Puente Viejo no hay asfalto: se rueda sobre los tablones. PV: extremos del puente
+  const PV = W.puente,
+    N = new Map(),
     ver = (i, j) => {
       const k = i * 10000 + j;
-      let v = V.get(k);
+      let v = N.get(k);
       if (!v) {
-        const x = (i - 2000) * PASO,
-          z = (j - 2000) * PASO,
-          c = calle(x, z);
-        V.set(k, (v = [x, z, c.a, c.e, c.y]));
+        const q = nudo(i, j),
+          t = (q[0] - PV.x) * PV.tx + (q[1] - PV.z) * PV.tz,
+          lat = Math.abs((q[0] - PV.x) * PV.tz - (q[1] - PV.z) * PV.tx);
+        N.set(k, (v = [q[0], q[1], q[2], q[3], q[4], 0, Math.min(Math.max(-t, t - PV.len, lat - 4), 5)]));
       }
       return v;
     },
@@ -92,10 +94,10 @@ export function mallaCalles(W, strip) {
     const i = Math.floor(k / 10000),
       j = k % 10000,
       Q = [ver(i, j), ver(i + 1, j), ver(i + 1, j + 1), ver(i, j + 1)];
-    const as = corta(Q, 2, 0, 1);
+    const as = corta(corta(Q, 6, 0, -1), 2, 0, 1);
     if (as.length > 2) {
       plano('road', as, 0.05);
-      canto('grav', as, 2, 0, 0.05, -0.4, e => e > 0);
+      canto('grav', as, 2, 0, 0.05, -1, e => e > 0);
     }
     const ac = corta(corta(Q, 3, 0, 1), 2, 0, -1);
     if (ac.length > 2) {
@@ -136,6 +138,7 @@ export function mallaCalles(W, strip) {
     strip(W, r.S, -0.07, 0.07, 0.068, C.line, {
       skip: (i, p) =>
         i % 5 > 1 ||
+        (p.br && r.id === 'mayor') ||
         cerca(p.x, p.z).some(h => h.r !== r && h.r.kind !== 'dirt' && Math.max(Math.abs(h.u) - h.r.w, h.fuera) < 1.2) ||
         Math.hypot(p.x - FONDO.x, p.z - FONDO.z) < FONDO.r + 1,
     });

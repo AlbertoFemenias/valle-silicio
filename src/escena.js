@@ -223,6 +223,7 @@ export function escena(W) {
     const a = T.yaw + Math.PI / 2 + 0.5 + (i / 9) * (Math.PI * 2 - 1);
     W.cir(G.x + Math.cos(-a) * -G.r, G.z + Math.sin(-a) * -G.r, 0.32);
   }
+  W.box(G.x - Math.sin(T.yaw), G.z - Math.cos(T.yaw), T.yaw, 0.85, 0.7, gy + 1.6);
   const H = Array.from({ length: 8 }, (_, i) => {
     const g = gallina(i % 3 === 1 ? '#a85a34' : '#f4efe4');
     g.x = G.x + Math.cos(i * 2.4) * 1.3;

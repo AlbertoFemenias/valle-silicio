@@ -1,7 +1,7 @@
 // La red de calles como una sola pieza. En vez de una cinta por calle, se calcula a qué distancia está cada punto del borde de todas a la vez:
 // así los cruces salen unidos y con las esquinas redondeadas. Sin dibujo: también corre en las pruebas.
 import { clamp, lerp } from './util.js';
-import { ROADS, RAIL, RIVER, FONDO, X0, X1, Z0, Z1, land, piso, kindAt } from './terrain.js';
+import { ROADS, RAIL, RIVER, FONDO, X0, X1, Z0, Z1, land, piso, kindAt, ponFirme } from './terrain.js';
 
 export const sm = (a, b, x) => {
   const t = clamp((x - a) / (b - a));
@@ -97,6 +97,17 @@ export function cerca(x, z) {
   }
   return [...m.values()];
 }
+/** Explanadas de asfalto pegadas a la calle (gasolinera y radio): son parte de la misma red, así que empalman con ella sin escalón ni junta.
+ * Rectángulo { x, z, yaw, hw, hl, y } o círculo { x, z, r, y }. */
+export const EXPLANADAS = [];
+const explanada = (q, x, z) => {
+  const dx = x - q.x,
+    dz = z - q.z;
+  if (q.r) return Math.hypot(dx, dz) - q.r;
+  const s = Math.sin(q.yaw),
+    c = Math.cos(q.yaw);
+  return redondo(Math.abs(dx * c - dz * s) - q.hw, Math.abs(dx * s + dz * c) - q.hl, 0.6);
+};
 const redondo = (a, b, r) => Math.hypot(Math.max(a + r, 0), Math.max(b + r, 0)) + Math.min(Math.max(a + r, b + r), 0) - r;
 let SIN = false;
 /** Alturas del parque: se toman una vez, antes de tocar el terreno. */
@@ -160,6 +171,16 @@ export function calle(x, z, L = cerca(x, z)) {
     pon(f, FONDO.y);
   }
   y = w ? y / w : 0;
+  for (const q of EXPLANADAS) {
+    if (Math.abs(x - q.x) > 20 || Math.abs(z - q.z) > 20) continue;
+    const d = explanada(q, x, z);
+    if (d > 6) continue;
+    // llana en los surtidores, y en los últimos metros baja o sube hasta donde esté la calle
+    const h = w ? lerp(y, q.y, sm(0, 5.5, a) * (1 - sm(0, 4, d))) : q.y;
+    a = smin(a, d, 2.6);
+    y = h;
+    w = 1;
+  }
   const pq = SIN ? 9 : parque(x, z);
   if (pq < 5) {
     const h = alturaParque(x, z);
@@ -179,6 +200,8 @@ export function calle(x, z, L = cerca(x, z)) {
   if (via) y = via.y + (y - via.y) * sm(1.7, 5, v);
   return { a, e, y, hay: w > 0 };
 }
+/** A qué altura llega el terreno al canto: un dedo por debajo del asfalto, o de la acera si es ella la que da a la hierba. */
+const borde = c => (c.e < c.a - 0.3 ? 0.07 : -0.005);
 /** El terreno sube hasta el canto del asfalto y pasa por debajo de calzadas y aceras. */
 export function asienta() {
   B = null;
@@ -186,9 +209,10 @@ export function asienta() {
   for (let z = Z0; z <= Z1; z++)
     for (let x = X0; x <= X1; x++) {
       const k = kindAt(x, z);
-      if (k !== 0 && k !== 1 && parque(x, z) > 4) continue;
       const c = calle(x, z);
       if (!c.hay || Math.min(c.a, c.e) > 4.5) continue;
+      // el solar de una casa no se toca, salvo lo que quede debajo de la calle
+      if (k !== 0 && k !== 1 && Math.min(c.a, c.e) > 0.25 && parque(x, z) > 4) continue;
       // junto a la vía manda el balasto
       if (c.a > 0.25 && c.e > 0.25 && RAIL.S.some(p => Math.abs(p.x - x) < 3.4 && Math.abs(p.z - z) < 3.4 && !p.tun)) continue;
       // la plaza y sus paseos, a ras de hierba: ni bordillo al aire ni surco
@@ -208,12 +232,88 @@ export function asienta() {
       const dentro = c.a < 0.25 || c.e < 0.25,
         h = land(x, z);
       if (dentro) {
-        const t = c.y - 0.16;
+        // por debajo del pavimento, y en su borde casi a ras: que la hierba o la tierra empalmen sin escalón
+        let t = c.y + lerp(borde(c), -0.16, sm(0.9, 2, -Math.min(c.a, c.e)));
+        // en los pasos a nivel, que la hierba no tape el balasto ni las traviesas
+        for (const p of vias)
+          if (Math.abs(p.x - x) < 3 && Math.abs(p.z - z) < 3 && Math.hypot(p.x - x, p.z - z) < 3) t = Math.min(t, p.y - 0.16);
         piso(x, z, Math.min(h, t) < t - 0.5 && k === 0 ? h : t, c.a < 0 ? c.y + 0.05 : c.y + 0.13, pq < 0.8 ? 5 : 0);
-      } else if (h < c.y - 0.03 && h > c.y - 1.3 && !RIVER.S.some(p => Math.hypot(p.x - x, p.z - z) < 7)) {
+      } else if (h < c.y + borde(c) && h > c.y - 1.3 && !RIVER.S.some(p => Math.hypot(p.x - x, p.z - z) < 7)) {
         // si la hierba queda más baja, sube en rampa hasta el canto: nada de escalón ni zanja junto a la calzada
-        const t = lerp(c.y - 0.03, h, sm(0.5, 4.5, Math.min(c.a, c.e)));
+        const t = lerp(c.y + borde(c), h, sm(0.5, 4.5, Math.min(c.a, c.e)));
         piso(x, z, t, t);
+      } else {
+        // y si queda más alta, un talud suave: el monte no se come la glorieta ni las explanadas
+        const d = Math.min(c.a, c.e),
+          t = c.y + borde(c) + Math.max(0, d - 0.4) * 0.55;
+        if (h > t && (Math.hypot(x - FONDO.x, z - FONDO.z) < FONDO.r + 7 || EXPLANADAS.some(q => explanada(q, x, z) < 5)))
+          piso(x, z, t, t);
       }
     }
+}
+
+/** Malla de la red cada medio metro: la usan el dibujo (calles.js) y las pisadas, para que sean la misma superficie. */
+export const PASO = 0.5;
+let V = new Map();
+export const nudo = (i, j) => {
+  const k = i * 10000 + j;
+  let v = V.get(k);
+  if (!v) {
+    const x = (i - 2000) * PASO,
+      z = (j - 2000) * PASO,
+      c = calle(x, z);
+    V.set(k, (v = [x, z, c.a, c.e, c.y, c.hay]));
+  }
+  return v;
+};
+/** Alturas sobre la red: calzada, y acera con su bordillo. */
+export const ALTO = { calzada: 0.05, acera: 0.13 };
+export function pavimenta() {
+  V = new Map();
+  const via = new Map();
+  RAIL.S.forEach((p, i) => {
+    for (let a = -1; a <= 1; a++)
+      for (let b = -1; b <= 1; b++) {
+        const k = (Math.floor(p.x / 3) + a) * 1000 + Math.floor(p.z / 3) + b;
+        via.has(k) ? via.get(k).push(i) : via.set(k, [i]);
+      }
+  });
+  const n = RAIL.S.length;
+  /** Balasto y traviesas, y el tablero de goma de los pasos a nivel. */
+  const carril = (x, z, f) => {
+    let p = null,
+      m = 3,
+      i = 0;
+    for (const k of via.get(Math.floor(x / 3) * 1000 + Math.floor(z / 3)) || []) {
+      const q = RAIL.S[k],
+        d = Math.hypot(q.x - x, q.z - z);
+      if (d < m) [m, p, i] = [d, q, k];
+    }
+    if (!p || p.br) return f;
+    const v = (x - p.x) * p.tx + (z - p.z) * p.tz,
+      o = RAIL.S[(i + (v < 0 ? n - 1 : 1)) % n],
+      y = lerp(p.y, o.y, clamp(Math.abs(v) / (Math.hypot(o.x - p.x, o.z - p.z) || 1))),
+      u = Math.abs((x - p.x) * p.tz - (z - p.z) * p.tx);
+    if (u > 2.5) return f;
+    if (f !== null) return Math.max(f, y + (u < 1.64 ? 0.175 : lerp(0.18, -0.02, (u - 1.64) / 0.86)));
+    const h = land(x, z);
+    return h > y + 0.5 ? null : Math.max(h, y + (u < 1.3 ? 0.13 : u < 1.5 ? 0.05 : lerp(0.05, -0.45, u - 1.5)));
+  };
+  const suelo = (x, z) => {
+    if (x < X0 || x > X1 || z < Z0 || z > Z1) return null;
+    const I = x / PASO + 2000,
+      J = z / PASO + 2000,
+      i = Math.floor(I),
+      j = Math.floor(J),
+      A = nudo(i, j),
+      B = nudo(i + 1, j),
+      C = nudo(i, j + 1),
+      D = nudo(i + 1, j + 1);
+    if (!(A[5] && B[5] && C[5] && D[5])) return null;
+    const u = I - i,
+      v = J - j,
+      f = k => lerp(lerp(A[k], B[k], u), lerp(C[k], D[k], u), v);
+    return f(2) < 0 ? f(4) + ALTO.calzada : f(3) < 0 ? f(4) + ALTO.acera : null;
+  };
+  ponFirme((x, z) => carril(x, z, suelo(x, z)));
 }
