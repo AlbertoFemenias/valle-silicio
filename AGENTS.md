@@ -30,6 +30,7 @@ python3 test/posado.py               # nada flota ni estorba en la calzada (si s
 python3 test/caras.py                # caras pegadas que parpadean (si se toca el pueblo)
 python3 test/trasto.py 6 220         # pulsa al azar y busca errores y pantallas sin salida; con «doble» al final, a doble clic
 python3 test/manias.py               # doble clic, Escape en mal momento, Ctrl+R, salir a media conversación
+python3 test/explora.py              # usa todos los sitios a pie y en moto y mezcla actividades; con «ir», manda «Ir solo» a todas partes; INICIO=1, partida recién empezada
 python3 test/pestanas.py             # dos pestañas a la vez, sin permiso para guardar, gráfica que se reinicia, pantalla táctil
 PANTALLA=1000x500 VIGILA=1 python3 test/partida.py   # otro tamaño de pantalla, y avisa si un botón queda tapado o fuera (vale para todas)
 python3 test/ganado.py               # caña, ruedas y bazar: cada cosa cuando te la has ganado; pesca una de cada

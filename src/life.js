@@ -285,7 +285,7 @@ export class Life {
   }
   /** Empuja a quien juega fuera de coches, tren y animales. */
   push(m, R) {
-    if (!(m.to && m.stuck > 1.5))
+    if (!(m.to && m.re > 5))
       for (const c of this.C)
         if (Math.abs(c.x - m.x) < 4 && Math.abs(c.z - m.z) < 4 && Math.abs(c.g.position.y - m.y) < 1.4) {
           const a = c.g.rotation.y;
@@ -1339,6 +1339,8 @@ export class Life {
     }
     if (k === 'cisne') {
       const g = W.swans[0];
+      // si se quedó en la isla, aquí espera otra
+      if (Math.hypot(W.me.x - g.home[0], W.me.z - g.home[1]) < 12) [g.position.x, g.position.z, g.rotation.y] = g.home;
       g.ridden = true;
       let v = 0,
         y = g.rotation.y,

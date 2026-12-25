@@ -1133,9 +1133,10 @@ export class World {
       const dx = m.to.x - m.x,
         dz = m.to.z - m.z,
         d = Math.hypot(dx, dz),
-        near = m.ride ? 1.3 : m.way?.length ? 0.8 : 0.25;
+        near = m.ride ? (m.way?.length ? 1.3 : 0.7) : m.way?.length ? 0.8 : 0.25;
       if (d < near) {
         m.to = m.way?.length ? m.way.shift() : null;
+        if (!m.to) m.v *= 0.3; // al llegar, frena: que no se pase de largo
       } else {
         yaw = Math.atan2(dx, dz);
         const last = !m.way?.length;
@@ -1177,30 +1178,31 @@ export class World {
     }
     const mv = Math.hypot(m.x - ox, m.z - oz);
     if (mv < Math.abs(m.v) * dt * 0.4) m.v *= 0.7;
-    if (m.to && mv < 0.4 * dt) {
-      m.stuck = (m.stuck || 0) + dt;
-      if (
-        m.stuck >
-        ([...this.life.T, ...this.life.C.map(c => c.g)].some(g => Math.hypot(g.position.x - m.x, g.position.z - m.z) < 6)
-          ? 9
-          : 0.9)
-      ) {
-        // antes de rendirse, prueba a rodear por un lado
+    // al ir solo: si lleva un rato sin acercarse, busca cómo rodear lo que tenga delante
+    if (on && m.to) {
+      const d = Math.hypot(m.to.x - m.x, m.to.z - m.z);
+      if (m.tras !== m.to || d < m.cerca - 0.4) {
+        m.tras = m.to;
+        m.cerca = d;
+        m.quieto = 0;
+      } else if ((m.quieto += dt) > 1.2) {
+        m.quieto = 0;
+        if (Math.hypot(m.x - (m.rx ?? 999), m.z - (m.rz ?? 0)) > 10) m.re = 0;
+        m.rx = m.x;
+        m.rz = m.z;
         m.re = (m.re || 0) + 1;
-        const l = m.re % 2 ? 1.1 : -1.1,
-          rx = m.x + Math.cos(m.yaw) * l,
-          rz = m.z - Math.sin(m.yaw) * l;
-        if (m.re < 7 && this.can(rx, rz, m.y)) {
-          m.x = rx;
-          m.z = rz;
-        } else {
-          m.to = null;
-          m.way = null;
+        const c = m.re < 9 && this.rodea(m);
+        if (c) {
+          m.way = [...c, ...(m.way || [])];
+          m.to = m.way.shift();
+        } else if (m.way?.length && m.re < 9)
+          m.to = m.way.shift(); // hay algo justo encima de ese punto: al siguiente
+        else {
+          m.to = m.way = null;
           m.re = 0;
         }
-        m.stuck = 0;
       }
-    } else m.stuck = 0;
+    } else m.tras = null;
     // suelo, saltos y caídas
     const g = ground(m.x, m.z, m.y + 0.7);
     if (m.air) {
@@ -1355,7 +1357,7 @@ export class World {
         const p = this.places[id],
           d = Math.hypot(p.pos.x - m.x, p.pos.z - m.z);
         if (
-          d < p.r &&
+          d < p.r + (m.ride ? 0.4 : 0) &&
           d < bd &&
           (!p.fun || Math.abs(p.pos.y - m.y) < 2.5) &&
           (!p.n || p.n.visible || id === this.target) &&
@@ -1398,6 +1400,68 @@ export class World {
   punto(x, y, z) {
     const v = (this.pv ||= new THREE.Vector3()).set(x, y, z).project(this.camera);
     return { x: ((v.x + 1) / 2) * this.dom.clientWidth, y: ((1 - v.y) / 2) * this.dom.clientHeight, on: v.z < 1 };
+  }
+  /** ¿Cabe alguien de radio R en este punto? Edificios, árboles, vallas y coches. */
+  hueco(x, z, y, R) {
+    for (const b of this.BOX) {
+      const dx = x - b.x,
+        dz = z - b.z;
+      if (y <= b.top && Math.abs(dx * b.c - dz * b.s) < b.hw + R && Math.abs(dx * b.s + dz * b.c) < b.hd + R) return false;
+    }
+    for (const c of this.CIR) if (Math.hypot(x - c[0], z - c[1]) < c[2] + R) return false;
+    for (const c of this.life.C) if (Math.hypot(c.x - x, c.z - z) < 2.2 + R) return false;
+    for (const c of this.life.cows) if (Math.hypot(c.x - x, c.z - z) < c.r + R) return false;
+    return true;
+  }
+  /** Camino corto hasta m.to esquivando de verdad: por casillas de medio metro, en los alrededores. null si no hay. */
+  rodea(m) {
+    const P = 0.6,
+      N = 48,
+      R = (m.ride ? 0.5 : 0.32) + 0.12,
+      T = m.to,
+      k = (i, j) => (i + N) * (2 * N + 1) + j + N,
+      de = new Int32Array((2 * N + 1) ** 2).fill(-1),
+      cola = [[0, 0, m.y]];
+    de[k(0, 0)] = k(0, 0);
+    let mejor = null,
+      dm = Math.hypot(T.x - m.x, T.z - m.z) - 1;
+    for (let q = 0; q < cola.length; q++) {
+      const [i, j, y] = cola[q],
+        d = Math.hypot(T.x - m.x - i * P, T.z - m.z - j * P);
+      if (d < dm) {
+        dm = d;
+        mejor = [i, j];
+        if (d < P) break;
+      }
+      for (const [a, b] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ]) {
+        const I = i + a,
+          J = j + b;
+        if (Math.abs(I) > N || Math.abs(J) > N || de[k(I, J)] >= 0) continue;
+        const x = m.x + I * P,
+          z = m.z + J * P;
+        if (!this.can(x, z, y) || !this.hueco(x, z, y, R)) continue;
+        de[k(I, J)] = k(i, j);
+        cola.push([I, J, ground(x, z, y + 0.7)]);
+      }
+    }
+    if (!mejor) return null;
+    const c = [];
+    for (let q = k(...mejor); q !== de[q]; q = de[q])
+      c.push({ x: m.x + (Math.floor(q / (2 * N + 1)) - N) * P, z: m.z + ((q % (2 * N + 1)) - N) * P });
+    c.reverse();
+    // un punto de cada dos basta; si se ha llegado, el último es el destino
+    const r = c.filter((_, i) => i % 2 || i === c.length - 1);
+    if (dm < P * 1.5) r.push(T);
+    return r;
   }
   /** Desvío para rodear lo que haya delante cuando se camina solo hacia un punto. */
   avoid(m, yaw) {
@@ -1460,7 +1524,8 @@ export class World {
     t.y = lerp(t.y, hy, q ? kk : 1 - Math.exp(-dt * 7));
     const port = this.camera.aspect < 1,
       D = ((port ? 9.5 : 7.8) + (m.ride ? 1.2 + Math.abs(m.v) * 0.14 : 0) + (q?.[3] || 0)) * this.distK;
-    let d = D;
+    let d = D,
+      muro = false;
     const dx = -Math.sin(this.cy) * Math.cos(this.cp),
       dz = -Math.cos(this.cy) * Math.cos(this.cp),
       dy = Math.sin(this.cp);
@@ -1489,11 +1554,13 @@ export class World {
             ez = z - b.z;
           if (Math.abs(ex * b.c - ez * b.s) < b.hw + 0.3 && Math.abs(ex * b.s + ez * b.c) < b.hd + 0.3) {
             d = Math.max(0.35, q - 0.3);
+            muro = true;
             break o;
           }
         }
       }
-    this.cd = lerp(this.cd ?? d, d, d < (this.cd ?? d) ? 0.4 : k * 0.3);
+    // una pared no espera: si se acercase poco a poco, al girar deprisa se vería la casa por dentro
+    this.cd = muro && d < (this.cd ?? d) ? d : lerp(this.cd ?? d, d, d < (this.cd ?? d) ? 0.4 : k * 0.3);
     const cx = t.x + dx * this.cd,
       cz = t.z + dz * this.cd;
     this.camera.position.set(cx, Math.max(t.y + dy * this.cd + 0.4, ground(cx, cz) + 0.5), cz);

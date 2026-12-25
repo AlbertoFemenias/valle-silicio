@@ -1053,7 +1053,8 @@ function bigMap() {
   };
   const jobs = openJobs();
   for (const id in world.places) {
-    if (id === 'bruno' && !world.places[id].n.visible) continue;
+    // en casa de Tino no hay nadie: siempre está en el taller
+    if ((id === 'bruno' || id === 'walter') && !world.places[id].n.visible) continue;
     const f = FUN[id];
     if (f && id !== 'bazar') {
       if (f.hide && !save.seen[id]) continue;
@@ -1088,7 +1089,7 @@ function bigMap() {
 /** «Ir solo»: camina hasta un sitio. Si hay agua por medio, usa la barca. */
 const enIsla = () => Math.hypot(world.me.x - TR.ISLE.x, world.me.z - TR.ISLE.z) < 14;
 function irA(id) {
-  if (world.mode) return;
+  if (world.mode) return toast('Primero tienes que bajarte.', null, false, 3500);
   if (enIsla() && id !== 'faro' && id !== 'barca') {
     toast('Primero, la barca de vuelta al muelle.', null, false, 4000);
     world.life.board('barca');
@@ -1201,7 +1202,13 @@ function near(id) {
     else
       t = per
         ? `Hablar con ${per.name}`
-        : { cuadro: 'Saludar al gato', farola: 'Mirar la farola', caseta: 'Mirar la caseta', cartel: 'Mirar el cartel' }[id];
+        : {
+            cuadro: 'Saludar al gato',
+            farola: 'Mirar la farola',
+            caseta: 'Mirar la caseta',
+            cartel: 'Mirar el cartel',
+            deposito: 'Mirar el depósito',
+          }[id];
   }
   b.classList.toggle('hide', !t);
   b.innerHTML = t ? `<span class="key">E</span>${esc(t)}` : '';
