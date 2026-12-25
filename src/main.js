@@ -1544,7 +1544,9 @@ async function play(id) {
   world.cast(l.at, who(l.intro));
   paused = false;
   $('#fade').classList.add('o');
-  const skip = el('<button class="btn sec" id="skip" style="position:absolute;right:16px;top:16px">Saltar diálogo</button>');
+  const skip = el(
+    '<button class="btn sec" id="skip" style="position:absolute;right:16px;top:16px;z-index:9">Saltar diálogo</button>',
+  );
   let sk = false;
   on(skip, null, () => {
     sk = true;
@@ -1914,7 +1916,8 @@ async function stage(me) {
   work();
   hintN = 0;
   view.ghost();
-  if (s.predict)
+  // al volver a un paso, lo apostado sigue apostado
+  if (s.predict && B.answers['p' + B.stage] === undefined)
     await new Promise(r => {
       const q = s.predict,
         p = el(
@@ -2266,7 +2269,17 @@ const CB = {
   },
   act: a => !!B?.ready && B.act(a),
   nada(id) {
-    toast(id ? 'Arrástrala hasta su sitio.' : 'Ahí no hay nada que hacer ahora.', null, false, 2400);
+    const p = id && B?.eq?.pieza(id);
+    toast(
+      !p
+        ? 'Ahí no hay nada que hacer ahora.'
+        : p.en
+          ? 'Ya está en su sitio. Si quieres sacar la pieza, arrástrala fuera.'
+          : 'Arrástrala hasta su sitio.',
+      null,
+      false,
+      2400,
+    );
   },
   hover(t, x, y) {
     if (!tip?.isConnected || where !== 'bench') return;

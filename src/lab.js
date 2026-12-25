@@ -31,6 +31,10 @@ export const MOTIVOS = {
   atornillada: 'No sale: todavía tiene tornillos.',
   'no-cabe': 'Esa placa no cabe en esta caja.',
   'ya-esta': 'Eso ya está.',
+  'no-esta-puesta': 'Eso no está puesto todavía.',
+  'sin-ventilador': 'Ahí va el cable del ventilador del disipador. Monta antes el disipador.',
+  tapa: 'La tapa no se quita a mano: protege los contactos. Salta sola al cerrar la palanca con el procesador dentro.',
+  'tapa-fuera': 'Guárdala con la caja de la placa: si algún día hay que mandarla a reparar, la suelen pedir.',
 };
 
 const ranura = h => h.split('.')[1];
@@ -44,7 +48,7 @@ export const ACC = {
   quita: {
     f: (l, id) => l.eq.quita(id),
     h: (l, id) => !l.eq.pieza(id).en,
-    t: (l, id) => `Saca ${l.nombre(id)} de su ranura.`,
+    t: (l, id) => `Arrastra ${l.nombre(id)} fuera de su ranura.`,
   },
   asienta: {
     f: (l, id) => (l.eq.pieza(id)?.asiento === FONDO ? { ok: false, motivo: 'ya-esta' } : l.eq.asienta(id)),
@@ -105,6 +109,7 @@ export const ACC = {
     h: (l, v) => l.eq.palanca === v,
     t: (l, v) => (v ? 'Levanta la palanca del zócalo.' : 'Baja la palanca del zócalo.'),
   },
+  tapa: { f: l => l.eq.tocatapa(), h: () => true },
   gira: {
     f: l => l.eq.gira(),
     h: l => !l.eq.cpu.giro,

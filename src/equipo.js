@@ -175,6 +175,10 @@ export class Equipo {
     }
     return si();
   }
+  /** La tapa no se quita a mano: protege los contactos y salta sola al cerrar la palanca. */
+  tocatapa() {
+    return no(this.tapa ? 'tapa' : 'tapa-fuera');
+  }
   gira(id = this.cpu?.id) {
     const p = this.pieza(id);
     if (!p || p.en) return no('ya-puesta');
@@ -258,7 +262,7 @@ export class Equipo {
   enchufaventilador(donde) {
     const t = this.toca();
     if (t) return t;
-    if (!this.disipador?.en) return no('no-esta-puesta');
+    if (!this.disipador?.en) return no('sin-ventilador');
     if (donde !== null && !['CPU_FAN', 'CHA_FAN'].includes(donde)) return no('no-existe');
     if (this.ventilador === donde) return no('ya-esta');
     this.ventilador = donde;

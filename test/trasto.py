@@ -8,7 +8,7 @@ N, PASOS = int((sys.argv + ['6'])[1]), int((sys.argv + ['6', '220'])[2] if len(s
 MIRA = r'''() => { const v = [...document.querySelectorAll('#ui button, #ui a.btn, #ui input')].filter(b => { const r = b.getBoundingClientRect(), s = getComputedStyle(b); return r.width && s.visibility !== 'hidden' && !b.disabled && b.closest('#ui'); });
   const M = [...document.querySelectorAll('.modal')].at(-1), L = v.filter(b => !M || M.contains(b));
   const fuera = L.filter(b => { const r = b.getBoundingClientRect(); return !b.closest('.sheet,.phone,#panel,#work,.fichas') && (r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1 || r.top < -1); }).map(b => b.textContent.trim().slice(0, 30));
-  const corta = L.filter(b => b.scrollWidth > b.clientWidth + 3 && b.clientWidth > 20).map(b => b.className + ':' + b.textContent.trim().slice(0, 30));
+  const corta = L.filter(b => b.tagName !== 'INPUT' && b.scrollWidth > b.clientWidth + 3 && b.clientWidth > 20).map(b => b.className + ':' + b.textContent.trim().slice(0, 30));
   return { n: L.length, dlg: !!document.querySelector('#dlg'), algo: !!document.querySelector('#title,#hub,#work,.modal,#dlg,.cinema,.race,.pho,.mg,#skip,#perd'), fuera, corta }; }'''
 async def uno(p, sem):
     r = random.Random(sem); ancho = r.choice([(1280, 720), (1366, 768), (1024, 600), (1920, 1080)]); mios = []

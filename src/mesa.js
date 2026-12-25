@@ -313,8 +313,14 @@ export class Mesa {
               z,
               0,
             ),
-            () => (e.tornillos.has(k) ? ['destornilla', k] : ['atornilla', k, L.rosca || '6-32']),
-            () => (e.tornillos.has(k) ? 'Tornillo' + (e.tornillos.get(k).firme ? '' : ' · baila') : 'Agujero de la placa'),
+            // con la placa en la mesa, un agujero es placa como todo lo demás
+            () => (!e.placa.en ? ['meteplaca'] : e.tornillos.has(k) ? ['destornilla', k] : ['atornilla', k, L.rosca || '6-32']),
+            () =>
+              !e.placa.en
+                ? 'Placa. Pulsa para meterla'
+                : e.tornillos.has(k)
+                  ? 'Tornillo' + (e.tornillos.get(k).firme ? '' : ' · baila')
+                  : 'Agujero de la placa',
           ),
           // uno de cada rosca: se enseña el que se haya cogido
           tipos = { '6-32': P3.tornillo('6-32'), M3: P3.tornillo('M3') },
@@ -387,7 +393,10 @@ export class Mesa {
       d.lamina.visible = false;
       this.root.add(d);
       O.fijo = d;
-      for (const t of d.tornillos) t.zona.visible = false;
+      for (const t of d.tornillos) {
+        t.zona.visible = false;
+        t.traverse(o => delete o.userData.toca); // en estas misiones el disipador no se toca
+      }
     }
     // disipador, pasta y cable de su ventilador
     const D = e.disipador;
@@ -803,6 +812,13 @@ export class Mesa {
         this.alza = clamp(d.alza + (y - d.y0) * 0.004, 0.42, 1.5);
       }
     });
+    // al salir de la mesa hacia un panel, el cartelito no se queda colgado
+    el.addEventListener('pointerleave', () => {
+      if (this.drag || !this.B) return;
+      this.cb.hover?.(null);
+      this.resalta(null);
+      this.zona(null);
+    });
     const up = e => {
       const d = this.drag;
       if (d && d.id !== e.pointerId && d.pinza?.id !== e.pointerId) return;
@@ -810,7 +826,7 @@ export class Mesa {
       if (!d || !this.active || !this.B) return;
       el.style.cursor = 'default';
       if (d.pieza) {
-        if (d.h) this.cb.act(['pon', d.pieza, d.h.h]);
+        if (d.h && e.type !== 'pointercancel') this.cb.act(['pon', d.pieza, d.h.h]);
       } else if (!d.moved && !d.b && d.v && e.type !== 'pointercancel') {
         const v = d.v;
         if (v.zona) this.cb.act(['marca', v.zona]);
@@ -879,13 +895,15 @@ export class Mesa {
         if (m.isMesh && m.material.emissive && !m.material.map && m.material.visible !== false && !m.isInstancedMesh) f(m);
       });
     cada(this.sobre, m => {
-      if (m.userData.m0) m.material = m.userData.m0;
+      // si entre tanto ha cambiado de material (los rayos X del disipador), manda el nuevo
+      if (m.userData.m0 && m.material === m.userData.m1) m.material = m.userData.m0;
       delete m.userData.m0;
+      delete m.userData.m1;
     });
     this.sobre = o;
     cada(o, m => {
       m.userData.m0 = m.material;
-      m.material = m.material.clone();
+      m.material = m.userData.m1 = m.material.clone();
       m.material.emissive.set('#ffb040');
       m.material.emissiveIntensity = Math.max(0.22, m.userData.m0.emissiveIntensity * (m.userData.m0.emissive.getHex() ? 1 : 0));
     });
@@ -918,7 +936,7 @@ export class Mesa {
       enchufa: () => w(O.clavija),
       on: () => w(O.boton),
       off: () => w(O.boton),
-      separador: () => w(O.sep?.[x]?.s),
+      separador: () => w(O.sep?.[x]?.ag), // el agujero: el separador que falta está en el aire, por encima
       atornilla: () => O.torn?.[x] && O.placa.localToWorld(O.torn[x].p.clone()),
       destornilla: () => O.torn?.[x] && O.placa.localToWorld(O.torn[x].p.clone()),
       sacaplaca: () => w(O.placa),
@@ -1168,7 +1186,9 @@ export class Mesa {
         ext = (O.ext = D.en ? Math.max(O.ext || 0, ap) : e.pasta === 'nada' ? 0 : O.ext || 0),
         r = T * (1 + ext * (e.pasta === 'poca' ? 1.6 : 2.2));
       O.pasta.visible = T > 0;
-      O.pasta.position.set(z.x, z.y + 0.155, z.z);
+      if (D.en || e.cpu.en) O.pasta.position.set(z.x, z.y + 0.155, z.z);
+      // si se saca el procesador, la pasta se va con él
+      else O.pasta.position.copy(O.cpu.position).y += 0.155 * O.cpu.scale.y;
       O.pasta.scale.set(r, Math.max(0.012, T * 0.5 * (1 - ext * 0.92)), r);
     }
     if (O.fijo) {

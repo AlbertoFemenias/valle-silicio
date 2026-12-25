@@ -130,6 +130,12 @@ export const NIVELES1 = [
     clue: { t: 'Las piezas están arriba y los manuales, abajo. Nerea solo sabrá lo que tú le expliques.' },
     manual: MANUAL_M5,
     vista: { tipo: 'placa' },
+    acc: {
+      // aquí la tapa es justo la pregunta: no se le chiva la respuesta
+      tapa: {
+        f: () => ({ ok: false, motivo: 'tapa', texto: 'Las manos quietas. Mira antes lo que dice el manual de esa tapa.' }),
+      },
+    },
     monta: l => {
       l.eq = new Equipo({ placa: 'placa-b650m' });
       l.eq.detalle = true;

@@ -27,6 +27,7 @@ python3 test/partida.py --fotos      # la partida entera con ratón y teclado; d
 python3 test/partida.py 2.2          # solo esa misión
 python3 test/perder.py               # juega mal a propósito: se pierde y se vuelve
 python3 test/posado.py               # nada flota ni estorba en la calzada (si se toca el pueblo)
+python3 test/mesa.py                 # pulsa todo lo de la mesa en cada paso, y comprueba que se dibuja lo que hay (si se toca el laboratorio)
 python3 test/caras.py                # caras pegadas que parpadean (si se toca el pueblo)
 python3 test/trasto.py 6 220         # pulsa al azar y busca errores y pantallas sin salida; con «doble» al final, a doble clic
 python3 test/manias.py               # doble clic, Escape en mal momento, Ctrl+R, salir a media conversación

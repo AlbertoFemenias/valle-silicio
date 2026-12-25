@@ -23,7 +23,7 @@ async def main():
             for _ in range(int(seg * 10)):
                 if await hay(sel): return
                 if await hay('#dlg'): await pg.keyboard.press('Enter')
-                if await hay('.cinema .sk'): await E("document.querySelector('.cinema .sk').click()")
+                if await hay('.cinema .sk'): await E("document.querySelector('.cinema .sk')?.click()")
                 await pg.wait_for_timeout(60); await T(0.1)
             await mal(f'no aparece {sel}')
         async def click(sel):
