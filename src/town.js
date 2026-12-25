@@ -244,7 +244,7 @@ export const BUILDINGS = [
     wall: 'stone',
     color: '#cdc4b0',
     sign: 'BANCO',
-    sc: '#fff1c9',
+    sc: '#4a4438',
   },
   {
     name: 'Discos',

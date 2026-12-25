@@ -1137,7 +1137,40 @@ export function landmarks(W) {
         [0, 1, 2, 3, 4].map(i =>
           cyl(1.75 - (i + 1) * 0.14, 1.75 - i * 0.14, 1.9, i % 2 ? K.red : C.white, 0, 0.4 + i * 1.9, 0, 20),
         ),
-        cyl(1.6, 1.4, 0.2, C.dark, 0, 9.9, 0, 20),
+        // galería con barandilla, montantes de la linterna y la lente por dentro
+        cyl(1.7, 1.15, 0.45, C.white, 0, 9.5, 0, 24),
+        cyl(1.8, 1.7, 0.12, C.dark, 0, 9.95, 0, 24),
+        [0.38, 0.72].map(q => torus(1.68, 0.025, C.dark, 0, 10.05 + q, 0)),
+        Array.from({ length: 14 }, (_, i) => {
+          const a = (i * tau) / 14;
+          return cyl(0.025, 0.025, 0.74, C.dark, Math.sin(a) * 1.68, 10.05, Math.cos(a) * 1.68, 6);
+        }),
+        Array.from({ length: 8 }, (_, i) => {
+          const a = (i * tau) / 8;
+          return cyl(0.035, 0.035, 1.5, C.dark, Math.sin(a) * 0.86, 10.1, Math.cos(a) * 0.86, 6);
+        }),
+        torus(0.86, 0.035, C.dark, 0, 10.8, 0),
+        cyl(0.95, 0.95, 0.16, C.dark, 0, 10.05, 0, 20),
+        cyl(1.2, 1.2, 0.08, K.red, 0, 11.55, 0, 20),
+        // ventanucos que suben con la escalera de caracol
+        [
+          [3.4, 0.7],
+          [5.2, 2.2],
+          [7.1, 3.7],
+          [5.2, 5.3],
+          [8.4, 0.2],
+        ].map(([h, a]) => {
+          const R = 1.75 - ((h - 0.4) / 1.9) * 0.14,
+            o = group(
+              box(0.52, 0.86, 0.14, C.white, 0, -0.06, 0),
+              box(0.36, 0.68, 0.16, col('#31465a', 0.15, 0.25), 0, 0.03, 0),
+              box(0.05, 0.68, 0.18, C.white, 0, 0.03, 0),
+              box(0.62, 0.07, 0.26, C.stone, 0, -0.1, 0.02),
+            );
+          o.position.set(Math.sin(a) * (R - 0.02), h, Math.cos(a) * (R - 0.02));
+          o.rotation.y = a;
+          return o;
+        }),
         cyl(
           0.85,
           0.85,
@@ -1150,7 +1183,10 @@ export function landmarks(W) {
         ),
         cyl(0, 1.15, 0.9, K.red, 0, 11.6, 0, 16),
         sphere(0.14, M.brass, 0, 12.6, 0, 8),
-        box(0.9, 1.8, 0.2, K.blue, 0, 0.4, 1.68),
+        box(1.16, 1.98, 0.2, C.white, 0, 0.4, 1.66),
+        box(0.9, 1.8, 0.24, K.blue, 0, 0.4, 1.68),
+        [-0.23, 0.23].map(u => [0.2, 1].map(v => box(0.32, 0.6, 0.26, col('#28507f', 0.6), u, 0.4 + v, 1.68))),
+        sphere(0.05, M.brass, 0.34, 1.3, 1.82, 10),
       );
     at(g, ISLE.x, ISLE.z, 2.4, y);
     cir(ISLE.x, ISLE.z, 2.5);
@@ -1230,9 +1266,29 @@ export function landmarks(W) {
     );
     cir(x, z, 0.8 * s);
     const r = group(
-      sphere(0.42 * s, C.white, 0, 0, 0, 12),
+      sphere(0.44 * s, C.white, 0, 0, 0.06 * s, 18),
       [0, 1, 2].map(i => {
-        const b = box(0.42 * s, 6.6 * s, 0.09, C.white, 0, 0.3 * s, 0);
+        // pala de verdad: raíz redonda, cuerda que se ensancha y se afila, y algo de torsión
+        const N = 12,
+          g = new THREE.CylinderGeometry(1, 1, 1, 14, N),
+          A = g.attributes.position;
+        for (let i = 0; i < A.count; i++) {
+          const v = A.getY(i) + 0.5,
+            e = clamp(v / 0.18, 0, 1),
+            cu = lerp(0.15, 0.36, e * e * (3 - 2 * e)) * (v > 0.18 ? 1 - 0.78 * ((v - 0.18) / 0.82) : 1),
+            gr = lerp(0.15, 0.06, e) * (1 - 0.6 * v),
+            tw = 0.35 * (1 - v),
+            u = A.getX(i) * cu + e * cu * 0.45,
+            w = A.getZ(i) * gr;
+          A.setXYZ(
+            i,
+            (u * Math.cos(tw) - w * Math.sin(tw)) * s,
+            (0.25 + v * 6.65) * s,
+            (u * Math.sin(tw) + w * Math.cos(tw)) * s,
+          );
+        }
+        g.computeVertexNormals();
+        const b = new THREE.Mesh(g, C.white);
         const q = group(b);
         q.rotation.z = (i * tau) / 3;
         return q;
@@ -1317,7 +1373,23 @@ export function landmarks(W) {
       box(3.2, 3.6, 0.1, C.white, 0, 0, 5.52),
       box(2.9, 3.3, 0.12, C.wood, 0, 0, 5.53),
       box(1.4, 1.2, 0.12, C.white, 0, 5.4, 5.6),
+      // boquera del pajar abierta, con la paja asomando, y la viga con su polea
       box(1.1, 0.9, 0.14, C.dark, 0, 5.55, 5.6),
+      rbox(1.02, 0.42, 0.3, K.hay, 0, 5.55, 5.58, 0.12),
+      box(0.16, 0.18, 1.5, C.wood, 0, 7.0, 5.9),
+      cyl(0.16, 0.16, 0.08, C.dark, 0, 6.8, 6.45, 16, 'x'),
+      tube(
+        [
+          [0, 6.8, 6.6],
+          [0, 5.2, 6.6],
+        ],
+        0.018,
+        K.hay,
+        1,
+      ),
+      torus(0.08, 0.02, C.dark, 0, 5.12, 6.6, false),
+      box(0.05, 3.3, 0.14, C.dark, 0, 0, 5.53),
+      [-0.28, 0.28].map(u => box(0.06, 0.36, 0.2, C.dark, u, 1.3, 5.55)),
       [-1, 1].map(k => [
         tube(
           [
@@ -1510,19 +1582,61 @@ export function landmarks(W) {
       const o = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 2.6, bevelEnabled: false }), col(c, 0.85));
       o.position.z = -1.3;
       o.castShadow = true;
-      const d = new THREE.Mesh(
-        new THREE.ShapeGeometry(
-          (() => {
-            const q = new THREE.Shape();
-            q.moveTo(-0.5, 0);
-            q.lineTo(0.5, 0);
-            q.lineTo(0, 1.3);
-            return q;
-          })(),
-        ),
-        C.dark,
-      );
-      d.position.z = 1.32;
+      // puerta recogida a un lado, varillas, ventanita, vientos y piquetas
+      const tri = (a, b, c, m, z) => {
+          const q = new THREE.Shape();
+          q.moveTo(...a);
+          q.lineTo(...b);
+          q.lineTo(...c);
+          const e = new THREE.Mesh(new THREE.ShapeGeometry(q), m);
+          e.position.z = z;
+          return e;
+        },
+        claro = col('#f1e6cc', 0.9),
+        d = group(
+          tri([-0.55, 0.02], [0.55, 0.02], [0, 1.35], C.dark, 1.306),
+          tri([0.3, 0.02], [0.62, 0.02], [0, 1.4], claro, 1.314),
+          tri([-0.62, 0.02], [-0.5, 0.02], [0, 1.4], claro, 1.314),
+          [-1.31, 1.31].map(z =>
+            [-1, 1].map(k =>
+              tube(
+                [
+                  [k * 1.32, 0, z],
+                  [-k * 0.06, 1.78, z],
+                ],
+                0.022,
+                C.metal,
+                1,
+              ),
+            ),
+          ),
+          cyl(0.026, 0.026, 2.74, C.metal, 0, 1.69, 0, 8, 'z'),
+          [-1, 1].map(z =>
+            tube(
+              [
+                [0, 1.7, z * 1.36],
+                [0, 0.02, z * 2.35],
+              ],
+              0.009,
+              claro,
+              1,
+            ),
+          ),
+          [-1, 1].map(k =>
+            [-0.75, 0.75].map(z => [
+              tube(
+                [
+                  [k * 0.78, 0.68, z],
+                  [k * 1.95, 0.02, z],
+                ],
+                0.009,
+                claro,
+                1,
+              ),
+              cyl(0.02, 0.02, 0.16, C.metal, k * 1.95, 0, z, 6),
+            ]),
+          ),
+        );
       at(group(o, d), x, z, r);
       cir(x, z, 1.4);
     };

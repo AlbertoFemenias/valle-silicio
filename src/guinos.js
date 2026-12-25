@@ -379,9 +379,16 @@ export class Guinos {
         k = 0.85 + Math.sin(Math.atan2(w, u) * 5 + 1) * 0.07 * r,
         a = u * k,
         b = w * k;
-      P.setXYZ(i, x + a, ground(x + a, z - b) + 0.13 * Math.sqrt(Math.max(0, 1 - r * r)) + 0.03 - (r > 0.98 ? 0.08 : 0), z - b);
+      P.setXYZ(i, x + a, ground(x + a, z - b) + 0.09 * (1 - r * r) + 0.025, z - b);
     }
     d.geometry.computeVertexNormals();
+    {
+      const c = new Float32Array(P.count * 4).fill(1);
+      for (let i = 0; i < P.count; i++) c[i * 4 + 3] = [1, 1, 1, 1, 1, 0.95, 0.8, 0.52, 0.22, 0][Math.floor(i / 41)];
+      d.geometry.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
+      d.material = sn.clone();
+      Object.assign(d.material, { vertexColors: true, transparent: true, depthWrite: false });
+    }
     d.receiveShadow = true;
     this.S.add(d);
   }

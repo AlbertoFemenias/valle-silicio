@@ -213,11 +213,77 @@ export function windowBox(W, w, h, x, y, z, bars = 1, seg) {
   g.position.set(x, y, z);
   return g;
 }
+/** Pantalla del surtidor. El precio, cómo no, en potencias de dos. */
+let CONT;
+const contador = () =>
+  (CONT ||= new THREE.MeshStandardMaterial({
+    roughness: 0.35,
+    map: canvasTex(232, 144, x => {
+      x.fillStyle = '#18222b';
+      x.fillRect(0, 0, 232, 144);
+      x.fillStyle = '#c9d8b4';
+      x.fillRect(14, 12, 204, 52);
+      x.fillRect(14, 76, 204, 52);
+      x.fillStyle = '#1c2a1c';
+      x.textAlign = 'right';
+      x.font = '700 46px "Barlow Condensed"';
+      x.fillText('32,00 L', 208, 54);
+      x.fillText('1,024 €/L', 208, 118);
+    }),
+  }));
+/** Bandera al viento, 1:2:1, colgada del mástil que está en x. */
+const bandera = (x, y, z) =>
+  group(
+    [
+      ['#c7362c', 0, 0.25],
+      ['#efb62c', 0.25, 0.5],
+      ['#c7362c', 0.75, 0.25],
+    ].map(([c, b, a]) => {
+      const o = new THREE.PlaneGeometry(1.5, a, 14, 1),
+        P = o.attributes.position;
+      for (let i = 0; i < P.count; i++) {
+        const u = 0.5 - P.getX(i) / 1.5;
+        P.setZ(i, Math.sin(u * 7) * 0.09 * u);
+        P.setY(i, P.getY(i) - u * u * 0.12);
+      }
+      o.computeVertexNormals();
+      const m = col(c, 0.8).clone();
+      m.side = THREE.DoubleSide;
+      const q = new THREE.Mesh(o, m);
+      q.position.set(x - 0.75, y + b + a / 2, z);
+      q.castShadow = true;
+      return q;
+    }),
+  );
+/** Dos brillos en diagonal: lo que hace que un cristal oscuro parezca cristal y no un agujero. */
+const reflejo = (w, h, x, y, z) => {
+  const P = [];
+  for (const [a, b] of [
+    [0.12, 0.34],
+    [0.42, 0.5],
+  ]) {
+    const q = (u, v) => [x + (u - 0.5) * w, y + v * h, z];
+    const A = q(a, 0.04),
+      B = q(b, 0.04),
+      D = q(a + 0.42, 0.96),
+      E = q(b + 0.42, 0.96);
+    P.push(...A, ...B, ...E, ...A, ...E, ...D);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, col('#6f8ba3', 0.2));
+};
 export const door = (c, x, z, h = 2.0, w = 1.05) =>
   group(
     box(w + 0.24, h + 0.12, 0.12, C.trim, x, 0, z),
     box(w, h, 0.16, col(c, 0.6), x, 0, z),
-    box(w * 0.62, h * 0.42, 0.18, col('#1a2230', 0.2), x, h * 0.48, z),
+    // junquillo, cristal con su reflejo y cuarterón de abajo
+    box(w * 0.7, h * 0.46, 0.175, C.trim, x, h * 0.46, z),
+    box(w * 0.6, h * 0.41, 0.185, col('#31465a', 0.12, 0.25), x, h * 0.485, z),
+    reflejo(w * 0.6, h * 0.41, x, h * 0.485, z + 0.106),
+    box(w * 0.62, h * 0.24, 0.18, col(c, 0.75), x, h * 0.13, z),
     sphere(0.05, M.brass, x + w * 0.36, h * 0.45, z + 0.12, 8),
     pisa(box(w + 0.7, 0.1, 0.8, C.stone, x, 0, z + 0.4)),
   );
@@ -350,7 +416,7 @@ export function building(b, W, W2 = W) {
     wall = tmat(b.wall, b.color),
     k = b.wall === 'metal' ? 0.6 : 0.45,
     F = 0.02;
-  const add = (...a) => g.add(...a);
+  const add = (...a) => g.add(...a.flat(9));
   add(box(w, h, d, wall, 0, 0, -d / 2, k));
   const S = (t, sw, sh, y, z = 0.2, big) => {
     const s = sign(t, sw, sh, b.sc, big);
@@ -360,9 +426,11 @@ export function building(b, W, W2 = W) {
   };
   if (b.kind === 'house') {
     add(box(w + 0.1, 1.8, d + 0.1, C.stone, 0, -1.78, -d / 2), box(w - 0.08, 1.6, 1.96, C.stone, 0, -1.6, 0.98));
-    if (b.two) add(box(w * 0.94, 2.6, d * 0.9, wall, 0, h, -d / 2, k));
+    if (b.two) add(box(w, 2.6, d, wall, 0, h, -d / 2, k), box(w + 0.08, 0.2, d + 0.08, C.trim, 0, h - 0.1, -d / 2));
     const top = b.two ? h + 2.6 : h;
-    add(gable(w * (b.two ? 0.94 : 1), d * (b.two ? 0.9 : 1), 2.2, tmat('shingle', b.roof), top, wall));
+    for (const x of [-1, 1])
+      for (const z of [0, -d]) add(box(0.2, top, 0.2, C.trim, x * (w / 2 - 0.06), 0, z + (z ? 0.06 : -0.06)));
+    add(gable(w, d, 2.2, tmat('shingle', b.roof), top, wall));
     g.children.at(-1).position.z = -d / 2;
     add(box(0.8, 2, 0.8, tmat('brick', '#9a5b48'), w * 0.28, top + 0.6, -d / 2 - 1, 0.5));
     add(pisa(box(w, 0.28, 2, C.wood, 0, 0, 1)), box(w + 0.3, 0.14, 2.3, tmat('shingle', b.roof), 0, 2.75, 1.05));
@@ -375,7 +443,7 @@ export function building(b, W, W2 = W) {
     const dr = door(b.messy ? '#7a4a30' : '#a83c32', 0, F);
     dr.position.y = 0.28;
     add(dr, windowBox(W, 1.3, 1.3, -w * 0.31, 0.95, F), windowBox(W, 1.3, 1.3, w * 0.31, 0.95, F));
-    if (b.two) for (const x of [-w * 0.27, 0, w * 0.27]) add(windowBox(W, 1, 1.2, x, h + 0.7, -d * 0.05 + F));
+    if (b.two) for (const x of [-w * 0.27, 0, w * 0.27]) add(windowBox(W, 1, 1.2, x, h + 0.7, F));
     if (b.messy) {
       const l = group(
         box(0.08, 5.4, 0.08, C.wood, -0.28, 0, 0),
@@ -561,26 +629,40 @@ export function building(b, W, W2 = W) {
     g.children.at(-1).rotation.y = Math.PI / 2;
     g.children.at(-1).position.z = -1.6;
     add(
-      box(1.8, 2.6, 1.8, C.white, 0, h + 1, -3),
+      box(1.8, 1.1, 1.8, C.white, 0, h + 1, -3),
+      // campanario abierto: cuatro pilares, barandilla y la campana colgada de su yugo
+      box(2, 0.12, 2, C.trim, 0, h + 2.08, -3),
+      [-1, 1].map(i => [-1, 1].map(j => box(0.22, 1.35, 0.22, C.white, i * 0.78, h + 2.2, -3 + j * 0.78))),
+      box(1.8, 0.14, 1.8, C.white, 0, h + 3.5, -3),
+      box(1.5, 0.1, 0.12, C.wood, 0, h + 3.28, -3),
+      cyl(0.13, 0.2, 0.2, M.brass, 0, h + 3.04, -3, 16),
+      cyl(0.2, 0.36, 0.36, M.brass, 0, h + 2.68, -3, 18),
+      cyl(0.39, 0.39, 0.06, M.brass, 0, h + 2.64, -3, 18),
+      sphere(0.08, C.dark, 0, h + 2.6, -3, 10),
       cyl(0, 1.5, 1.6, tmat('shingle', '#4a4f5c'), 0, h + 3.6, -3, 4),
-      sphere(0.35, M.brass, 0, h + 2.4, -2, 12),
     );
-    g.children.at(-2).rotation.y = Math.PI / 4;
+    g.children.at(-1).rotation.y = Math.PI / 4;
     [-5.6, -3.4, 3.4, 5.6].forEach((x, i) => add(windowBox(W, 1.5, 1.9, x, 1.1, F, 1, [i / 4, (i + 1) / 4])));
     add(
       door('#2f5f8f', 0, F, 2.3, 1.7),
       cyl(0.06, 0.06, 6, C.metal, 6.9, 0, 1.2, 8),
-      box(1.5, 0.45, 0.04, col('#c7362c'), 6.1, 5.35, 1.2),
-      box(1.5, 0.45, 0.04, col('#efb62c'), 6.1, 4.9, 1.2),
+      sphere(0.1, M.brass, 6.9, 6.05, 1.2, 10),
+      bandera(6.86, 4.9, 1.2),
     );
     S(b.sign, 4, 0.75, 3.3, 0.12);
   }
   if (b.kind === 'garage') {
     for (const x of [-w * 0.27, w * 0.04]) {
-      add(box(2.9, 2.8, 0.12, C.trim, x, 0, F), box(2.6, 2.6, 0.24, x < 0 ? col('#1b212b') : col('#b9bfc6', 0.6), x, 0, F));
+      const pano = box(2.6, 2.6, 0.24, x < 0 ? W : col('#b9bfc6', 0.6), x, 0, F);
+      // por la puerta abierta se ve el taller: del dibujo solo entra el trozo de la izquierda
+      if (x < 0) {
+        const u = pano.geometry.attributes.uv;
+        for (let i = 16; i < 20; i++) u.setX(i, u.getX(i) * 0.36);
+      }
+      add(box(2.9, 2.8, 0.12, C.trim, x, 0, F), pano);
       if (x > 0) for (let i = 1; i < 6; i++) add(box(2.6, 0.05, 0.28, C.dark, x, i * 0.43, F));
     }
-    add(box(2, 0.12, 2, W, -w * 0.27, 2.45, -1.2), door('#c9702e', dx, F), box(w * 0.7, 0.95, 0.12, C.dark, 0, h - 1.05, 0.04));
+    add(door('#c9702e', dx, F), box(w * 0.7, 0.95, 0.12, C.dark, 0, h - 1.05, 0.04));
     S(b.sign, w * 0.6, 0.85, h - 0.58, 0.14);
     add(
       [0, 1, 2].map(i => torus(0.42, 0.17, C.dark, w / 2 + 0.9, 0.18 + i * 0.32, 0.6)),
@@ -600,8 +682,28 @@ export function building(b, W, W2 = W) {
       add(
         pisa(box(1.6, 0.16, 2.2, C.stone, x, 0, 4.6)),
         rbox(0.85, 1.7, 0.6, col('#c7362c', 0.4), x, 0.16, 4.6, 0.12),
-        box(0.6, 0.4, 0.64, C.white, x, 1.2, 4.6),
-        sphere(0.32, C.white, x, 2.15, 4.6, 14),
+        box(0.87, 0.14, 0.62, C.white, x, 0.86, 4.6),
+        box(0.66, 0.44, 0.64, C.white, x, 1.18, 4.6),
+        box(0.58, 0.36, 0.66, contador(), x, 1.22, 4.6),
+        cyl(0.16, 0.2, 0.12, C.metal, x, 1.84, 4.6, 14),
+        sphere(0.3, C.white, x, 2.18, 4.6, 16),
+        // boquerel colgado en el costado y su manguera, que llega al suelo y vuelve
+        box(0.06, 0.34, 0.2, C.dark, x + 0.45, 1.05, 4.6),
+        box(0.07, 0.1, 0.24, C.metal, x + 0.5, 1.22, 4.66),
+        box(0.05, 0.2, 0.07, C.dark, x + 0.5, 1.04, 4.56),
+        tube(
+          [
+            [x + 0.5, 1.06, 4.56],
+            [x + 0.56, 0.6, 4.6],
+            [x + 0.6, 0.28, 4.75],
+            [x + 0.56, 0.3, 4.95],
+            [x + 0.48, 0.7, 4.86],
+            [x + 0.42, 1.5, 4.72],
+          ],
+          0.028,
+          C.dark,
+          22,
+        ),
       );
     }
     S(b.sign, 5, 0.42, 4.77, 7.87);
@@ -643,6 +745,56 @@ export function building(b, W, W2 = W) {
       rbox(0.46, 0.4, 0.4, mat('#cfc5ac', 0.8), -w / 2 + 0.75, 0.1, 0.62, 0.06),
       rbox(0.58, 0.44, 0.02, C.dark, -w / 2 + 0.75, 0.1, 1.25, 0.05),
     );
+  if (b.id === 'barberia') {
+    // el poste de barbero, con sus rayas en espiral
+    const x = (dx + 0.65 + w / 2) / 2,
+      m = new THREE.MeshStandardMaterial({
+        roughness: 0.3,
+        map: canvasTex(128, 256, c => {
+          c.fillStyle = '#f6f1e6';
+          c.fillRect(0, 0, 128, 256);
+          for (let i = -2; i < 6; i++)
+            for (const [q, o] of [
+              ['#c7362c', 0],
+              ['#2f5fa8', 32],
+            ]) {
+              const y = i * 64 + o;
+              c.fillStyle = q;
+              c.beginPath();
+              c.moveTo(0, y);
+              c.lineTo(128, y + 64);
+              c.lineTo(128, y + 80);
+              c.lineTo(0, y + 16);
+              c.fill();
+            }
+        }),
+      });
+    add(
+      cyl(0.11, 0.11, 0.8, m, x, 1.35, 0.3, 20),
+      cyl(0.14, 0.14, 0.07, C.metal, x, 1.28, 0.3, 18),
+      cyl(0.14, 0.14, 0.07, C.metal, x, 2.15, 0.3, 18),
+      sphere(0.12, C.metal, x, 2.26, 0.3, 14),
+      sphere(0.09, C.metal, x, 1.26, 0.3, 12),
+      box(0.08, 0.05, 0.3, C.metal, x, 1.29, 0.14),
+      box(0.08, 0.05, 0.3, C.metal, x, 2.16, 0.14),
+    );
+  }
+  if (b.name === 'Correos') {
+    // buzón amarillo de los de toda la vida
+    const x = w / 2 - 0.55,
+      am = col('#f2bd1d', 0.45),
+      s = sign('CORREOS', 0.46, 0.12, '#24406e');
+    s.position.set(x, 0.86, 1.315);
+    add(
+      cyl(0.33, 0.33, 0.1, C.dark, x, 0, 1, 20),
+      corta(cyl(0.29, 0.29, 1.02, am, x, 0.1, 1, 24)),
+      cyl(0.32, 0.32, 0.07, am, x, 1.12, 1, 24),
+      cyl(0.14, 0.31, 0.14, am, x, 1.19, 1, 24),
+      box(0.3, 0.045, 0.04, C.dark, x, 1.0, 1.28),
+      box(0.36, 0.02, 0.06, am, x, 1.055, 1.295),
+      s,
+    );
+  }
   if (b.id === 'julia')
     add(
       [0, 1, 2, 3, 4].map(i => {
@@ -850,7 +1002,7 @@ export function bike() {
 /** Monopatín viejo, con pegatinas. */
 export function monopatin() {
   const c = Object.assign(mat('#c7362c', 0.5), { userData: { own: true } }),
-    R = 0.06,
+    R = 0.033,
     eje = z =>
       [-1, 1].map(s => {
         const w = wheel(R * 0.55, 0.022 + R * 0.45, z, { radios: 0 });
@@ -868,7 +1020,13 @@ export function monopatin() {
         p.rotation.x = -s * 0.38;
         return p;
       }),
-      [0.27, -0.27].map(z => rbox(0.2, 0.05, 0.07, C.metal, 0, 0.08, z, 0.01)),
+      // ejes: base atornillada, brazo y eje de rueda a rueda
+      [0.27, -0.27].map(z => [
+        rbox(0.1, 0.02, 0.13, C.dark, 0, 0.112, z, 0.004),
+        cyl(0.02, 0.028, 0.04, C.metal, 0, 0.074, z, 10),
+        cyl(0.017, 0.017, 0.16, C.metal, 0, 0.055, z, 10, 'x'),
+        cyl(0.008, 0.008, 0.3, C.metal, 0, 0.055, z, 8, 'x'),
+      ]),
       rbox(0.09, 0.004, 0.09, C.white, 0.02, 0.127, 0.1, 0.002),
     );
   g.w = W;

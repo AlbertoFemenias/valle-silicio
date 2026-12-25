@@ -259,8 +259,56 @@ export class World {
     this.cir(P.x, P.z, 3.75);
     {
       const g = group(cyl(0.16, 0.22, 1.4, C.trunk, 0, 0, 0, 9));
-      for (let i = 0; i < 5; i++) g.add(cyl(0, 1.75 - i * 0.28, 1.9, C.pine, 0, 0.9 + i * 1.05, 0, 10));
+      // cada piso de ramas, con las puntas caídas y sin quedar dos seguidas iguales
+      for (let i = 0; i < 5; i++) {
+        const o = new THREE.CylinderGeometry(0, 1.75 - i * 0.28, 1.9, 22, 1),
+          A = o.attributes.position;
+        for (let j = 0; j < A.count; j++)
+          if (A.getY(j) < 0 && Math.hypot(A.getX(j), A.getZ(j)) > 0.1) {
+            const c = Math.round((Math.atan2(A.getX(j), A.getZ(j)) / tau) * 22) & 1;
+            A.setXYZ(j, A.getX(j) * (c ? 1.05 : 0.84), A.getY(j) - (c ? 0.16 : 0), A.getZ(j) * (c ? 1.05 : 0.84));
+          }
+        o.computeVertexNormals();
+        const q = new THREE.Mesh(o, C.pine);
+        q.position.y = 1.85 + i * 1.05;
+        q.rotation.y = i * 1.3;
+        q.castShadow = q.receiveShadow = true;
+        g.add(q);
+      }
+      // la estrella de la punta
+      const e = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 0.16 : 0.38,
+          a = (i * Math.PI) / 5;
+        e[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r);
+      }
+      const m = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(e, { depth: 0.05, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 }),
+        new THREE.MeshStandardMaterial({ color: '#ffd257', roughness: 0.35, emissive: '#ffb52e', emissiveIntensity: 0.55 }),
+      );
+      m.position.set(0, 7.2, -0.025);
+      g.add(m);
       at(g, P.x, P.z, 0, py + 0.3);
+    }
+    // la tira de luces va apoyada en las ramas: el radio sale del piso que más sobresale a cada altura
+    const vuelo = h => {
+        let r = 0;
+        for (let i = 0; i < 5; i++) {
+          const k = (h - 0.9 - i * 1.05) / 1.9;
+          if (k >= 0 && k < 1) r = Math.max(r, (1.75 - i * 0.28) * (1 - k));
+        }
+        return r + 0.04;
+      },
+      luz = i => {
+        const a = i * 0.7,
+          h = 1.0 + i * 0.079,
+          r = vuelo(h);
+        return [Math.cos(a) * r, h, Math.sin(a) * r];
+      };
+    {
+      const L = [];
+      for (let i = 0; i <= 69; i += 0.5) L.push(luz(i));
+      at(group(tube(L, 0.014, C.dark, 280)), P.x, P.z, 0, py + 0.3);
     }
     this.gar = new THREE.InstancedMesh(
       new THREE.SphereGeometry(0.09, 7, 5),
@@ -268,10 +316,8 @@ export class World {
       70,
     );
     for (let i = 0; i < 70; i++) {
-      const a = i * 0.7,
-        h = py + 1.5 + i * 0.077,
-        r = 1.95 - i * 0.0262;
-      this.gar.setMatrixAt(i, M4.makeTranslation(P.x + Math.cos(a) * r, h, P.z + Math.sin(a) * r));
+      const [a, h, b] = luz(i);
+      this.gar.setMatrixAt(i, M4.makeTranslation(P.x + a, py + 0.3 + h, P.z + b));
     }
     this.gar.setColorAt(0, new THREE.Color());
     S.add(this.gar);

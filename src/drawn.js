@@ -452,7 +452,33 @@ const SHOW = {
     for (let i = 0; i < 6; i++) R(x, '#1f5f5b', 590 + i * 18, 170, 8, 110);
   },
   taller(x, W, H) {
-    SHOW.gasolinera(x, W, H);
+    // solo se ve la parte izquierda, por la puerta abierta: herramientas en la pared y un motor en marcha
+    room(x, W, H, '#8b97a3', '#66717d', '#4b525b');
+    R(x, '#a8744a', 24, 36, 210, 130, 6);
+    for (let i = 0; i < 6; i++) {
+      const a = 44 + i * 31;
+      R(x, i % 2 ? '#c7362c' : '#efb62c', a, 100, 10, 46, 4);
+      R(x, '#d5dae0', a + 2, 56, 6, 46, 2);
+      R(x, '#d5dae0', a - 3, 50, 16, 12, 5);
+    }
+    R(x, '#f4efe4', 262, 50, 78, 96, 3);
+    R(x, '#c7362c', 262, 50, 78, 24, 3);
+    for (let i = 0; i < 12; i++) R(x, '#5b636d', 270 + (i % 4) * 17, 84 + Math.floor(i / 4) * 18, 10, 10, 2);
+    R(x, '#dfe9f2', 60, 6, 240, 10, 4);
+    x = ante(x);
+    // armario de cajones
+    R(x, '#b5291f', 30, 196, 120, 132, 6);
+    for (let i = 0; i < 4; i++) {
+      R(x, '#d8433b', 38, 206 + i * 30, 104, 24, 3);
+      R(x, '#e6e2d8', 70, 215 + i * 30, 40, 5, 2);
+    }
+    O(x, '#1c222b', 50, 334, 9);
+    O(x, '#1c222b', 130, 334, 9);
+    // ruedas apiladas y bidón
+    for (let i = 0; i < 3; i++) R(x, '#20262f', 196, 292 - i * 34, 86, 32, 14);
+    for (let i = 0; i < 3; i++) R(x, '#3b434e', 212, 304 - i * 34, 54, 8, 4);
+    R(x, '#33588f', 296, 236, 60, 92, 8);
+    R(x, '#4a73ad', 296, 262, 60, 6);
   },
   casa(x, W, H, i = 0) {
     const c = ['#c7564a', '#5f86a8', '#e6d2a0', '#7f9f7a'][i % 4];

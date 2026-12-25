@@ -954,7 +954,18 @@ export function wagon(c, n) {
       cyl(0.09, 0.09, 0.16, br, 0.6, 2.62, k * 2.6, 10),
     ]),
   );
-  const rf = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 6.02, 22, 1, false, -0.63, 1.26), cr);
+  // el techo es solo el arco: con tapas de cilindro, cada testero acababa en un pico hasta el eje
+  const rf = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 6.02, 22, 1, true, -0.63, 1.26), cr),
+    tapa = new THREE.Shape();
+  tapa.absarc(0, 0, 1.745, Math.PI / 2 - 0.63, Math.PI / 2 + 0.63, false);
+  g.add(
+    [-1, 1].map(k => {
+      const o = new THREE.Mesh(new THREE.ShapeGeometry(tapa, 20), cr);
+      o.position.set(0, 1.62, k * 3.005);
+      o.rotation.y = k > 0 ? 0 : Math.PI;
+      return o;
+    }),
+  );
   rf.rotation.x = -Math.PI / 2;
   rf.position.set(0, 1.62, 0);
   rf.castShadow = true;
@@ -1756,11 +1767,11 @@ export const duck = (male, kid) => {
         return o;
       }),
       at(cyl(0.02, 0.12, 0.2, b, 0, 0, 0, 8), 0, 0.2, -0.36, -1),
-      cyl(0.07, 0.1, 0.2, h, 0, 0.18, 0.22, 10),
-      male && !kid ? at(torus(0.075, 0.018, M.white), 0, 0.25, 0.225, Math.PI / 2) : null,
+      cyl(0.07, 0.1, 0.2, h, 0, 0.18, 0.22, 18),
+      male && !kid ? torus(0.084, 0.013, M.white, 0, 0.26, 0.22) : null,
       sphere(0.115, h, 0, 0.44, 0.25, 12),
       rbox(0.09, 0.035, 0.15, y, 0, 0.4, 0.38, 0.015),
-      [-1, 1].map(s => sphere(0.018, M.black, s * 0.075, 0.47, 0.33, 6)),
+      [-1, 1].map(s => sphere(0.02, M.black, s * 0.078, 0.47, 0.328, 12)),
     );
   return fuse(g);
 };
@@ -1875,42 +1886,79 @@ export const rowboat = () => {
       E(ring, 0.05, mat('#f1e6cc', 0.6), 0.4),
       (() => {
         // el fondo, algo más estrecho que el casco: no asoma por el costado
-        const o = E(sh, 0.05, i, 0.06);
+        const o = E(sh, 0.05, mat('#8f6238', 0.85), 0.06);
         o.scale.set(0.95, 0.96, 1);
         return o;
       })(),
       [-0.7, 0.35].map(z => box(1.34, 0.06, 0.28, i, 0, 0.27, z)),
       [-1, 1].map(k => [
-        at(cyl(0.025, 0.025, 1.9, i, 0, 0, 0, 7), k * 0.35, 0.36, -0.2, Math.PI / 2 - 0.05, 0, k * 0.1),
-        torus(0.05, 0.014, C.metal, k * 0.82, 0.5, 0.1, false),
+        // remo tumbado sobre los bancos: caña, puño y pala en la misma línea
+        (() => {
+          const claro = mat('#e3b67c', 0.7),
+            o = group(
+              cyl(0.022, 0.022, 1.5, claro, 0, 0, -0.24, 10, 'z'),
+              cyl(0.03, 0.03, 0.16, C.dark, 0, 0, -0.97, 10, 'z'),
+              rbox(0.13, 0.024, 0.42, claro, 0, -0.012, 0.7, 0.01),
+              box(0.132, 0.026, 0.07, M.red, 0, -0.013, 0.86),
+            );
+          o.position.set(k * 0.3, 0.356, -0.12);
+          o.rotation.y = -k * 0.06;
+          return o;
+        })(),
+        torus(0.05, 0.014, C.metal, k * 0.72, 0.53, 0.1, false),
+        cyl(0.014, 0.014, 0.05, C.metal, k * 0.72, 0.44, 0.1, 8),
       ]),
     ),
   );
 };
 export const frog = () => {
-  const g = mat('#5f9a3f', 0.6),
-    l = mat('#c9d98a', 0.7);
+  const g = mat('#5f9a3f', 0.45),
+    os = mat('#4b7f33', 0.5),
+    l = mat('#d3dfa0', 0.6),
+    oro = mat('#e8c440', 0.3),
+    es = (r, m, x, y, z, a = 1, b = 1, c = 1) => {
+      const o = sphere(r, m, x, y, z, 18);
+      o.scale.set(a, b, c);
+      return o;
+    };
   return fuse(
     group(
-      (() => {
-        const o = sphere(0.13, g, 0, 0.1, 0, 10);
-        o.scale.set(1, 0.75, 1.2);
-        return o;
-      })(),
-      (() => {
-        const o = sphere(0.1, l, 0, 0.075, 0.04, 8);
-        o.scale.set(0.95, 0.6, 1.2);
-        return o;
-      })(),
+      es(0.13, g, 0, 0.105, -0.01, 0.95, 0.72, 1.2),
+      es(0.115, l, 0, 0.078, 0.035, 0.94, 0.62, 1.12),
+      // morro, con la sonrisa de lado a lado
+      es(0.1, g, 0, 0.13, 0.1, 1.05, 0.6, 0.72),
+      tube(
+        [
+          [-0.098, 0.13, 0.1],
+          [-0.07, 0.112, 0.146],
+          [0, 0.106, 0.172],
+          [0.07, 0.112, 0.146],
+          [0.098, 0.13, 0.1],
+        ],
+        0.004,
+        os,
+        16,
+      ),
+      [-0.05, 0, 0.055].map((z, i) => es(0.018, os, (i - 1) * 0.045, 0.192 - Math.abs(z) * 0.12, z - 0.05, 1.2, 0.5, 1.2)),
       [-1, 1].map(k => [
-        sphere(0.042, g, k * 0.065, 0.19, 0.08, 8),
-        sphere(0.024, M.black, k * 0.075, 0.2, 0.105, 6),
-        (() => {
-          const o = sphere(0.07, g, k * 0.12, 0.05, -0.06, 8);
-          o.scale.set(0.6, 0.7, 1.4);
-          return o;
-        })(),
-        rbox(0.07, 0.02, 0.09, g, k * 0.11, 0, 0.1, 0.01),
+        es(0.04, g, k * 0.06, 0.185, 0.085),
+        es(0.031, oro, k * 0.07, 0.192, 0.098),
+        es(0.021, M.black, k * 0.079, 0.195, 0.112, 0.9, 0.7, 1),
+        // muslo, y pata plegada con tres dedos
+        es(0.07, g, k * 0.118, 0.062, -0.06, 0.62, 0.78, 1.35),
+        es(0.03, g, k * 0.142, 0.022, -0.035, 0.8, 0.8, 1.9),
+        [-0.5, 0, 0.5].map(a => at(rbox(0.018, 0.012, 0.08, os, 0, 0, 0.03, 0.005), k * 0.15, 0.002, 0.0, 0, k * 0.5 + a)),
+        tube(
+          [
+            [k * 0.085, 0.09, 0.09],
+            [k * 0.115, 0.05, 0.11],
+            [k * 0.105, 0.012, 0.13],
+          ],
+          0.017,
+          g,
+          8,
+        ),
+        [-0.5, 0, 0.5].map(a => at(rbox(0.014, 0.01, 0.05, os, 0, 0, 0.018, 0.004), k * 0.105, 0.002, 0.13, 0, k * 0.3 + a)),
       ]),
     ),
   );

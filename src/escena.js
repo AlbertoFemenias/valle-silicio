@@ -176,7 +176,26 @@ export function escena(W) {
     gal = group(
       box(1.7, 1.1, 1.4, mat('#b5563f', 0.85), 0, 0.45, -1),
       gable(1.7, 1.4, 0.6, mat('#4a4f5c', 0.85), 1.55, mat('#b5563f', 0.85), 0.18),
-      rbox(0.5, 0.6, 0.04, C.dark, 0, 0.5, -0.29, 0.02),
+      // puerta con su marco, rampa con travesaños, ventana de malla, nidal y zócalo
+      box(0.62, 0.7, 0.05, C.trim, 0, 0.47, -0.3),
+      box(0.48, 0.58, 0.06, C.dark, 0, 0.49, -0.295),
+      ...(() => {
+        const q = group(
+          box(0.46, 0.04, 1.05, pal, 0, 0, 0),
+          [-0.4, -0.2, 0, 0.2, 0.4].map(z => box(0.46, 0.03, 0.04, C.wood, 0, 0.035, z)),
+        );
+        q.position.set(0, 0.22, 0.2);
+        q.rotation.x = 0.42;
+        return [q];
+      })(),
+      ...[-1, 1].flatMap(k => [
+        box(0.05, 0.42, 0.56, C.trim, k * 0.855, 0.92, -1),
+        box(0.06, 0.32, 0.46, C.dark, k * 0.855, 0.97, -1),
+        ...[-0.12, 0, 0.12].map(z => box(0.07, 0.32, 0.018, C.trim, k * 0.855, 0.97, -1 + z)),
+        box(0.07, 0.018, 0.46, C.trim, k * 0.855, 1.12, -1),
+        box(0.09, 1.1, 0.09, C.trim, k * 0.83, 0.45, -0.32),
+        box(0.09, 1.1, 0.09, C.trim, k * 0.83, 0.45, -1.68),
+      ]),
       [-0.7, 0.7].flatMap(x => [-1.55, -0.45].map(z => box(0.12, 0.5, 0.12, C.wood, x, -0.02, z))),
       ...Array.from({ length: 16 }, (_, i) => {
         const a = (i / 16) * Math.PI * 2 + Math.PI / 2;

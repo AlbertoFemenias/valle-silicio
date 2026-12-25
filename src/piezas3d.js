@@ -1126,14 +1126,42 @@ export function bandeja(formato, modeloCaja) {
 export function separador() {
   return group(cyl(0.12, 0.12, 0.28, oro, 0, 0, 0, 6), cyl(0.05, 0.05, 0.012, negro, 0, 0.275, 0, 12));
 }
+/** Los dos tornillos de un PC, distintos a simple vista: el 6-32 es más gordo, de rosca ancha (32 hilos por pulgada: 0,79 mm) y cabeza hexagonal;
+ * el M3, más fino, de rosca apretada (0,5 mm) y cabeza redonda. */
 export function tornillo(tipo) {
-  const g = group(
-    cyl(0.15, 0.13, 0.08, acero, 0, 0, 0, 20),
-    box(0.18, 0.02, 0.035, negro, 0, 0.07, 0, 0),
-    box(0.035, 0.02, 0.18, negro, 0, 0.07, 0, 0),
-    cyl(tipo === 'M3' ? 0.045 : 0.065, tipo === 'M3' ? 0.045 : 0.065, 0.26, acero2, 0, -0.26, 0, 10),
+  const m3 = tipo === 'M3',
+    r = (m3 ? 1.5 : 1.75) * U * 1.35,
+    paso = (m3 ? 0.5 : 0.794) * U * 1.35,
+    n = Math.floor(0.25 / paso),
+    P = [[0, -0.27]];
+  P.push([r * 0.62, -0.268]);
+  for (let i = 0; i < n; i++) {
+    const y = -0.255 + (i * 0.255) / n;
+    P.push([r * 0.74, y], [r, y + (0.255 / n) * 0.5]);
+  }
+  P.push([r * 0.74, 0.004]);
+  const L = new THREE.LatheGeometry(
+      P.map(q => new THREE.Vector2(...q)),
+      16,
+    ),
+    // la rosca sube al dar la vuelta: cada columna de puntos va un poco más alta que la anterior
+    A = L.attributes.position;
+  for (let c = 0; c <= 16; c++)
+    for (let i = 2; i < P.length - 1; i++) {
+      const k = c * P.length + i;
+      A.setY(k, Math.min(0.004, A.getY(k) + ((c / 16) * 0.255) / n));
+    }
+  L.computeVertexNormals();
+  const v = new THREE.Mesh(L, acero2);
+  v.castShadow = true;
+  return group(
+    m3
+      ? [cyl(0.115, 0.14, 0.045, acero, 0, 0.03, 0, 24), cyl(0.14, 0.14, 0.032, acero, 0, 0, 0, 24)]
+      : [cyl(0.165, 0.165, 0.018, acero, 0, 0, 0, 24), cyl(0.135, 0.135, 0.062, acero, 0, 0.016, 0, 6)],
+    box(0.15, 0.012, 0.03, negro, 0, m3 ? 0.066 : 0.069, 0, 0),
+    box(0.03, 0.012, 0.15, negro, 0, m3 ? 0.066 : 0.069, 0, 0),
+    v,
   );
-  return g;
 }
 
 // ───── corriente ─────
