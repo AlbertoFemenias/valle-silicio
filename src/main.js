@@ -220,6 +220,7 @@ function tick(dt) {
     if (!paused) B.step(dt);
     view.update(dt);
     hudTick(dt);
+    ambience(dt, true);
   } else {
     world.halt = !!$('.modal');
     world.update(dt);
@@ -253,16 +254,18 @@ let fading = 0;
 
 /** Sonido de ambiente según dónde estés: río, viento en lo alto y motor de la minimoto. */
 let ambT = 0;
-function ambience(dt) {
+function ambience(dt, dentro) {
   if ((ambT -= dt) > 0) return;
   ambT = 0.1;
+  // en la mesa de trabajo no se oye ni el río ni la moto
+  if (dentro) return snd.ambient(0, 0, 0, 0.5);
   const m = world.me,
     on = world.walk;
   let d = 99;
   for (let i = 8; i < RIVER.S.length; i += 6) d = Math.min(d, Math.hypot(RIVER.S[i].x - m.x, RIVER.S[i].z - m.z));
   if (m.z > 62) d = Math.min(d, land(m.x, m.z) * 5 + 6);
   snd.ambient(
-    on ? clamp(1 - d / 26) : 0.2,
+    on ? clamp(1 - d / 26) : 0.3,
     on ? clamp((m.y - 6) / 12) + Math.min(0.6, Math.abs(m.v) / 22) : 0.1,
     on && m.ride === 'moto' ? 0.15 + Math.abs(m.v) / 18 : 0,
     world.night,
@@ -566,7 +569,7 @@ function title() {
   });
   on(t, '.new', () =>
     ask2('¿Borrar la partida y empezar de cero?', 'Borrar', () => {
-      save = { ...nueva(), snd: save.snd, mus: save.mus };
+      save = { ...nueva(), snd: save.snd, mus: save.mus, vol: save.vol };
       store();
       fun.sync();
       for (const k of Object.keys(hub)) delete hub[k];
@@ -909,8 +912,13 @@ function pins() {
     y = h * 0.6;
   }
   // a la derecha están el mapa y los bytes; a la izquierda, la tarjeta de la tarea
-  const m = w < 760 ? 60 : 90,
-    alto = w < 760 || clamp(x, m, w - m) < 470 || clamp(x, m, w - m) > w - 300 ? 326 : 80,
+  // el cartel entero tiene que caber: medio ancho por cada lado
+  if (pin.tx !== pin.firstChild.textContent) {
+    pin.tx = pin.firstChild.textContent;
+    pin.an = pin.firstChild.offsetWidth / 2 + 8;
+  }
+  const m = Math.max(w < 760 ? 60 : 90, pin.an),
+    alto = w < 760 || clamp(x, m, w - m) < 470 || clamp(x, m, w - m) > w - 300 ? (world.me.ride ? 352 : 326) : 80,
     out = !p.on || x < m || x > w - m;
   pin.style.left = clamp(x, m, w - m) + 'px';
   pin.style.top = clamp(y, alto, Math.max(alto, h - 200)) + 'px';
@@ -1018,7 +1026,7 @@ function bigMap() {
   snd.play.page();
   const T = task(),
     m = el(
-      `<div class="modal"><div class="sheet paper mapa"><button class="x" aria-label="Cerrar">×</button><span class="dymo">${esc(JUEGO)}</span><div class="mp"></div><div class="lg"><span><i style="background:#c7362c"></i>Tu siguiente paso</span><span><i style="background:#1f7fb0"></i>Aviso pendiente</span><span><i style="background:#ffb52e"></i>Tú</span><span class="hint">Pulsa un sitio para marcarlo como destino. Los dibujos son cosas que hacer.</span></div></div></div>`,
+      `<div class="modal"><div class="sheet paper mapa"><button class="x" aria-label="Cerrar">×</button><span class="dymo">${esc(JUEGO)}</span><div class="mp"></div><div class="lg"><span><i style="background:#c7362c"></i>Tu siguiente paso</span>${openJobs().length ? '<span><i style="background:#1f7fb0"></i>Aviso pendiente</span>' : ''}<span><i style="background:#ffb52e"></i>Tú</span><span class="hint">Pulsa un sitio para marcarlo como destino. Los dibujos son cosas que hacer.</span></div></div></div>`,
     ),
     box = m.querySelector('.mp');
   close(m, () => {
@@ -1292,9 +1300,11 @@ async function use(id) {
     play(jobAt(id).id);
     return;
   }
-  let L;
+  let L, luego;
   const w = CAST[who] ? who : who === 'taller' ? 'walter' : Object.keys(HOME).find(k => HOME[k] === who);
-  if (w === GUIA && ['seal', 'chat', 'go', 'juego'].includes(G.k))
+  const dev = fun.devuelve(w);
+  if (dev) ({ L, luego } = dev);
+  else if (w === GUIA && ['seal', 'chat', 'go', 'juego'].includes(G.k))
     L = [
       [
         w,
@@ -1319,6 +1329,7 @@ async function use(id) {
   near(null);
   await (L.every(l => l[0] === 'narr') ? mira(who, L) : talk(L));
   world.frozen = false;
+  luego?.();
   near(world.near);
 }
 const ICO = {
@@ -1407,7 +1418,18 @@ const close = (m, f) => {
 };
 function settings() {
   const m = el(
-    `<div class="modal"><div class="sheet paper set" style="width:520px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Ajustes</span><div style="height:10px"></div><label>Sonido<input type="checkbox" data-k="snd" ${save.snd ? 'checked' : ''}></label><label>Música<input type="checkbox" data-k="mus" ${save.mus ? 'checked' : ''}></label><label><span>Abrir todas las misiones<br><small>Para clase o para repasar un tema suelto</small></span><input type="checkbox" data-k="all" ${save.all ? 'checked' : ''}></label><div class="fich"><div><b>Tu partida</b><br><small>Se guarda sola en este navegador. Para seguir en otro ordenador, llévatela en un fichero.</small></div><div><button class="btn pap gu">Guardar en un fichero</button><button class="btn pap ab">Abrir un fichero</button></div></div><p style="color:var(--mute);margin:14px 0 0;font-size:16px">En el pueblo: pulsa Q y verás todas las teclas. En la mesa: H pista, Esc salir, rueda o + y − para acercarte, flechas para moverte, arrastra el fondo para girar y 0 para volver. También con los botones de abajo a la izquierda.</p></div></div>`,
+    `<div class="modal"><div class="sheet paper set" style="width:520px"><button class="x" aria-label="Cerrar">×</button><span class="dymo">Ajustes</span><div style="height:10px"></div><label>Sonido<input type="checkbox" data-k="snd" ${save.snd ? 'checked' : ''}></label>${[
+      ['m', 'Música'],
+      ['a', 'Ambiente', 'Río, viento y motor'],
+      ['f', 'Efectos'],
+    ]
+      .map(
+        ([k, n, s]) =>
+          `<label><span>${n}${s ? `<br><small>${s}</small>` : ''}</span><input type="range" min="0" max="100" step="5" data-v="${k}" aria-label="Volumen: ${n}" value="${k === 'm' && !save.mus ? 0 : Math.round(save.vol[k] * 100)}"></label>`,
+      )
+      .join(
+        '',
+      )}<label><span>Abrir todas las misiones<br><small>Para clase o para repasar un tema suelto</small></span><input type="checkbox" data-k="all" ${save.all ? 'checked' : ''}></label><div class="fich"><div><b>Tu partida</b><br><small>Se guarda sola en este navegador. Para seguir en otro ordenador, llévatela en un fichero.</small></div><div><button class="btn pap gu">Guardar en un fichero</button><button class="btn pap ab">Abrir un fichero</button></div></div><p style="color:var(--mute);margin:14px 0 0;font-size:16px">En el pueblo: pulsa Q y verás todas las teclas. En la mesa: H pista, Esc salir, rueda o + y − para acercarte, flechas para moverte, arrastra el fondo para girar y 0 para volver. También con los botones de abajo a la izquierda.</p></div></div>`,
   );
   close(m, () => {
     if ($('#hub')) hub();
@@ -1421,9 +1443,22 @@ function settings() {
         store();
         snd.start();
         snd.setOn(save.snd);
-        snd.setMusic(save.mus);
       }),
   );
+  m.querySelectorAll('[data-v]').forEach(i => {
+    i.oninput = () => {
+      const k = i.dataset.v;
+      save.vol = { ...save.vol, [k]: i.value / 100 };
+      if (k === 'm') save.mus = i.value > 0;
+      snd.start();
+      snd.setVol(save.vol);
+      snd.setMusic(save.mus);
+    };
+    i.onchange = () => {
+      store();
+      if (i.dataset.v === 'f') snd.play.coin();
+    };
+  });
 }
 
 // ───── la partida en un fichero ─────
@@ -1459,6 +1494,7 @@ function abrePartida() {
         store();
         for (const k of Object.keys(hub)) delete hub[k];
         snd.setOn(save.snd);
+        snd.setVol(save.vol);
         snd.setMusic(save.mus);
         snd.station(save.st || 0);
         world.ride(null);
@@ -1754,8 +1790,15 @@ function manual(k) {
   close(m);
 }
 let tip;
+/** Si el panel crece mientras se usa (la radio, un mensaje largo), la mesa se vuelve a encuadrar: nada de lo que hay que tocar puede quedar debajo. */
+const alPanel = new ResizeObserver(() => where === 'bench' && safe());
 function safe() {
   if (!view || !B) return;
+  const pa = $('#panel');
+  if (pa && !pa.vigila) {
+    pa.vigila = 1;
+    alPanel.observe(pa);
+  }
   const l = Math.min(345, innerWidth * 0.36),
     b = dlg ? 190 : B.level.herr?.length ? 112 : 30,
     lado = { l, r: 16 + PN.ancho, t: PN.alto, b },
@@ -1932,7 +1975,10 @@ async function event(type, d) {
     P[SON[d.a[0]]]?.();
     view.ghost();
     if (['pulsera', 'mano', 'rosca'].includes(d.a[0])) herramientas();
-    if (d.a[0] === 'marca') PN.abre(B);
+    if (d.a[0] === 'marca') {
+      PN.abre(B);
+      safe();
+    }
   } else if (type === 'no') {
     P.no();
     if (d.r.motivo === 'se-apaga') view.shake = 0.08;
@@ -2558,6 +2604,7 @@ function tamano() {
     ].map(f => document.fonts.load(f).catch(() => {})),
   );
   snd.setOn(save.snd);
+  snd.setVol(save.vol);
   snd.setMusic(save.mus);
   FACE = portraits(R, env);
   const gorros = new Map(),

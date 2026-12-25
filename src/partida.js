@@ -36,6 +36,7 @@ export const nueva = () => ({
   seed: Math.floor(Math.random() * 1e9),
   snd: true,
   mus: true,
+  vol: { m: 0.7, a: 0.5, f: 0.7 },
   all: false,
 });
 
@@ -90,6 +91,9 @@ export function limpia(cruda) {
   }
   r.sp = Math.min(MAX, Math.max(0, Math.floor(r.sp)));
   r.name = r.name.trim().slice(0, 24);
+  r.vol = Object.fromEntries(
+    Object.entries(base.vol).map(([k, v]) => [k, numero(r.vol[k]) ? Math.min(1, Math.max(0, r.vol[k])) : v]),
+  );
   return r;
 }
 /** Lee lo que haya en el navegador. */

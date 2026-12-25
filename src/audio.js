@@ -4,14 +4,22 @@ let A = null,
   music,
   radio,
   fx,
-  humO,
-  humG,
   noise,
+  aire,
   amb,
   engO,
   engG,
+  bus = null, // compás que está sonando: al cambiar de emisora se corta
+  prox = 0, // cuándo empieza el siguiente
+  reloj = 0,
   ST = 0;
-export const S = { on: true, music: true };
+export const S = { on: true, music: true, vol: { m: 0.7, a: 0.5, f: 0.7 } };
+// Mezcla: con los volúmenes de fábrica, la música manda y el río o el viento quedan unos 10 dB por debajo (lo mide test/sonido.py).
+const nivel = k => (S.vol[k] / 0.7) ** 1.6,
+  gMus = () => (S.music ? 0.8 * nivel('m') : 0),
+  gRad = () => (S.music ? 0.62 * nivel('m') : 0),
+  gFx = () => nivel('f'),
+  gAmb = () => (S.vol.a / 0.5) ** 1.6;
 const now = () => A.currentTime;
 export function start() {
   if (A) {
@@ -28,44 +36,64 @@ export function start() {
   const cmp = A.createDynamicsCompressor();
   master.connect(cmp).connect(A.destination);
   fx = A.createGain();
+  fx.gain.value = gFx();
   fx.connect(master);
+  aire = A.createGain();
+  aire.gain.value = gAmb();
+  aire.connect(master);
   music = A.createGain();
-  music.gain.value = S.music ? 0.3 : 0;
+  music.gain.value = gMus();
   const lp = A.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 1500;
+  lp.frequency.value = 2200;
   music.connect(lp).connect(master);
   noise = A.createBuffer(1, A.sampleRate, A.sampleRate);
   const d = noise.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  humO = A.createOscillator();
-  humO.type = 'triangle';
-  humO.frequency.value = 100;
-  humG = A.createGain();
-  humG.gain.value = 0;
-  humO.connect(humG).connect(fx);
-  humO.start();
   radio = A.createGain();
-  radio.gain.value = S.music ? 0.26 : 0;
+  radio.gain.value = gRad();
   const rl = A.createBiquadFilter();
   rl.type = 'lowpass';
   rl.frequency.value = 4200;
   radio.connect(rl).connect(master);
-  const bed = (f, q, t = 'bandpass') => {
+  // agua y viento: ruido rosa, que no silba, en un bucle largo con los extremos fundidos para que no se note el empalme
+  const N = A.sampleRate * 7,
+    F = A.sampleRate,
+    rosa = A.createBuffer(1, N, A.sampleRate),
+    p = rosa.getChannelData(0),
+    crudo = new Float32Array(N + F);
+  let a = 0,
+    b = 0,
+    c = 0;
+  for (let i = 0; i < N + F; i++) {
+    const w = Math.random() * 2 - 1;
+    a = 0.99765 * a + w * 0.099046;
+    b = 0.963 * b + w * 0.2965164;
+    c = 0.57 * c + w * 1.0526913;
+    crudo[i] = (a + b + c + w * 0.1848) * 0.16;
+  }
+  for (let i = 0; i < N; i++) {
+    const t = i / F;
+    p[i] = t < 1 ? crudo[i] * Math.sqrt(t) + crudo[N + i] * Math.sqrt(1 - t) : crudo[i];
+  }
+  const bed = (f, q, corte) => {
     const s = A.createBufferSource(),
       b = A.createBiquadFilter(),
+      l = A.createBiquadFilter(),
       g = A.createGain();
-    s.buffer = noise;
+    s.buffer = rosa;
     s.loop = true;
-    b.type = t;
+    b.type = 'bandpass';
     b.frequency.value = f;
     b.Q.value = q;
+    l.type = 'lowpass';
+    l.frequency.value = corte;
     g.gain.value = 0;
-    s.connect(b).connect(g).connect(master);
-    s.start();
+    s.connect(b).connect(l).connect(g).connect(aire);
+    s.start(0, f % 5);
     return { b, g };
   };
-  amb = { water: bed(900, 0.5), wind: bed(320, 0.7) };
+  amb = { water: bed(520, 0.45, 1500), wind: bed(240, 0.6, 700) };
   engO = A.createOscillator();
   engO.type = 'sawtooth';
   engG = A.createGain();
@@ -73,7 +101,7 @@ export function start() {
   const el = A.createBiquadFilter();
   el.type = 'lowpass';
   el.frequency.value = 420;
-  engO.connect(el).connect(engG).connect(master);
+  engO.connect(el).connect(engG).connect(aire);
   engO.start();
   loop();
 }
@@ -81,24 +109,49 @@ export function setOn(v) {
   S.on = v;
   if (A) master.gain.setTargetAtTime(v ? 0.8 : 0, now(), 0.05);
 }
+const ajusta = () => {
+  if (!A) return;
+  music.gain.setTargetAtTime(gMus(), now(), 0.1);
+  radio.gain.setTargetAtTime(gRad(), now(), 0.1);
+  fx.gain.setTargetAtTime(gFx(), now(), 0.05);
+  aire.gain.setTargetAtTime(gAmb(), now(), 0.1);
+};
 export function setMusic(v) {
   S.music = v;
-  if (A) {
-    music.gain.setTargetAtTime(v ? 0.3 : 0, now(), 0.3);
-    radio.gain.setTargetAtTime(v ? 0.26 : 0, now(), 0.3);
-  }
+  ajusta();
+}
+/** Volúmenes de 0 a 1: m música, a ambiente, f efectos. */
+export function setVol(v) {
+  for (const k of ['m', 'a', 'f']) if (Number.isFinite(v?.[k])) S.vol[k] = Math.min(1, Math.max(0, v[k]));
+  ajusta();
 }
 export const STATIONS = ['Piano de tarde', 'Swing del Muelle', 'Onda 50, la electrónica', 'Apagada'];
 export function station(i) {
-  ST = i || 0;
+  i = i || 0;
+  if (i === ST) return;
+  ST = i;
+  if (!A) return;
+  // la que sonaba se va en un momento y la nueva entra ya, sin esperar a que acabe el compás
+  if (bus) {
+    const b = bus;
+    b.gain.setTargetAtTime(0, now(), 0.06);
+    setTimeout(() => b.disconnect(), 700);
+    bus = null;
+  }
+  clearTimeout(reloj);
+  prox = 0;
+  loop();
 }
 /** Ambiente: agua cercana (0–1), viento (0–1), motor (0 parado, 1 a tope) y noche. */
 export function ambient(w, v, e, n) {
   if (!A) return;
   const T = now();
-  amb.water.g.gain.setTargetAtTime(w * 0.09, T, 0.3);
-  amb.wind.g.gain.setTargetAtTime(v * 0.05, T, 0.5);
-  engG.gain.setTargetAtTime(e > 0 ? 0.035 + e * 0.03 : 0, T, 0.08);
+  // ni el agua ni el viento suenan siempre igual: van y vienen despacio
+  const ola = 0.82 + 0.18 * Math.sin(T * 0.9) * Math.sin(T * 0.37 + 1),
+    racha = 0.65 + 0.35 * Math.sin(T * 0.31) * Math.sin(T * 0.13 + 2);
+  amb.water.g.gain.setTargetAtTime(w * w * ola * 0.06, T, 0.4);
+  amb.wind.g.gain.setTargetAtTime(v * racha * 0.11, T, 0.8);
+  engG.gain.setTargetAtTime(e > 0 ? 0.026 + e * 0.022 : 0, T, 0.08);
   engO.frequency.setTargetAtTime(48 + e * 95, T, 0.08);
   if (n > 0.6 && Math.random() < 0.035)
     for (let i = 0; i < 3; i++) tone(4300 + Math.random() * 90, i * 0.06, 0.04, 0.009, 'sine');
@@ -217,7 +270,7 @@ export const play = {
     hiss(0.03, 0.05, 0.4, 3200, 1);
   },
   spark() {
-    for (let i = 0; i < 7; i++) hiss(i * 0.03 * Math.random() * 2, 0.06, 0.7, 3000 + Math.random() * 4000, 0.7);
+    for (let i = 0; i < 7; i++) hiss(i * 0.03 * Math.random() * 2, 0.06, 0.45, 3000 + Math.random() * 4000, 0.7);
     tone(60, 0, 0.3, 0.5, 'sawtooth');
   },
   blow() {
@@ -248,10 +301,10 @@ export const play = {
     hiss(0, 0.16, 0.14, 2400, 0.5);
   },
   talk(p = 1) {
-    tone(230 * p + Math.random() * 40, 0, 0.045, 0.035, 'triangle');
+    tone(230 * p + Math.random() * 40, 0, 0.045, 0.055, 'triangle');
   },
   step() {
-    hiss(0, 0.05, 0.05, 500 + Math.random() * 300, 1);
+    hiss(0, 0.06, 0.12, 500 + Math.random() * 300, 1);
   },
   water() {
     hiss(0, 2.6, 0.22, 3800, 0.6);
@@ -318,7 +371,7 @@ export const play = {
     tone(1175, 0.05, 0.2, 0.08, 'triangle');
   },
   go() {
-    tone(1047, 0, 0.5, 0.14, 'square');
+    tone(1047, 0, 0.5, 0.09, 'square');
   },
   crowd() {
     hiss(0, 1.6, 0.35, 1100, 0.6);
@@ -387,12 +440,6 @@ export const play = {
     o?.frequency.exponentialRampToValueAtTime(28, now() + 1);
   },
 };
-/** Zumbido de red: f en hercios, k entre 0 y 1. */
-export function hum(f, k) {
-  if (!A) return;
-  humO.frequency.setTargetAtTime(Math.max(20, f), now(), 0.08);
-  humG.gain.setTargetAtTime(k * 0.09, now(), 0.1);
-}
 // Música de fondo: acordes lentos de piano eléctrico, con notas elegidas al vuelo.
 const CH = [
   [146.8, 220, 277.2, 329.6],
@@ -401,7 +448,7 @@ const CH = [
   [110, 164.8, 246.9, 277.2],
 ];
 let bar = 0;
-function swing() {
+function swing(t0) {
   const q = 60 / 138,
     c = [
       [98, 123.5, 146.8, 164.8],
@@ -412,26 +459,26 @@ function swing() {
       [98, 123.5, 146.8, 164.8],
     ][bar++ % 6];
   for (let i = 0; i < 4; i++) {
-    tone(c[[0, 1, 2, 3][i]] / 2, i * q, q * 0.95, 0.34, 'triangle', radio);
-    if (i % 2) hissTo(i * q, 0.05, 0.16, 7000);
-    hissTo(i * q, 0.03, 0.08, 8000);
-    hissTo((i + 0.66) * q, 0.03, 0.06, 8000);
+    tone(c[[0, 1, 2, 3][i]] / 2, t0 + i * q, q * 0.95, 0.34, 'triangle', bus);
+    if (i % 2) hissTo(t0 + i * q, 0.05, 0.16, 7000);
+    hissTo(t0 + i * q, 0.03, 0.08, 8000);
+    hissTo(t0 + (i + 0.66) * q, 0.03, 0.06, 8000);
   }
-  for (const t of [0.66, 2.66]) c.slice(1).forEach(f => tone(f * 2, t * q, 0.16, 0.08, 'triangle', radio));
+  for (const t of [0.66, 2.66]) c.slice(1).forEach(f => tone(f * 2, t0 + t * q, 0.22, 0.27, 'triangle', bus));
   for (let i = 0; i < 5; i++)
     if (Math.random() < 0.62)
       tone(
         c[Math.floor(Math.random() * 4)] * 4,
-        (Math.floor(i * 0.8) + (i % 2 ? 0.66 : 0)) * q,
+        t0 + (Math.floor(i * 0.8) + (i % 2 ? 0.66 : 0)) * q,
+        0.22,
         0.2,
-        0.09,
         'sawtooth',
-        radio,
+        bus,
         0.02,
       );
-  return q * 4000;
+  return q * 4;
 }
-function synth() {
+function synth(t0) {
   const q = 60 / 104,
     c = [
       [110, 130.8, 164.8, 220],
@@ -440,15 +487,15 @@ function synth() {
       [98, 146.8, 196, 246.9],
     ][bar++ % 4];
   for (let i = 0; i < 4; i++) {
-    const o = tone(120, i * q, 0.22, 0.6, 'sine', radio);
-    o?.frequency.exponentialRampToValueAtTime(42, now() + i * q + 0.12);
-    if (i % 2) hissTo(i * q, 0.12, 0.22, 2400);
-    hissTo((i + 0.5) * q, 0.04, 0.09, 8500);
+    const o = tone(120, t0 + i * q, 0.22, 0.6, 'sine', bus);
+    o?.frequency.exponentialRampToValueAtTime(42, now() + t0 + i * q + 0.12);
+    if (i % 2) hissTo(t0 + i * q, 0.12, 0.22, 2400);
+    hissTo(t0 + (i + 0.5) * q, 0.04, 0.09, 8500);
   }
-  for (let i = 0; i < 8; i++) tone(c[0] / 2, (i * q) / 2, q * 0.4, 0.2, 'sawtooth', radio);
-  for (let i = 0; i < 16; i++) tone(c[(i * 3) % 4] * (i % 8 > 5 ? 4 : 2), (i * q) / 4, 0.16, 0.055, 'square', radio);
-  c.forEach(f => tone(f, 0, q * 4, 0.05, 'sawtooth', radio, 0.3));
-  return q * 4000;
+  for (let i = 0; i < 8; i++) tone(c[0] / 2, t0 + (i * q) / 2, q * 0.4, 0.2, 'sawtooth', bus);
+  for (let i = 0; i < 16; i++) tone(c[(i * 3) % 4] * (i % 8 > 5 ? 4 : 2), t0 + (i * q) / 4, 0.16, 0.055, 'square', bus);
+  c.forEach(f => tone(f, t0, q * 4, 0.05, 'sawtooth', bus, 0.3));
+  return q * 4;
 }
 function hissTo(t, d, g, f) {
   if (!A) return;
@@ -461,22 +508,29 @@ function hissTo(t, d, g, f) {
   const T = now() + t;
   v.gain.setValueAtTime(g, T);
   v.gain.exponentialRampToValueAtTime(0.0001, T + d);
-  s.connect(b).connect(v).connect(radio);
+  s.connect(b).connect(v).connect(bus);
   s.start(T, Math.random() * 0.5);
   s.stop(T + d + 0.05);
 }
+function piano(t0) {
+  const c = CH[bar++ % CH.length];
+  c.forEach((f, i) => tone(f, t0 + 0.05 * i, 5.5, 0.12, 'sine', bus, 0.4));
+  for (let i = 0; i < 6; i++)
+    if (Math.random() < 0.5) tone(c[1 + Math.floor(Math.random() * 3)] * 2, t0 + 0.4 + i * 0.8, 1.8, 0.07, 'triangle', bus, 0.01);
+  return 5.2;
+}
+/** Encadena compases con el reloj del audio, no con el del navegador: aunque el equipo vaya justo, el ritmo no tropieza. */
 function loop() {
   if (document.hidden || ST === 3) {
-    setTimeout(loop, 600);
+    prox = 0;
+    reloj = setTimeout(loop, 600);
     return;
   }
-  if (ST) {
-    setTimeout(loop, (ST === 1 ? swing : synth)());
-    return;
+  if (!bus) {
+    bus = A.createGain();
+    bus.connect(ST ? radio : music);
   }
-  const c = CH[bar++ % CH.length];
-  c.forEach((f, i) => tone(f, 0.05 * i, 5.5, 0.12, 'sine', music, 0.4));
-  for (let i = 0; i < 6; i++)
-    if (Math.random() < 0.5) tone(c[1 + Math.floor(Math.random() * 3)] * 2, 0.4 + i * 0.8, 1.8, 0.07, 'triangle', music, 0.01);
-  setTimeout(loop, 5200);
+  if (prox < now() + 0.02) prox = now() + 0.06;
+  prox += [piano, swing, synth][ST](prox - now());
+  reloj = setTimeout(loop, Math.max(50, (prox - now() - 0.35) * 1000));
 }

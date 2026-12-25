@@ -40,7 +40,8 @@ export const FISH = [
 export const ACH = {
   luz: ['Primeros pasos', 'Termina la primera misión'],
   caso: ['Hasta el final', 'Termina los capítulos 1 y 2'],
-  avisos: ['Manos de confianza', 'Resuelve todos los avisos del pueblo'],
+  // mientras no haya avisos, no se pide un logro que nadie puede sacar
+  ...(JOBS.length ? { avisos: ['Manos de confianza', 'Resuelve todos los avisos del pueblo'] } : {}),
   perdido: ['Objetos perdidos', 'Pesca una bota y una llave, y devuélvelas a sus dueños'],
   ovni: ['Luces en el trigal', 'Vigila el trigal del oeste en noche cerrada'],
   gnomo: ['Te sigue con la mirada', 'Encuentra al enanito en tres sitios'],
@@ -216,6 +217,43 @@ export function makeFun(X) {
       c.classList.add('pop');
     }
   };
+  /** Lo que se pesca y tiene dueño: al hablar con él se le devuelve. Da la conversación, o nada si no hay nada que devolver. */
+  F.devuelve = quien => {
+    const s = S(),
+      [k, L] =
+        {
+          walter: [
+            'bota',
+            [
+              ['narr', 'Le das la bota. Tino la mira del derecho, del revés y por dentro.'],
+              ['walter', '¡La izquierda! Nueve años andando con dos derechas.'],
+              ['walter', 'Se me voló del bote probando la suela con hélice. La hélice funcionaba. Demasiado.'],
+              ['walter', 'Toma, por las molestias. No, el agua que lleva dentro también es tuya.'],
+            ],
+          ],
+          amparo: [
+            'llave',
+            [
+              ['narr', 'Le das la llave inglesa. Reme lee lo que pone en el mango y no dice nada durante un rato.'],
+              ['amparo', 'La presté en 1994. «Mañana te la traigo», me dijo.'],
+              ['amparo', 'No pienso decirte quién fue. Pero iba en barca y me debía un café.'],
+              ['amparo', 'Para que veas: las cosas prestadas vuelven. Tarde, y con algas.'],
+            ],
+          ],
+        }[quien] || [];
+    if (!k || !s.fish[k] || s.dev?.[k]) return null;
+    s.dev = { ...s.dev, [k]: 1 };
+    store();
+    return {
+      L,
+      luego() {
+        snd.play.coin(2);
+        F.earn(512);
+        toast('Devuelto a su dueño: +512 B', null, false, 3500);
+        if (Object.keys(s.dev).length >= 2) F.ach('perdido');
+      },
+    };
+  };
   F.ach = id => {
     const s = S();
     if (s.ach[id] || !ACH[id]) return;
@@ -266,7 +304,7 @@ export function makeFun(X) {
     const s = S(),
       n = o => Object.keys(o || {}).length;
     return {
-      avisos: [n(s.jobs), JOBS.length || 99],
+      ...(JOBS.length ? { avisos: [n(s.jobs), JOBS.length] } : {}),
       perdido: [n(s.dev), 2],
       gnomo: [s.gn || 0, 3],
       chispa25: [s.spk.length, 25],

@@ -1102,7 +1102,11 @@ export class Mesa {
       O.salto = lerp(O.salto ?? (f ? 1 : 0), f ? 1 : 0, k * 0.35);
       const s = O.salto,
         zc = PT.zocalo;
-      PT.tapa.position.set(zc.x - s * 4.6, 0.17 + (e.palanca ? 0.0 : 0) + Math.sin(s * Math.PI) * 2.2 - s * 0.17, zc.z + s * 1.9);
+      PT.tapa.position.set(
+        zc.x - s * 4.6,
+        0.17 + (e.palanca ? 0.0 : 0) + Math.sin(s * Math.PI) * 2.2 - s * 0.17,
+        zc.z - s * 0.15,
+      );
       PT.tapa.rotation.x = s * Math.PI * 2;
       const abre = e.palanca && e.tapa ? 1 : 0;
       O.abre = lerp(O.abre || 0, abre, k);
