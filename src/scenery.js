@@ -260,6 +260,8 @@ export function rails(W) {
       const q = nearestRoad(S[i].x, S[i].z);
       return q.d < q.r.w - 0.3;
     },
+    deTierra = i => nearestRoad(S[i].x, S[i].z).r.kind === 'dirt',
+    tierra = col('#a9805a', 1),
     junta = col('#2c2d31', 0.95);
   strip(W, S, -0.6, 0.6, 0.175, goma, { closed: true, skip: liso });
   for (const k of [-1, 1]) {
@@ -270,7 +272,14 @@ export function rails(W) {
     tira(0.77, 0.84, 0.175, junta, { [k < 0 ? 'db' : 'da']: -0.09 });
     tira(0.84, 1.5, 0.175, goma);
     tira(1.5, 1.64, 0.182, canto);
-    tira(1.64, 2.5, 0.18, asf, { [k < 0 ? 'da' : 'db']: -0.2, skip: i => liso(i) || !enCalle(i) || !enCalle((i + 1) % n) });
+    for (const [m, ti] of [
+      [asf, false],
+      [tierra, true],
+    ])
+      tira(1.64, 2.5, 0.18, m, {
+        [k < 0 ? 'da' : 'db']: -0.2,
+        skip: i => liso(i) || deTierra(i) !== ti || !enCalle(i) || !enCalle((i + 1) % n),
+      });
   }
   // juntas entre las placas
   {

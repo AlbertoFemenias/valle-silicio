@@ -100,6 +100,8 @@ export function cerca(x, z) {
 /** Explanadas de asfalto pegadas a la calle (gasolinera y radio): son parte de la misma red, así que empalman con ella sin escalón ni junta.
  * Rectángulo { x, z, yaw, hw, hl, y } o círculo { x, z, r, y }. */
 export const EXPLANADAS = [];
+/** Aceras hasta la fachada: delante de cada tienda, el pavimento llega a la pared, sin una tira de hierba en medio. */
+export const FACHADAS = [];
 const explanada = (q, x, z) => {
   const dx = x - q.x,
     dz = z - q.z;
@@ -171,6 +173,7 @@ export function calle(x, z, L = cerca(x, z)) {
     pon(f, FONDO.y);
   }
   y = w ? y / w : 0;
+  if (w) for (const q of FACHADAS) if (Math.abs(x - q.x) < 9 && Math.abs(z - q.z) < 9) e = smin(e, explanada(q, x, z), 0.5);
   for (const q of EXPLANADAS) {
     if (Math.abs(x - q.x) > 20 || Math.abs(z - q.z) > 20) continue;
     const d = explanada(q, x, z);

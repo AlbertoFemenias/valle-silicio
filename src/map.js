@@ -2,7 +2,7 @@
 import { BUILDINGS, SPOTS, FUN, PLAZA, layout } from './town.js';
 import { ROADS, RAIL, RIVER, ISLE, RES, land, water, DECKS } from './terrain.js';
 import { clamp } from './util.js';
-const B = { x0: -130, x1: 130, z0: -104, z1: 162 },
+const B = { x0: -144, x1: 144, z0: -118, z1: 168 },
   W = B.x1 - B.x0,
   H = B.z1 - B.z0;
 /** Foto del valle desde arriba, hecha una vez con el propio mundo 3D: así el mapa siempre coincide con lo que se pisa. */
@@ -282,6 +282,21 @@ export function mini(x, w, me, { route, target, jobs = [], fun = [], train, zoom
   x.scale(s, s);
   x.translate(-me.x, -me.z);
   x.drawImage(MB, B.x0, B.z0, W, H);
+  // por los bordes el plano se difumina: ahí ya solo hay monte
+  for (const [a, b, c, d] of [
+    [B.x0, 0, 1, 0],
+    [B.x1, 0, -1, 0],
+    [0, B.z0, 0, 1],
+    [0, B.z1, 0, -1],
+  ]) {
+    const g = x.createLinearGradient(a, b, a + c * 16, b + d * 16);
+    g.addColorStop(0, 'rgba(141,154,108,1)');
+    g.addColorStop(0.1, 'rgba(141,154,108,1)');
+    g.addColorStop(1, 'rgba(141,154,108,0)');
+    x.fillStyle = g;
+    if (c) x.fillRect(Math.min(a, a + c * 16) - 0.5, B.z0 - 1, 17, H + 2);
+    else x.fillRect(B.x0 - 1, Math.min(b, b + d * 16) - 0.5, W + 2, 17);
+  }
   if (route) {
     x.strokeStyle = '#c7362c';
     x.lineWidth = 6 / s;

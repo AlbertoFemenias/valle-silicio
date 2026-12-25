@@ -711,7 +711,10 @@ function garganta() {
   for (let z = -72; z <= -50; z++)
     for (let x = DAM.x - 26; x <= DAM.x + 26; x++) {
       const s = Math.abs(x - DAM.x),
-        y = Math.min(DAM.top - 0.1, DAM.top + (s - DAM.a) * 1.3) - Math.max(0, z - DAM.z - 3) * 0.95 - Math.max(0, s - 17) * 0.6,
+        y =
+          Math.min(DAM.top - 0.1, DAM.top + (s - DAM.a) * 1.3) -
+          Math.max(0, z - DAM.z - 3 - 2.6 * sm(9.5, 13, s)) * 0.95 -
+          Math.max(0, s - 17) * 0.6,
         k = id(x - X0, z - Z0);
       // aguas arriba del arco, tierra firme donde no hay embalse
       if (Math.hypot(x - DAM.x, z - DAM.z - 24) > 23.6 && resD(x, z) >= 1 && s < 20 && z < -60)
@@ -750,6 +753,8 @@ function mirador() {
       const c = Math.max(
         t,
         15.5 + (-73 - z) * 1.05 + Math.max(0, x - 1) * 2 + Math.max(0, -z - 95) * 0.9 + noise(x * 3, z * 3) * 1.2,
+        // el hombro donde se apoya la presa no se rebaja
+        z > -74 ? 16.1 + (-42 - x) * 0.9 : -99,
       );
       if (H[k] > c) H[k] = H2[k] = c;
     }

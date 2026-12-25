@@ -14,7 +14,7 @@ import {
   land,
   routeTo as route,
 } from './terrain.js';
-import { asienta, pavimenta, EXPLANADAS } from './red.js';
+import { asienta, pavimenta, EXPLANADAS, FACHADAS } from './red.js';
 import { alisa } from './alisa.js';
 export { ROADS, RAIL } from './terrain.js';
 CIMA.yaw = Math.atan2(0 - CIMA.x, 20 - CIMA.z);
@@ -353,7 +353,7 @@ export const BUILDINGS = [
     name: 'Casa',
     kind: 'house',
     road: 'ronda',
-    near: [-52, 25],
+    near: [-40, 42],
     w: 7.5,
     d: 7,
     h: 3.2,
@@ -481,6 +481,8 @@ export function layout() {
       y: b.y - 0.05,
     });
     if (b.kind === 'gas') EXPLANADAS.push({ ...en(0, 5.7), yaw: b.yaw, hw: 7.5, hl: 6 });
+    if (!b.fixed && !['house', 'gas', 'radio', 'station'].includes(b.kind))
+      FACHADAS.push({ ...en(0, 0.5 + (b.set || 0) / 2), yaw: b.yaw, hw: b.w / 2 + 0.25, hl: 1.1 + (b.set || 0) / 2 });
     if (b.kind === 'radio') EXPLANADAS.push({ ...en(1.2, 4.6), r: 6.4 });
   }
   despeja();
