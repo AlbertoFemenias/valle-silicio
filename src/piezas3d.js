@@ -1123,44 +1123,53 @@ export function bandeja(formato, modeloCaja) {
   g.lim = { x0, x1, z0, z1 };
   return g;
 }
-export function separador() {
-  return group(cyl(0.12, 0.12, 0.28, oro, 0, 0, 0, 6), cyl(0.05, 0.05, 0.012, negro, 0, 0.275, 0, 12));
-}
-/** Los dos tornillos de un PC, distintos a simple vista: el 6-32 es más gordo, de rosca ancha (32 hilos por pulgada: 0,79 mm) y cabeza hexagonal;
- * el M3, más fino, de rosca apretada (0,5 mm) y cabeza redonda. */
-export function tornillo(tipo) {
-  const m3 = tipo === 'M3',
-    r = (m3 ? 1.5 : 1.75) * U * 1.35,
-    paso = (m3 ? 0.5 : 0.794) * U * 1.35,
-    n = Math.floor(0.25 / paso),
-    P = [[0, -0.27]];
-  P.push([r * 0.62, -0.268]);
-  for (let i = 0; i < n; i++) {
-    const y = -0.255 + (i * 0.255) / n;
-    P.push([r * 0.74, y], [r, y + (0.255 / n) * 0.5]);
-  }
+/** Caña roscada que cuelga de y=0: radio r, paso entre hilos, largo l. */
+function cana(r, paso, l, mat) {
+  const n = Math.floor(l / paso),
+    h = l / n,
+    P = [
+      [0, -l - 0.015],
+      [r * 0.62, -l - 0.013],
+    ];
+  for (let i = 0; i < n; i++) P.push([r * 0.74, -l + i * h], [r, -l + (i + 0.5) * h]);
   P.push([r * 0.74, 0.004]);
   const L = new THREE.LatheGeometry(
       P.map(q => new THREE.Vector2(...q)),
       16,
     ),
-    // la rosca sube al dar la vuelta: cada columna de puntos va un poco más alta que la anterior
     A = L.attributes.position;
+  // la rosca sube al dar la vuelta: cada columna de puntos va un poco más alta que la anterior
   for (let c = 0; c <= 16; c++)
     for (let i = 2; i < P.length - 1; i++) {
       const k = c * P.length + i;
-      A.setY(k, Math.min(0.004, A.getY(k) + ((c / 16) * 0.255) / n));
+      A.setY(k, Math.min(0.004, A.getY(k) + (c / 16) * h));
     }
   L.computeVertexNormals();
-  const v = new THREE.Mesh(L, acero2);
+  const v = new THREE.Mesh(L, mat);
   v.castShadow = true;
+  return v;
+}
+const zinc = mat('#9aa3ad', 0.62, 0.35); // mate: a la luz del flexo, una cabeza pulida se quema y no se ve cuál es
+const K = U * 1.35; // los tornillos van un tercio más grandes de lo que toca, para que se distingan
+/** Separador de latón: hexagonal, con su espiga roscada por debajo y el agujero por arriba. */
+export function separador() {
+  return group(
+    cyl(0.12, 0.12, 0.28, oro, 0, 0, 0, 6),
+    cyl(0.05, 0.05, 0.012, negro, 0, 0.275, 0, 12),
+    cana(1.75 * K, 0.794 * K, 0.16, oro),
+  );
+}
+/** Los dos tornillos de un PC, distintos a simple vista: el 6-32 es más gordo, de rosca ancha (32 hilos por pulgada: 0,79 mm) y cabeza hexagonal;
+ * el M3, más fino, de rosca apretada (0,5 mm) y cabeza redonda. */
+export function tornillo(tipo) {
+  const m3 = tipo === 'M3';
   return group(
     m3
-      ? [cyl(0.115, 0.14, 0.045, acero, 0, 0.03, 0, 24), cyl(0.14, 0.14, 0.032, acero, 0, 0, 0, 24)]
-      : [cyl(0.165, 0.165, 0.018, acero, 0, 0, 0, 24), cyl(0.135, 0.135, 0.062, acero, 0, 0.016, 0, 6)],
+      ? [cyl(0.115, 0.14, 0.045, zinc, 0, 0.03, 0, 24), cyl(0.14, 0.14, 0.032, zinc, 0, 0, 0, 24)]
+      : [cyl(0.165, 0.165, 0.018, zinc, 0, 0, 0, 24), cyl(0.135, 0.135, 0.062, zinc, 0, 0.016, 0, 6)],
     box(0.15, 0.012, 0.03, negro, 0, m3 ? 0.066 : 0.069, 0, 0),
     box(0.03, 0.012, 0.15, negro, 0, m3 ? 0.066 : 0.069, 0, 0),
-    v,
+    m3 ? cana(1.5 * K, 0.5 * K, 0.255, zinc) : cana(1.75 * K, 0.794 * K, 0.255, zinc),
   );
 }
 

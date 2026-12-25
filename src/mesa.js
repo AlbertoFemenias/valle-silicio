@@ -316,7 +316,10 @@ export class Mesa {
             () => (e.tornillos.has(k) ? ['destornilla', k] : ['atornilla', k, L.rosca || '6-32']),
             () => (e.tornillos.has(k) ? 'Tornillo' + (e.tornillos.get(k).firme ? '' : ' · baila') : 'Agujero de la placa'),
           ),
-          t = P3.tornillo(k);
+          // uno de cada rosca: se enseña el que se haya cogido
+          tipos = { '6-32': P3.tornillo('6-32'), M3: P3.tornillo('M3') },
+          t = new THREE.Group().add(...Object.values(tipos));
+        tipos.M3.visible = false;
         t.position.set(x, 0.06, z);
         pl.add(h, t);
         const m = new THREE.Mesh(
@@ -329,7 +332,7 @@ export class Mesa {
         m.visible = false;
         m.raycast = () => {};
         pl.add(m);
-        O.torn[k] = { t, y: 1.4, r: 0, p: new V3(x, 0.08, z), m };
+        O.torn[k] = { t, tipos, y: 1.4, r: 0, p: new V3(x, 0.08, z), m };
       }
     }
     // palanca y tapa
@@ -1010,6 +1013,7 @@ export class Mesa {
       for (const [a, t] of Object.entries(O.torn)) {
         t.m.visible = e.mano === 'PH2' && e.placa.en === 'chasis' && !e.tornillos.has(a) && e.separadores.has(a);
         const T = e.tornillos.get(a);
+        if (T) for (const [r, o] of Object.entries(t.tipos)) o.visible = r === T.rosca;
         t.y = lerp(t.y, T ? (T.firme ? 0 : 0.07) : 1.4, k * 0.8);
         t.t.position.y = 0.06 + t.y;
         t.t.visible = t.y < 1.3;
