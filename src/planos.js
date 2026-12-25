@@ -1,6 +1,8 @@
 // Dónde está cada cosa en una placa, en milímetros desde la esquina de arriba a la izquierda (borde trasero a la izquierda).
 // Lo usan la vista 3D, el dibujo del manual y las pruebas: si se mueve aquí, se mueve en todas partes.
 
+import { AGUJEROS } from './catalogo.js';
+
 /** Agujeros de fijación con las letras de la norma ATX / microATX / mini-ITX. x: desde el borde trasero; y: desde el de arriba.
  *  Comunes a ATX y microATX: C F H J L M. Solo ATX: A G K. Solo microATX: B R S. Mini-ITX usa C F H J. */
 export const AGUJERO = {
@@ -43,7 +45,7 @@ export const LUCES = { CPU: [214, 14], DRAM: [214, 21], VGA: [214, 28], BOOT: [2
 export const CIFRAS = { x: 235.6, y: 24, w: 15, h: 11, en: 'Q_CODE' };
 
 /** Dibujo del manual, en SVG. marca: conector que se resalta. */
-export function dibujo(formato = 'micro-ATX', { marca = [], ranuras = [] } = {}) {
+export function dibujo(formato = 'micro-ATX', { marca = [], ranuras = [], cifras = false } = {}) {
   const [w, h] = FORMATO[formato],
     c = (k, o) => {
       const on = marca.includes(k) || ranuras.includes(k);
@@ -52,15 +54,18 @@ export function dibujo(formato = 'micro-ATX', { marca = [], ranuras = [] } = {})
     t = (x, y, s, a = 'middle', r = 0) =>
       `<text x="${x}" y="${y}" font-size="7.4" font-weight="700" text-anchor="${a}" fill="#141c27"${r ? ` transform="rotate(${r} ${x} ${y})"` : ''}>${s}</text>`,
     P = PLANO;
-  return `<svg viewBox="-6 -6 ${w + 12} ${h + 12}" style="display:block;width:100%;max-height:340px;font-family:'Barlow Condensed'"><rect width="${w}" height="${h}" rx="4" fill="#e6d8bd" stroke="#141c27" stroke-width="2"/><rect x="0" y="40" width="26" height="112" fill="#cdbb98" stroke="#141c27" stroke-width="1.4"/>${t(13, 98, 'REAR I/O', 'middle', -90)}${Object.values(
-    AGUJERO,
-  )
-    .filter(([x, y]) => x < w && y < h)
-    .filter((_, i, a) => a.length)
+  // la pantallita de dos cifras, en las placas que la llevan
+  const visor = cifras
+    ? `<rect x="${CIFRAS.x - CIFRAS.w / 2}" y="${CIFRAS.y - CIFRAS.h / 2}" width="${CIFRAS.w}" height="${CIFRAS.h}" rx="1.5" fill="#ffc06a" stroke="#141c27" stroke-width="1.4"/>${t(CIFRAS.x, CIFRAS.y + 2.8, '88')}${t(224, 27, 'Q_CODE', 'end')}`
+    : '';
+  return `<svg viewBox="-6 -6 ${w + 12} ${h + 12}" style="display:block;width:100%;max-height:340px;font-family:'Barlow Condensed'"><rect width="${w}" height="${h}" rx="4" fill="#e6d8bd" stroke="#141c27" stroke-width="2"/><rect x="0" y="40" width="26" height="112" fill="#cdbb98" stroke="#141c27" stroke-width="1.4"/>${t(13, 98, 'REAR I/O', 'middle', -90)}${AGUJEROS[
+    formato
+  ]
+    .map(k => AGUJERO[k])
     .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#fffaf0" stroke="#141c27"/>`)
     .join('')}${Object.entries(P)
     .map(([k, o]) => c(k, o))
     .join(
       '',
-    )}${t(97, 77, 'CPU')}${['A1', 'A2', 'B1', 'B2'].map(k => t(P[k].x, 153, k)).join('')}${t(214, 82, 'ATX_PWR', 'middle', -90)}${t(54, 12, 'ATX_12V', 'start')}${t(133, 24, 'CPU_FAN', 'end')}${t(214, 162, 'CHA_FAN1')}${t(92, 134, 'M.2_1')}${t(80, 171, 'PCIEX16_1')}${t(48, 194, 'PCIEX1')}${t(218, 191, 'SATA6G', 'end')}${t(196, 239, 'PANEL', 'end')}</svg>`;
+    )}${t(97, 77, 'CPU')}${['A1', 'A2', 'B1', 'B2'].map(k => t(P[k].x, 153, k)).join('')}${t(214, 82, 'ATX_PWR', 'middle', -90)}${t(54, 12, 'ATX_12V', 'start')}${t(133, 24, 'CPU_FAN', 'end')}${t(214, 162, 'CHA_FAN1')}${t(92, 134, 'M.2_1')}${t(80, 171, 'PCIEX16_1')}${t(48, 194, 'PCIEX1')}${t(218, 191, 'SATA6G', 'end')}${t(196, 239, 'PANEL', 'end')}${visor}</svg>`;
 }

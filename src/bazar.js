@@ -115,7 +115,7 @@ export const SHOP = [
     v: [
       ['', 'Timbre normal', 0, 'Hace «rin». No le pidas más.'],
       ['pato', 'Bocina de pato', 512, 'Los patos se giran. Alguno contesta.'],
-      ['robot', 'Robot', 1280, 'Tino lo sacó de su invento número cuatro. El cuatro ya no habla.'],
+      ['robot', 'Robot', 1280, 'Tino lo sacó de su invento número cinco. El cinco ya no habla.'],
       ['tren', 'Silbato de tren', 1536, 'No lo toques cerca de la estación. Por favor te lo pido.'],
     ],
   },

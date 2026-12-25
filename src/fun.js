@@ -1024,7 +1024,7 @@ export function makeFun(X) {
             '«Servicio técnico. Si su ordenador no enciende, pulse uno.»',
             '«Si ya ha pulsado uno, pruebe a apagar y volver a encender.»',
           ],
-          ['«¿Sí? ¿Quién es?» Es Reme. Está a veinte metros. Os saludáis por la ventana.'],
+          ['«¿Sí? ¿Quién es?» Es Reme. Está al otro lado de la plaza. Os saludáis con la mano.'],
           ['«Le habla el servicio de la hora. Son las… en punto.»', 'Miras el reloj de la estación. No dice lo mismo.'],
           ['Comunica. Luego comunica más deprisa. Luego suena un «miau» y cuelgan.'],
           ['«Ha llamado al contestador de Tino. Si es por las gallinas, ya lo sé.»'],
@@ -1238,9 +1238,15 @@ export function makeFun(X) {
       'Desde arriba, el trigo del oeste dibuja algo raro. ¿Una serpiente?',
     ],
     gallinero: [
-      'Ocho gallinas y un robot. Mandan las gallinas.',
+      s =>
+        '1.4' in s.done
+          ? 'Ocho gallinas y un robot. Mandan las gallinas.'
+          : 'Ocho gallinas y un robot apagado. Lo usan de perchero.',
       'Una pone huevos. Las otras siete ponen condiciones.',
-      'Siete, el robot, les da las buenas noches a cada una. Por su nombre. Se llaman todas Puerto.',
+      s =>
+        '1.4' in s.done
+          ? 'Siete, el robot, les da las buenas noches a cada una. Por su nombre. Se llaman todas Puerto.'
+          : 'En el pecho, el robot lleva pintado un 7. Tino dice que piensa. Hoy, no.',
     ],
     camping: [
       'El fuego calienta sin ventilador. Un procesador a tope también, y ese sí lo necesita.',
@@ -1319,7 +1325,8 @@ export function makeFun(X) {
       W.frozen = true;
       const i = s.seen[id] % L.length;
       s.seen[id]++;
-      await X.mira(id, [['narr', L[(i + L.length - 1) % L.length]]]);
+      const t = L[(i + L.length - 1) % L.length];
+      await X.mira(id, [['narr', typeof t === 'function' ? t(s) : t]]);
       W.frozen = false;
       X.refresh(true);
     }

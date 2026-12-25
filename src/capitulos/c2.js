@@ -21,7 +21,7 @@ const MANUAL_DISI = {
 export const MANUAL_CODIGO = {
   t: 'ASUS ROG CROSSHAIR VIII HERO · Q-Code',
   html: '<p>The two-digit display shows the start-up status. Codes change quickly: that is normal. <b>Look up the code that stays on.</b> It is a starting point, not a final diagnosis.</p><table class="ing"><tr><td>00</td><td>CPU</td></tr><tr><td>53, 55</td><td>Memory</td></tr><tr><td>D6</td><td>Graphics card</td></tr><tr><td>A0, A2</td><td>Boot device (drives)</td></tr><tr><td>A9</td><td>The system is in the BIOS</td></tr><tr><td>AA</td><td>The operating system has started</td></tr></table><p><b>CAUTION:</b> turn off the system and unplug it before touching any component.</p>',
-  plano: { ranuras: ['A2', 'B2'] },
+  plano: { formato: 'ATX', ranuras: ['A2', 'B2'], cifras: true },
 };
 const seguro = [['off'], ['enchufa', false], ['pulsera', true]];
 

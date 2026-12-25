@@ -3,7 +3,7 @@ import { NIVELES1 } from './capitulos/c1.js';
 import { NIVELES2 } from './capitulos/c2.js';
 
 /** Ficha de cada vecino. El id es el de su muñeco (models.js), su cara (cabezas.js) y su sitio (town.js): viene de la base y no se ve nunca.
- *  hace: su afición · vive: dónde encontrarle · uno: lo que apuntas al conocerle · dos: lo que añades después de ayudarle (tras la misión «tras»). */
+ *  hace: su afición · vive: dónde encontrarle · uno: lo que apuntas al conocerle · dos: lo que añades después de ayudarle (tras la misión «tras», o tras su juego). */
 export const CAST = {
   amparo: {
     name: 'Reme',
@@ -73,7 +73,7 @@ export const CAST = {
     vive: 'Los recreativos',
     uno: 'Tiene 23 seguidores y se sabe el nombre de todos.',
     dos: 'Me ha puesto en su lista de mejores marcas. En letra pequeña.',
-    tras: '2.4',
+    juego: 'arcade',
   },
   pascual: {
     name: 'Ángela',
@@ -83,7 +83,7 @@ export const CAST = {
     vive: 'La escuela',
     uno: 'Dio clase a medio pueblo. Todavía corrige los carteles.',
     dos: 'Tira las bolas de nieve con efecto. Nadie me había avisado.',
-    tras: '2.2',
+    juego: 'nieve',
   },
   farah: { name: 'Gracia', role: 'enfermera', color: '#3aa6a0', hace: 'Fotografía el cielo de noche', vive: 'La clínica' },
   candela: { name: 'Ada', role: 'lleva el cine', color: '#a8475c', hace: 'Restaura películas del pueblo', vive: 'El cine' },

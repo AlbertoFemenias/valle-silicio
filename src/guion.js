@@ -124,7 +124,7 @@ export const MISIONES = {
       ['narr', 'La radio está donde se acaba la cuesta. Vas a llamar a la puerta. Se abre antes.'],
       [
         'hertha',
-        'Cuarenta y un pasos desde la verja. En el treinta te has parado a mirar las vistas. Todo el mundo se para en el treinta.',
+        'Cuarenta y un pasos desde la antena. En el treinta te has parado a mirar las vistas. Todo el mundo se para en el treinta.',
       ],
       ['hertha', 'Hedy. Soy la voz del valle. El resto de mí suele decepcionar: por la radio parezco más alta.'],
       {
@@ -291,11 +291,11 @@ export const MISIONES = {
       ['walter', 'Tino. Inventor. Once inventos tengo. ¿Terminados? Bueno, define «terminados».'],
       [
         'narr',
-        'En una pantalla vieja se ve el gallinero de la granja. Lo patrulla un robot con ruedas. Las gallinas lo siguen con la mirada, como quien está planeando algo.',
+        'En una pantalla vieja se ve el gallinero de la granja. En la puerta hay un robot con ruedas, apagado. Las gallinas lo miran a él, luego a la puerta, y otra vez a él.',
       ],
       [
         'walter',
-        'Ese es Siete, porque es el séptimo. Abre, cierra, echa el pienso y les da las buenas noches. Cuando tiene cerebro, que es este ordenador.',
+        'Ese es Siete, porque es el séptimo. Abre, cierra, echa el pienso y les da las buenas noches. Cuando tiene cerebro. El cerebro es este ordenador.',
       ],
       [
         'walter',
@@ -423,7 +423,7 @@ export const MISIONES = {
     ],
     end: [
       ['nerea', 'Os quiero mucho. Al ordenador también. Me voy, que a las ocho sale el parte, y hoy lo pienso dar con adornos.'],
-      ['hertha', 'Tres, dos, uno… Buenas tardes, valle. Desde el refugio, con todos ustedes, el tiempo.'],
+      ['hertha', 'Tres, dos, uno… Buenas noches, valle. Desde el refugio, con todos ustedes, el tiempo.'],
       ['hertha', '…'],
       ['hertha', 'Nerea. Estás en antena.'],
       ['narr', 'Nadie contesta. Arriba, en la montaña, la luz parpadea dos veces. Y se apaga.'],
@@ -582,7 +582,7 @@ export const MISIONES = {
     intro: [
       ['narr', 'Al entrar tú, la cafetería se queda en silencio. No había nadie hablando, pero se queda en silencio igual.'],
       ['celsa', 'Está cerrado.'],
-      ['amparo', 'Jaime, tienes a seis personas desayunando.'],
+      ['amparo', 'Jaime, tienes a seis personas merendando.'],
       ['celsa', 'Para ellas también. Que acaben.'],
       ['celsa', 'A ver. No me gustan los ordenadores. No me gusta que me pregunten por qué. Este cobra cafés y con eso vale.'],
       ['celsa', 'Hacía ruido. Tiré de aquí para limpiarlo y ha salido el cacharro con un trozo pegado debajo.'],
@@ -676,12 +676,12 @@ export const MISIONES = {
         'narr',
         'Los recreativos, a media tarde. Lino está delante de una pantalla negra, hablándole a una cámara que no graba nada.',
       ],
-      ['omar', 'Y aquí, amigos, el experto. No, no estamos en directo. Es por no perder la costumbre.'],
+      ['omar', 'Y aquí, amigos, llega la caballería. No, no estamos en directo. Es por no perder la costumbre.'],
       ['omar', 'Resumen: ayer limpié el equipo de los directos. Con un pincel. Quedó precioso. Quedó muerto.'],
       ['amparo', 'Otro con un pincel. Os voy a prohibir la sección de pinceles.'],
       [
         'omar',
-        'Pero ojo, que esta placa es de las caras: tiene pantallita. Pone 55. O sea, cincuenta y cinco grados. O sea, que está sano. Tibio, pero sano.',
+        'Pero ojo, que la placa es de las caras. Me tocó en un sorteo. El resto, no. ¡Tiene pantallita! Pone 55. O sea, cincuenta y cinco grados. O sea, que está sano. Tibio, pero sano.',
       ],
       {
         id: 'lino55',
@@ -886,7 +886,7 @@ export const DESPUES = {
     ],
     [
       'omar',
-      'Algún día tendré un ordenador en condiciones y emitiré sin que se me congele la cara. Siempre se congela con la boca abierta. SIEMPRE.',
+      'Algún día tendré un ordenador a la altura de esa placa y emitiré sin que se me congele la cara. Siempre se congela con la boca abierta. SIEMPRE.',
     ],
     ['omar', 'Cuando ahorre, te llamo. Llevo once euros y un vale de patatas.'],
   ],
@@ -1018,10 +1018,7 @@ export const CHARLA = {
         {
           tu: [
             ['No oigo nada.', [['hertha', 'Exacto. Es precioso. Lo estoy grabando. Bueno, lo estaba.']]],
-            [
-              '¿El río?',
-              [['hertha', 'El río está a trescientos metros y cubierto de hielo. Pero ha sido un buen intento, y muy poético.']],
-            ],
+            ['¿El río?', [['hertha', 'El río está en la otra punta del valle. Pero ha sido un buen intento, y muy poético.']]],
           ],
         },
       ],
@@ -1100,10 +1097,7 @@ export const CHARLA = {
         {
           tu: [
             ['A dar una vuelta.', [['becky', 'Eso no es un sitio. Norte, sur, este u oeste.']]],
-            [
-              'No lo sé muy bien.',
-              [['becky', 'Pues sal recto, y a los doscientos metros ya lo sabrás. O te habrás caído al río.']],
-            ],
+            ['No lo sé muy bien.', [['becky', 'Pues sal recto, y a los veinte metros ya lo sabrás. O te habrás caído al río.']]],
           ],
         },
       ],
@@ -1234,7 +1228,7 @@ export const MIRAR = {
   ],
   caseta: ['Una caseta cerrada. Dentro se oye un ventilador. Alguien tendría que mirarlo. Alguien que no lleve prisa.'],
   cartel: [
-    'El cartel del pueblo: «La Muestra. Cada cual enseña lo suyo. Este año se vota quién equipa el aula». Debajo, en rojo, alguien ha corregido una tilde.',
+    'Un aviso en el cartel del pueblo: «La Muestra. Cada cual enseña lo suyo. Este año se vota quién equipa el aula». Debajo pone «haber quien gana», y alguien lo ha corregido en rojo. Tres veces.',
   ],
   deposito: ['El depósito de agua. Alguien ha pintado en él un gato a cuadraditos. Está dormido. Te suena de algo.'],
 };
@@ -1384,7 +1378,7 @@ export const BALCON = {
     '¡Has subido andando! ¡A verme! ¡Voy a apuntar la hora!',
     '¡No me tires cosas, que me emociono! ¡Bueno, si es una zapatilla sí!',
     '¡Benita dice hola! ¡Es la estufa! ¡Ya, ya lo sé!',
-    '¡Vista bonita, eh! ¡Pues imagínate con once días de práctica!',
+    '¡Vista bonita, eh! ¡Yo llevo cuatro inviernos y todavía me asomo!',
   ],
   oscuro: ['No hay luz en la ventana. Se mueve una linterna. Dos destellos. Está bien. Hay que darse prisa.'],
 };

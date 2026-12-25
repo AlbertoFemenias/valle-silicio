@@ -492,6 +492,7 @@ function progreso(id) {
     todolisto: '1.5' in D,
     gallinas: 'gallinas' in save.jg ? 'dentro' : '1.4' in D ? 'fuera' : 'dentro',
     paquete: next()?.id === '1.3',
+    siete: '1.4' in D ? ('gallinas' in save.jg ? 'ronda' : 'puerta') : 'apagado',
   });
 }
 function clearUi() {
@@ -1787,7 +1788,7 @@ function cantidades(b) {
 function manual(k) {
   snd.play.page();
   const m = el(
-    `<div class="modal"><div class="sheet paper man" style="width:${k.plano ? 900 : 560}px"><button class="x" aria-label="Cerrar">×</button><span class="dymo k">Quick reference</span><h2 style="margin-top:12px" lang="en">${esc(k.t)}</h2><div class="${k.plano ? 'cols2' : ''}"><div lang="en">${k.html}</div>${k.plano ? dibujo('micro-ATX', k.plano) : ''}</div><p class="nota">Resumen para el juego, con el plano simplificado: en la placa de verdad hay más conectores y alguno cambia de sitio. El manual completo está en la web del fabricante: búscalo con el modelo exacto.</p></div></div>`,
+    `<div class="modal"><div class="sheet paper man" style="width:${k.plano ? 900 : 560}px"><button class="x" aria-label="Cerrar">×</button><span class="dymo k">Quick reference</span><h2 style="margin-top:12px" lang="en">${esc(k.t)}</h2><div class="${k.plano ? 'cols2' : ''}"><div lang="en">${k.html}</div>${k.plano ? dibujo(k.plano.formato, k.plano) : ''}</div><p class="nota">Resumen para el juego, con el plano simplificado: en la placa de verdad hay más conectores y alguno cambia de sitio. El manual completo está en la web del fabricante: búscalo con el modelo exacto.</p></div></div>`,
   );
   close(m);
 }
@@ -2446,7 +2447,7 @@ function phone(who) {
   };
   const carta = w => {
     const c = CAST[w];
-    d.innerHTML = `<header><button class="bk" aria-label="Volver">‹</button>${c.name}<button class="x" aria-label="Cerrar">×</button></header><div class="cl carta"><img src="${FACE[w]}" alt=""><h3>${c.name}</h3><small>${esc(c.role)}</small><dl><dt>Su cosa</dt><dd>${esc(c.hace)}</dd><dt>Dónde</dt><dd>${esc(c.vive)}</dd></dl><p>${esc(c.uno)}</p>${c.tras in save.done ? `<p>${esc(c.dos)}</p>` : ''}</div>`;
+    d.innerHTML = `<header><button class="bk" aria-label="Volver">‹</button>${c.name}<button class="x" aria-label="Cerrar">×</button></header><div class="cl carta"><img src="${FACE[w]}" alt=""><h3>${c.name}</h3><small>${esc(c.role)}</small><dl><dt>Su cosa</dt><dd>${esc(c.hace)}</dd><dt>Dónde</dt><dd>${esc(c.vive)}</dd></dl><p>${esc(c.uno)}</p>${(c.juego ? c.juego in save.jg : c.tras in save.done) ? `<p>${esc(c.dos)}</p>` : ''}</div>`;
     on(d, '.x', out);
     on(d, '.bk', gente);
   };

@@ -1889,10 +1889,45 @@ export function landmarks(W) {
       y,
     );
     const s = sign(ROTULO, 4.4, 1.1, '#c7362c');
-    s.position.set(D.x + 2.35, y + 10.8, D.z + 2.35);
+    s.position.set(D.x + 2.35, y + 11.62, D.z + 2.35);
     s.rotation.y = 0.78;
     S.add(s);
     s.material.color.setScalar(0.8);
+    // el gato a cuadraditos que nadie admite haber pintado, siguiendo la curva de la chapa
+    {
+      const G = [
+          '...........z..z...',
+          '.........zz.......',
+          '..o...o...........',
+          '..oo.oo..oooooo...',
+          '.ooooooooodoodoo..',
+          '.obboobbodoodoodo.',
+          '.oooppoooooooooooo',
+          '..ooooooooooooooob',
+          '...wwwoooooooooobb',
+          '..oooooobbbbbbbb..',
+        ],
+        K = { o: '#e8912d', d: '#b8611c', b: '#7a3d12', p: '#f4b8c4', w: '#fff4e0', z: '#f4efe4' },
+        n = 16,
+        m = new THREE.MeshStandardMaterial({
+          roughness: 0.6,
+          transparent: true,
+          alphaTest: 0.5,
+          map: canvasTex(18 * n, 10 * n, x =>
+            G.forEach((f, j) =>
+              [...f].forEach((c, i) => {
+                if (!K[c]) return;
+                x.fillStyle = K[c];
+                x.fillRect(i * n, j * n, n - 1, n - 1);
+              }),
+            ),
+          ),
+        }),
+        ar = 0.76,
+        gt = new THREE.Mesh(new THREE.CylinderGeometry(3.13, 3.13, ((3.13 * ar) / 18) * 10, 20, 1, true, 0.785 - ar / 2, ar), m);
+      gt.position.set(D.x, y + 10.42, D.z);
+      S.add(gt);
+    }
     for (const [x, z] of [
       [-2.4, -2.4],
       [2.4, -2.4],

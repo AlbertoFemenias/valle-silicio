@@ -1,4 +1,4 @@
-// Lo que se encuentra explorando: bytes sueltos (la moneda del pueblo) y cromos de quienes descubrieron la electricidad.
+// Lo que se encuentra explorando: bytes sueltos (la moneda del pueblo) y cromos de quienes hicieron la informática.
 /** [x, z, alto extra]. Algunas marcan caminos, otras están donde hay que saltar o desviarse. */
 export const SPARKS = [
   [-24, -4.6],
@@ -115,7 +115,7 @@ export const CARDS = [
   {
     n: 'Grace Hopper',
     y: '1906–1992',
-    t: 'Hizo uno de los primeros programas que traducen de un lenguaje a código de máquina. En el diario de su equipo hay pegada una polilla que paró un ordenador de verdad.',
+    t: 'Hizo uno de los primeros programas que traducen de un lenguaje a código de máquina. En el diario de su equipo hay pegada una polilla que paró un ordenador de verdad. La Gracia de la clínica se llama así por ella.',
     p: 'Detrás del cartel de la plaza.',
     x: 0,
     z: 14,

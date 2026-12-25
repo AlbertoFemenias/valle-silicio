@@ -85,7 +85,7 @@ export class Guinos {
           });
           c.font = '600 26px Barlow';
           c.fillStyle = '#6b5f4c';
-          c.fillText('Omar entendió mal el encargo.', 20, 300);
+          c.fillText('Tino entendió mal el encargo.', 20, 300);
         }),
       }),
     );

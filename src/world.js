@@ -529,6 +529,63 @@ export class World {
     spot('farola', 1.1, 0.5, 6.6, -2, 1.9, 1.9, 5.4);
     spot('cartel', 2.2, 0, 7, 1.5, 1.8, 2.6, 4.3);
     {
+      // papeles que se leen al pararse: el aviso de La Muestra, colgado del cartel, y el de la zapatilla, en la farola
+      const papel = (w, h, d) => {
+          const t = canvasTex(w * 300, h * 300, x => {
+            x.fillStyle = '#f7f0dc';
+            x.fillRect(0, 0, w * 300, h * 300);
+            x.textAlign = 'center';
+            d(x, w * 300, h * 300);
+          });
+          return box(w, h, 0.02, new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 0, 0, 0, 0);
+        },
+        f = (x, s, t, X, Y, c = '#1b222c') => {
+          x.font = `700 ${s}px "Barlow Condensed"`;
+          x.fillStyle = c;
+          x.fillText(t, X, Y);
+        },
+        mu = group(
+          papel(1.7, 0.94, (x, w) => {
+            f(x, 74, 'LA MUESTRA', w / 2, 74, '#c7362c');
+            f(x, 35, 'Cada cual enseña lo suyo.', w / 2, 124);
+            f(x, 33, 'Este año se vota quién equipa el aula.', w / 2, 168);
+            f(x, 40, 'haber quien gana', w / 2, 224, '#5b6470');
+            x.strokeStyle = '#d02a20';
+            x.lineWidth = 6;
+            x.beginPath();
+            for (const k of [0, 9, 18]) {
+              x.moveTo(w / 2 - 128, 206 + k);
+              x.lineTo(w / 2 + 128, 200 + k);
+            }
+            x.stroke();
+            f(x, 44, '¡A ver quién gana!', w / 2, 270, '#d02a20');
+          }),
+          [-0.7, 0.7].map(k => cyl(0.012, 0.012, 0.24, C.dark, k, 0.92, 0, 6)),
+        );
+      mu.position.set(1.55, cy + 0.24, cz);
+      mu.rotation.y = Math.PI;
+      S.add(mu);
+      const L = SPOTS.farola,
+        c = this.places.farola.pos,
+        za = papel(0.42, 0.5, (x, w) => {
+          f(x, 30, 'SE BUSCA', w / 2, 32, '#c7362c');
+          f(x, 27, 'ZAPATILLA', w / 2, 60);
+          x.fillStyle = '#2f8f89';
+          x.beginPath();
+          x.moveTo(24, 104);
+          x.quadraticCurveTo(22, 78, 46, 78);
+          x.quadraticCurveTo(66, 92, 98, 94);
+          x.quadraticCurveTo(108, 98, 104, 106);
+          x.closePath();
+          x.fill();
+          f(x, 14, 'Preguntar en el refugio', w / 2, 134);
+        }),
+        a = Math.atan2(c.x - L.x, c.z - L.z);
+      za.position.set(L.x + Math.sin(a) * 0.15, L.y + 1.7, L.z + Math.cos(a) * 0.15);
+      za.rotation.y = a;
+      S.add(za);
+    }
+    {
       const B = BUILDINGS.find(b => b.name === 'Banco'),
         [x, z] = loc(B, 1.3, 2.5);
       Object.assign(SPOTS.bruno, { x, z, look: B.yaw, y: ground(x, z) });

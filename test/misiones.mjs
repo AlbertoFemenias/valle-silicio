@@ -210,6 +210,16 @@ for (const c of CHATS) {
   ok(elige(rng(1), c.ideas), c.id);
 }
 for (const [w, l] of Object.entries(CONOCES)) ok(CAST[w]?.uno && LEVELS.some(x => x.id === l), `agenda: ${w}`);
+// los nombres internos de los vecinos (los de la base) no se ven nunca en el juego
+{
+  const { readdirSync, readFileSync } = await import('node:fs'),
+    src = new URL('../src/', import.meta.url);
+  for (const f of readdirSync(src, { recursive: true }).filter(f => f.endsWith('.js'))) {
+    const t = readFileSync(new URL(f, src), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''),
+      m = t.match(/\b(Amparo|Hertha|Walter|Julia|Celsa|Omar|Pascual|Farah|Candela|Kelvin|Becky)\b/);
+    ok(!m, `${f}: se ve el nombre antiguo «${m?.[0]}»`);
+  }
+}
 for (const j of JUEGOS) ok(LEVELS.some(l => l.id === j.tras) && SITIOS.has(j.at), `juego ${j.id}`);
 // las charlas sueltas, los recados y lo de después de los juegos: todo se puede decir y cabe
 for (const [w, c] of Object.entries(CHARLA))

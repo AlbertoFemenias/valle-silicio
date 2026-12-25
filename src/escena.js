@@ -106,7 +106,7 @@ export function gallina(c = '#f4efe4') {
 
 export function escena(W) {
   const S = W.scene,
-    e = { nieve: 0, refugio: 0.8, todolisto: false, gallinas: 'dentro', paquete: false },
+    e = { nieve: 0, refugio: 0.8, todolisto: false, gallinas: 'dentro', paquete: false, siete: 'apagado' },
     ed = id => BUILDINGS.find(b => b.id === id || b.name === id);
 
   // nieve en suelo, tejados y pinos
@@ -269,6 +269,100 @@ export function escena(W) {
     }
   };
 
+  // Siete, el robot de Tino. Sin cerebro se queda a la puerta; con él, hace la ronda por fuera de la valla
+  const ojos = glow('#6fdcff', 0),
+    piloto = glow('#7dff9a', 0),
+    lata = mat('#d9a441', 0.45, 0.3),
+    chapa = mat('#8a94a2', 0.4, 0.6),
+    goma = mat('#23282f', 0.9),
+    siete = group(),
+    cab = group(
+      rbox(0.46, 0.32, 0.36, lata, 0, 0, 0, 0.06),
+      rbox(0.38, 0.22, 0.04, goma, 0, 0.05, 0.175, 0.02),
+      [-0.09, 0.09].map(x => sphere(0.05, ojos, x, 0.17, 0.195, 12)),
+      cyl(0.012, 0.012, 0.2, chapa, 0.12, 0.32, 0, 6),
+      sphere(0.035, piloto, 0.12, 0.54, 0, 10),
+      [-1, 1].map(k => cyl(0.05, 0.05, 0.04, chapa, k * 0.25, 0.17, 0, 12, 'x')),
+    ),
+    brazo = group(
+      cyl(0.03, 0.03, 0.34, chapa, 0, -0.34, 0, 8),
+      box(0.12, 0.03, 0.06, chapa, 0, -0.37, 0),
+      [-1, 1].map(k => box(0.025, 0.1, 0.05, chapa, k * 0.05, -0.47, 0)),
+    ),
+    pecho = sign('7', 0.26, 0.26, '#7a2f12');
+  {
+    const cu = group(
+      rbox(0.56, 0.56, 0.42, lata, 0, 0.22, 0, 0.07),
+      box(0.58, 0.05, 0.44, chapa, 0, 0.3, 0),
+      cyl(0.07, 0.09, 0.1, chapa, 0, 0.77, 0, 12),
+      [-1, 1].map(k => [
+        cyl(0.19, 0.19, 0.1, goma, k * 0.34, 0.19, 0.04, 18, 'x'),
+        cyl(0.09, 0.09, 0.12, chapa, k * 0.34, 0.19, 0.04, 12, 'x'),
+      ]),
+      cyl(0.08, 0.08, 0.06, goma, 0, 0.08, -0.2, 12, 'x'),
+      // el otro brazo lleva el cubo del pienso
+      cyl(0.03, 0.03, 0.3, chapa, 0.33, 0.36, 0, 8),
+      cyl(0.13, 0.1, 0.18, chapa, 0.34, 0.17, 0.16, 14),
+    );
+    fuse(cu);
+    fuse(cab);
+    fuse(brazo);
+    pecho.position.set(0, 0.52, 0.216);
+    cab.position.y = 0.87;
+    brazo.position.set(-0.33, 0.66, 0);
+    siete.add(cu, cab, brazo, pecho);
+    siete.traverse(o => (o.castShadow = o.isMesh));
+    siete.scale.setScalar(1.15);
+    S.add(siete);
+  }
+  // vuelta por fuera: empieza y acaba a los lados de la puerta, para no estorbar a quien entra
+  const RS = G.r + 0.95,
+    A0 = Math.PI + 0.62,
+    A1 = Math.PI * 3 - 0.62,
+    tope = [0, 0, 0.36],
+    s7 = { a: A0, d: 1, para: 0, yaw: 0, x: 0, z: 0 };
+  W.CIR.push(tope);
+  const robot = dt => {
+    const on = e.siete !== 'apagado',
+      me = W.me,
+      cerca = me ? Math.hypot(me.x - s7.x, me.z - s7.z) < 2.6 : false,
+      anda = e.siete === 'ronda' && !W.pastor && !cerca && s7.para <= 0;
+    s7.para -= dt;
+    if (e.siete !== 'ronda' || W.pastor) s7.a = A0;
+    else if (anda) {
+      s7.a += (s7.d * dt * 0.55) / RS;
+      if (s7.a > A1 || s7.a < A0) {
+        s7.d *= -1;
+        s7.a = clamp(s7.a, A0, A1);
+        s7.para = 3;
+      } else if (Math.random() < dt * 0.12) s7.para = 2.5; // una gallina, unas buenas noches
+    }
+    s7.x = tope[0] = G.x + Math.cos(s7.a) * RS;
+    s7.z = tope[1] = G.z + Math.sin(s7.a) * RS;
+    const y = ground(s7.x, s7.z);
+    siete.visible = Math.hypot(s7.x - W.camera.position.x, s7.z - W.camera.position.z) < 90;
+    if (!siete.visible) return;
+    // anda de lado al corral; parado, mira a las gallinas; si te acercas, te mira a ti
+    const quiere = !on
+        ? Math.PI * 1.5
+        : cerca
+          ? Math.atan2(me.x - s7.x, me.z - s7.z)
+          : anda
+            ? Math.atan2(-Math.sin(s7.a) * s7.d, Math.cos(s7.a) * s7.d)
+            : Math.atan2(G.x - s7.x, G.z - s7.z),
+      dif = Math.atan2(Math.sin(quiere - s7.yaw), Math.cos(quiere - s7.yaw));
+    s7.yaw += dif * Math.min(1, dt * 4);
+    siete.position.set(s7.x, y, s7.z);
+    siete.rotation.y = s7.yaw;
+    cab.rotation.x = on ? Math.sin(W.t * 1.3) * 0.05 : 0.42;
+    cab.rotation.y = on && !anda ? Math.sin(W.t * 0.9) * 0.3 : 0;
+    // saluda con la pinza
+    brazo.rotation.x = 0;
+    brazo.rotation.z = on && cerca ? -2.5 + Math.sin(W.t * 7) * 0.35 : 0;
+    ojos.emissiveIntensity = on ? (W.t % 4.1 < 0.12 ? 0.05 : 1.6) : 0;
+    piloto.emissiveIntensity = on ? 1.2 + Math.sin(W.t * 3) * 0.8 : 0;
+  };
+
   // paquete de Margarita en el andén
   W.places.tren.cam.set(W.places.tren.pos.x + 7, W.places.tren.pos.y + 2.6, W.places.tren.pos.z - 1.6); // a lo largo del andén
   const tr = W.places.tren.pos,
@@ -414,6 +508,7 @@ export function escena(W) {
       q.needsUpdate = true;
       copos.material.opacity = 0.25 + 0.6 * clamp((e.nieve - 0.4) * 2);
     }
+    robot(dt);
     if (!W.pastor) for (const g of H) dentro(g, dt);
     for (const g of H) {
       if (Math.hypot(g.x - W.camera.position.x, g.z - W.camera.position.z) > 90) {

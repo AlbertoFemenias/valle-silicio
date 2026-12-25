@@ -1434,8 +1434,8 @@ export function torreNR200() {
     L = 376 * U,
     A = 185 * U,
     H = 274 * U,
-    ch = mat('#e4e2dc', 0.6),
-    hu = mat('#3a4049', 0.7);
+    ch = mat('#363c46', 0.6),
+    hu = mat('#12151a', 0.7);
   f.add(box(L, H, A, ch, 0, 0.45, 0, 0.12));
   for (const [a, b] of [
     [-1, -1],

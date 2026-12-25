@@ -238,6 +238,43 @@ export class Mesa {
       );
       mic.position.set(iz, y, c + 1);
       g.add(mic, taza(M.purple, de, c + 1.2));
+    } else if (sitio === 'omar') {
+      // el mando de Lino y la cámara que no graba nada
+      const ng = mat('#2a2f3a', 0.6),
+        m = group(
+          box(1.5, 0.3, 0.8, ng, 0, 0.12, 0, 0.14),
+          [-1, 1].map(k => {
+            const o = cyl(0.3, 0.2, 0.9, ng, 0, 0, 0, 16);
+            o.rotation.x = Math.PI / 2;
+            o.position.set(k * 0.62, 0.24, 0.12);
+            return group(o);
+          }),
+          [
+            [-0.3, 0.22],
+            [0.3, 0.22],
+          ].map(([x, z]) => [cyl(0.09, 0.11, 0.12, M.dark, x, 0.42, z), cyl(0.15, 0.15, 0.05, M.black, x, 0.53, z)]),
+          box(0.32, 0.05, 0.1, M.steel, -0.55, 0.41, -0.12, 0.02),
+          box(0.1, 0.05, 0.32, M.steel, -0.55, 0.41, -0.12, 0.02),
+          [
+            [0.55, -0.27, M.yellow],
+            [0.55, 0.03, M.green],
+            [0.4, -0.12, M.purple],
+            [0.7, -0.12, M.red],
+          ].map(([x, z, c]) => cyl(0.065, 0.065, 0.06, c, x, 0.41, z)),
+        );
+      m.position.set(iz + 0.1, y, c + 1.9);
+      m.rotation.y = 0.35;
+      const w = group(
+        cyl(0.42, 0.5, 0.1, ng),
+        cyl(0.05, 0.05, 0.6, M.steel, 0, 0.1),
+        sphere(0.42, ng, 0, 1.0, 0),
+        cyl(0.22, 0.22, 0.12, M.black, 0, 1.0, 0.4, 20, 'z'),
+        cyl(0.13, 0.13, 0.14, mat('#31465a', 0.1), 0, 1.0, 0.41, 20, 'z'),
+        sphere(0.04, M.red, 0.2, 1.28, 0.27),
+      );
+      w.position.set(de, y, c + 1.2);
+      w.rotation.y = -0.5;
+      g.add(m, w);
     } else if (sitio === 'cafeteria') {
       g.add(taza(M.white, iz, c + 1), taza(M.white, iz + 0.6, c + 2.4), taza(M.red, de, c + 1.4));
     } else if (sitio === 'tren' || sitio === 'julia') {
@@ -260,7 +297,7 @@ export class Mesa {
       modelo = e.placa.modelo;
     if (V.caja) {
       const formato = CATALOGO[modelo].formato,
-        b = P3.bandeja(formato, e.chasis?.modelo || 'caja-4000d');
+        b = P3.bandeja(formato, e.chasis?.modelo || (formato === 'ATX' ? 'caja-4000d' : 'caja-q300l'));
       b.position.set(px, 0, pz);
       this.root.add(b);
       O.bandeja = b;
@@ -292,6 +329,15 @@ export class Mesa {
     this.root.add(pl);
     O.placa = pl;
     const PT = pl.partes;
+    // en los equipos ya montados, la placa va atornillada: un 6-32 en cada agujero
+    if (V.caja && !e.chasis)
+      for (const k of AGUJEROS[CATALOGO[modelo].formato]) {
+        const t = P3.tornillo('6-32'),
+          [x, z] = enPlaca(modelo, ...AGUJERO[k]);
+        t.position.set(x, 0.06, z);
+        t.rotation.y = x * 7 + z; // cada uno acabó girado a su manera
+        pl.add(t);
+      }
     // la placa se saca y se mete entera
     if (e.chasis) {
       tocable(
